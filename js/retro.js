@@ -1,4 +1,4 @@
-// The 80s television (power, channels, knobs, CRT static), the rubber-key 48K keyboard, the 128's keyboard and the +2's.
+// The 80s television (power, channels, knobs, CRT static), the rubber-key 48K keyboard, the 128's keyboard and the +2's (in grey, and in black for the +3).
 'use strict';
 
 // ---------- keyboard ----------
@@ -195,18 +195,22 @@ function buildKeyboard128(plus2) {
   }
 }
 
-// show the case and keyboard of the chosen model: '48', 'plus', '128' or 'plus2'.
+// show the case and keyboard of the chosen model: '48', 'plus', '128', 'plus2' or 'plus3'.
 // The +2 has the Datacorder built in: the recorder (and its insert card) moves into the +2's case and leaves the desk.
+// The +3 is the same case in black with the disk drive instead, and takes disks only: no recorder on the desk at all.
 function showKeyboard(model) {
-  const plus2 = model === 'plus2', plusKeys = model === 'plus' || model === '128';
+  const plus3 = model === 'plus3', plus2 = model === 'plus2', plusKeys = model === 'plus' || model === '128';
   document.querySelector('.desk').classList.toggle('mplus', plusKeys);
-  document.querySelector('.desk').classList.toggle('mplus2', plus2);
+  document.querySelector('.desk').classList.toggle('mplus2', plus2 || plus3);
+  document.querySelector('.desk').classList.toggle('mplus3', plus3);
   document.documentElement.classList.toggle('plus2', plus2);
+  document.documentElement.classList.toggle('plus3', plus3);
+  document.getElementById('spectrumPlus2').classList.toggle('p3', plus3);
   document.getElementById('spectrum48').hidden = model !== '48';
   const caseEl = document.getElementById('spectrumPlus');
   caseEl.hidden = !plusKeys;
   caseEl.classList.toggle('is128', model === '128');
-  document.getElementById('spectrumPlus2').hidden = !plus2;
+  document.getElementById('spectrumPlus2').hidden = !(plus2 || plus3);
   const deck = document.getElementById('deck'), card = document.getElementById('tapeBlocks');
   const home = plus2 ? document.querySelector('#spectrumPlus2 .deckslot') : document.querySelector('.recwrap');
   if (deck.parentElement !== home) { home.append(deck, card); }
@@ -250,7 +254,7 @@ function setPower(on) {
   document.getElementById('powerLed').classList.toggle('lit', on);
 }
 
-// channels 1-4 are the 48K, Spectrum+, 128K and +2; 5 and 6 only show static
+// channels 1-5 are the 48K, Spectrum+, 128K, +2 and +3; 6 only shows static
 function tuneTo(n) {
   channel = n;
   tv.classList.toggle('static', n > MODEL_CHANNELS.length);

@@ -560,3 +560,67 @@ code { font-family: 'Courier New', monospace; }
 .recorder.builtin #btnRec { order: 1; } .recorder.builtin #btnPlay { order: 2; } .recorder.builtin #btnRewind { order: 3; }
 .recorder.builtin #btnFF { order: 4; } .recorder.builtin #btnEject { order: 5; } .recorder.builtin #btnTapePause { order: 6; }
 .deckslot .card { font-size: 13em; } /* the insert card: about the size it is beside the separate recorder */
+
+/* ================= Spectrum +3 (Amstrad, 1987): the +2's case in black, after the owner's photo =================
+   23.2 pitches wide and 9.1 deep: the strip with sinclair, 128K, the power light and ZX Spectrum+3 along the top; the
+   keyboard (black keys, white legends) in its frame further in from the left; on the right the drive's panel (the
+   outlined 128K, the rainbow FDD band, FLOPPY DISC DRIVE). The drive's slot is in the front edge, which cannot be seen
+   from above, so it is not drawn: the panel is the drive (a click ejects the disk, or with none in lists the disks). */
+.spectrumplus2.p3 {
+  --g1: #2f3031; --g2: #2a2b2c; --g3: #232425;
+  width: calc(var(--q) * 23.2); height: calc(var(--q) * 9.1);
+}
+.p3name, .p3panel { display: none; }
+.p3 .p3name, .p3 .p3panel { display: block; }
+.p3 .p2name, .p3 .p2bay, .p3 .deckslot { display: none; }
+.p3 .p2ridge { background: repeating-linear-gradient(90deg, #1b1c1d 0 calc(var(--q) * .1), transparent calc(var(--q) * .1) calc(var(--q) * .26)); }
+.p3 .p2top { height: calc(var(--q) * 2.05); background: linear-gradient(180deg, #343536, #2c2d2e); box-shadow: 0 1px 0 rgba(255,255,255,.07), 0 calc(var(--q) * .06) 0 rgba(0,0,0,.45); }
+.p3 .p2logo { left: calc(var(--q) * .95); top: calc(var(--q) * .78); width: calc(var(--q) * 3.75); height: calc(var(--q) * .5); color: #d8342a; }
+.p3 .p2rule { top: calc(var(--q) * 1.6); background: #151617; box-shadow: 0 1px 0 rgba(255,255,255,.1); }
+.p3 .p2rule.l { left: calc(var(--q) * .95); width: calc(var(--q) * 15.75); }
+.p3 .p2rule.r { left: calc(var(--q) * 17.6); width: calc(var(--q) * 4.65); }
+.p3 .p2k { left: calc(var(--q) * 14.5); top: calc(var(--q) * .82); color: #d8342a; }
+.p3 .p2led { left: calc(var(--q) * 16.75); top: calc(var(--q) * 1.55); background: #6a1410; }
+.p3name {
+  position: absolute; left: calc(var(--q) * 18.15); top: calc(var(--q) * .76); white-space: nowrap;
+  font: italic bold calc(var(--q) * .5) Arial, Helvetica, sans-serif; letter-spacing: -.01em; color: #f2f2f0; text-shadow: 0 1px 0 rgba(0,0,0,.6);
+}
+.p3name b { font-size: 1.3em; margin-left: .02em; vertical-align: .12em; }
+.p3 .p2grooves { top: calc(var(--q) * 2.45); height: calc(var(--q) * 6.6);
+  background: repeating-linear-gradient(180deg, transparent 0 calc(var(--q) * 1.1 - 2px), rgba(0,0,0,.55) calc(var(--q) * 1.1 - 2px) calc(var(--q) * 1.1 - 1px),
+    rgba(255,255,255,.06) calc(var(--q) * 1.1 - 1px) calc(var(--q) * 1.1)); }
+.p3 .p2frame { left: calc(var(--q) * 2.55); top: calc(var(--q) * 3.3); width: calc(var(--q) * 13.75); height: calc(var(--q) * 5.15);
+  background: #141516; box-shadow: inset 0 calc(var(--q) * .07) calc(var(--q) * .1) rgba(0,0,0,.7), inset 0 0 0 max(1px, calc(var(--q) * .03)) rgba(0,0,0,.5),
+    0 max(1px, calc(var(--q) * .025)) 0 rgba(255,255,255,.08), 0 calc(var(--q) * -.02) 0 rgba(0,0,0,.35); }
+.p3 .keysplus2 { left: calc(var(--q) * 2.68); top: calc(var(--q) * 3.36); }
+/* black keys: the same tall caps, darker */
+.p3 .key128.kp2 { background: linear-gradient(180deg, #0f1011 0%, #18191a 45%, #222324 78%, #2c2d2e 100%);
+  box-shadow: inset calc(var(--q) * .025) 0 calc(var(--q) * .02) rgba(0,0,0,.5), inset calc(var(--q) * -.025) 0 calc(var(--q) * .02) rgba(0,0,0,.5),
+    inset 0 -1px 0 rgba(255,255,255,.1), 0 calc(var(--q) * .1) 0 #070708, 0 calc(var(--q) * .17) calc(var(--q) * .14) rgba(0,0,0,.6); }
+.p3 .kp2 .cap { background: radial-gradient(ellipse 90% 70% at 50% 35%, rgba(255,255,255,.05), transparent 70%), linear-gradient(180deg, #2b2c2d, #222324);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 calc(var(--q) * -.02) calc(var(--q) * .03) rgba(0,0,0,.35), 0 calc(var(--q) * .015) calc(var(--q) * .02) rgba(0,0,0,.5); }
+.p3 .key128.kp2.down, .p3 .key128.kp2:active {
+  box-shadow: inset calc(var(--q) * .025) 0 calc(var(--q) * .02) rgba(0,0,0,.5), inset calc(var(--q) * -.025) 0 calc(var(--q) * .02) rgba(0,0,0,.5),
+    inset 0 -1px 0 rgba(255,255,255,.08), 0 calc(var(--q) * .02) 0 #070708, 0 calc(var(--q) * .04) calc(var(--q) * .05) rgba(0,0,0,.6); }
+.p3 .key128.kp2.enter::before { background: linear-gradient(90deg, #0e0f10, #18191a 12%, #18191a 88%, #0e0f10); }
+.p3 .key128.kp2.enter::after { background: radial-gradient(ellipse 90% 45% at 50% 25%, rgba(255,255,255,.05), transparent 70%), linear-gradient(180deg, #2d2e2f, #2b2c2d);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset calc(var(--q) * -.02) 0 calc(var(--q) * .02) rgba(0,0,0,.3); }
+/* the drive's panel: --u = 1/100 of its width (4.65 pitches) */
+.p3panel {
+  --u: calc(var(--q) * 4.65 / 100);
+  position: absolute; left: calc(var(--q) * 18.05); top: calc(var(--q) * 3.3); width: calc(var(--u) * 100); height: calc(var(--u) * 120);
+  background: linear-gradient(160deg, #2a2b2c, #232425); border-radius: var(--u); cursor: pointer;
+  box-shadow: inset 0 0 0 calc(var(--u) * .6) #1a1b1c, inset calc(var(--u) * .9) calc(var(--u) * .9) 0 rgba(255,255,255,.035), 0 1px 0 rgba(255,255,255,.08);
+}
+.p3big { /* the big 128K: red outline letters */
+  position: absolute; left: 0; right: 0; top: calc(var(--u) * 12); text-align: center; white-space: nowrap;
+  font: italic 400 calc(var(--u) * 31)/1 Arial, Helvetica, sans-serif; letter-spacing: -.02em; color: transparent; -webkit-text-stroke: calc(var(--u) * .7) #e0362b;
+}
+.p3fdd { /* the rainbow band, FDD written over it in dark outline */
+  position: absolute; left: calc(var(--u) * 12); right: 0; top: calc(var(--u) * 86); height: calc(var(--u) * 17); overflow: hidden;
+  background: linear-gradient(180deg, transparent 0 8%, #d9281d 8% 26%, #ef7d16 26% 44%, #f5cf12 44% 62%, #4dae3e 62% 80%, #3c8ed5 80% 98%, transparent 98%);
+}
+.p3fdd span { position: absolute; left: calc(var(--u) * 22); top: calc(var(--u) * -1); font: italic 400 calc(var(--u) * 17)/1.1 Arial, Helvetica, sans-serif;
+  color: rgba(30,30,30,.35); -webkit-text-stroke: calc(var(--u) * .45) #1a1a1a; }
+.p3sub { position: absolute; left: 0; right: 0; top: calc(var(--u) * 106); text-align: center; white-space: nowrap;
+  font: bold calc(var(--u) * 5.4) Arial, Helvetica, sans-serif; letter-spacing: .03em; color: #e8e8e6; }

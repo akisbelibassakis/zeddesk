@@ -1,51 +1,78 @@
 // My tapes: the cassette rack on the desk holds 4 banks of 8 tapes kept in the browser (IndexedDB), so they work offline.
 // Games downloaded from the catalogue, files opened from the device and Multiface saves go into it; when it is full
 // a page on the TV asks which tape makes room. The whole rack can be saved to a backup file and loaded elsewhere.
+// The +3 takes disks, not tapes: on it the rack is a disk rack, with 32 places of its own (a second store), and a disk
+// the computer writes to is kept there as it is now.
 'use strict';
 
 const RACK_SIZE = 8, BANKS = 4, ALL_SLOTS = RACK_SIZE * BANKS; // the rack shows one bank (A-D) of 8 places at a time
 const BANK_NAMES = 'ABCD';
-let rackBank = (() => { try { return Math.min(BANKS - 1, +localStorage.getItem('zxRackBank') || 0); } catch (e) { return 0; } })();
+const bankKey = kind => kind === 'disks' ? 'zxDiskBank' : 'zxRackBank';
+const storedBank = kind => { try { return Math.min(BANKS - 1, +localStorage.getItem(bankKey(kind)) || 0); } catch (e) { return 0; } };
+let rackBank = storedBank('tapes');
 const slotName = i => BANK_NAMES[Math.floor(i / RACK_SIZE)] + (i % RACK_SIZE + 1);
 // all places, the shown bank first
 const rackOrder = () => Array.from({ length: ALL_SLOTS }, (_, k) => (rackBank * RACK_SIZE + k) % ALL_SLOTS);
 const bankSlots = (b = rackBank) => Array.from({ length: RACK_SIZE }, (_, k) => b * RACK_SIZE + k);
 function showBank(b) {
   rackBank = (b + BANKS) % BANKS;
-  try { localStorage.setItem('zxRackBank', rackBank); } catch (e) { /* storage unavailable */ }
+  try { localStorage.setItem(bankKey(shelfKind), rackBank); } catch (e) { /* storage unavailable */ }
   renderRack();
 }
 const SPINE_COLOURS = ['#d70000', '#1f5fbf', '#e8b100', '#2c8a3a', '#7b2fa8', '#d45a00', '#0096a8', '#c2185b'];
-const SOURCES = { archive: 'downloaded', file: 'your file', multiface: 'Multiface save', library: 'from your library', backup: 'from a backup', recorded: 'recorded here' };
-let tapes = new Array(ALL_SLOTS).fill(null); // { slot, title, name, bytes, source, added, played, machine }
+const SOURCES = { archive: 'downloaded', file: 'your file', multiface: 'Multiface save', library: 'from your library', backup: 'from a backup', recorded: 'recorded here', blank: 'a new disk' };
+// the two racks: tapes (channels 1-4) and disks (the +3); `tapes` is the one on the desk now
+const shelves = { tapes: new Array(ALL_SLOTS).fill(null), disks: new Array(ALL_SLOTS).fill(null) };
+let shelfKind = 'tapes';
+let tapes = shelves.tapes;                    // { slot, title, name, bytes, source, added, played, machine, kind }
 let lastTitle = '';                           // what is playing: Multiface saves are named after it
+const isDiskItem = t => t && (t.kind === 'disks' || /\.dsk$/i.test(t.name));
+const shelfOf = t => isDiskItem(t) ? 'disks' : t.kind || 'tapes';
+// words for the rack on show
+const W = () => shelfKind === 'disks' ? { one: 'disk', many: 'disks', My: 'My Disks', rack: 'disk rack' } : { one: 'tape', many: 'tapes', My: 'My Tapes', rack: 'rack' };
+// the desk shows the tapes or (on the +3) the disks
+function useShelf(kind) {
+  if (kind === shelfKind) return;
+  shelfKind = kind; tapes = shelves[kind]; rackBank = storedBank(kind);
+  rackEl.classList.toggle('disks', kind === 'disks');
+  const label = rackEl.querySelector('.racklabel');
+  label.textContent = kind === 'disks' ? 'MY DISKS' : 'MY TAPES';
+  label.dataset.tip = kind === 'disks' ? 'My disks: load, remove, back up, a new blank disk' : 'My tapes: load, remove, back up';
+  renderRack();
+}
 
 // ---------- storage ----------
 let dbPromise = null;
 function db() {
   if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
-    const r = indexedDB.open('zx-spectrum', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('tapes', { keyPath: 'slot' });
+    const r = indexedDB.open('zx-spectrum', 2);
+    r.onupgradeneeded = () => {
+      const names = r.result.objectStoreNames;
+      if (!names.contains('tapes')) r.result.createObjectStore('tapes', { keyPath: 'slot' });
+      if (!names.contains('disks')) r.result.createObjectStore('disks', { keyPath: 'slot' });
+    };
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => reject(r.error);
   });
   return dbPromise;
 }
-async function dbDo(mode, fn) {
+async function dbDo(mode, fn, store = 'tapes') {
   const d = await db();
   return new Promise((resolve, reject) => {
-    const tx = d.transaction('tapes', mode), req = fn(tx.objectStore('tapes'));
+    const tx = d.transaction(store, mode), req = fn(tx.objectStore(store));
     tx.oncomplete = () => resolve(req && req.result);
     tx.onerror = () => reject(tx.error);
   });
 }
-const saveSlot = t => dbDo('readwrite', s => s.put(t)).catch(() => status('Could not keep the tape in this browser', true));
-const clearSlot = slot => dbDo('readwrite', s => s.delete(slot)).catch(() => {});
+const saveSlot = t => dbDo('readwrite', s => s.put(t), shelfOf(t)).catch(() => status('Could not keep the ' + (isDiskItem(t) ? 'disk' : 'tape') + ' in this browser', true));
+const clearSlot = (slot, kind = shelfKind) => dbDo('readwrite', s => s.delete(slot), kind).catch(() => {});
 
 async function loadRack() {
-  try {
-    for (const t of await dbDo('readonly', s => s.getAll())) if (t.slot < ALL_SLOTS) tapes[t.slot] = t;
-  } catch (e) { /* no storage (private window): the rack still works until the page is closed */ }
+  for (const kind of ['tapes', 'disks']) {
+    try {
+      for (const t of await dbDo('readonly', s => s.getAll(), kind)) if (t.slot < ALL_SLOTS) { t.kind = kind; shelves[kind][t.slot] = t; }
+    } catch (e) { /* no storage (private window): the rack still works until the page is closed */ }
+  }
   renderRack();
 }
 
@@ -63,7 +90,7 @@ function renderRack() {
       b.onclick = () => playRackTape(i);
     } else {
       b.className = 'spine empty';
-      b.dataset.tip = 'Empty: find a game (F2)';
+      b.dataset.tip = 'Empty: find a ' + (shelfKind === 'disks' ? 'disk' : 'game') + ' (F2)';
       b.onclick = () => openCatalogue();
     }
     rackSlots.appendChild(b);
@@ -74,7 +101,7 @@ function renderRack() {
     const b = document.createElement('button'), n = bankSlots(k).filter(i => tapes[i]).length;
     b.textContent = BANK_NAMES[k];
     b.className = (k === rackBank ? 'on' : '') + (n ? ' full' : '');
-    b.dataset.tip = 'Bank ' + BANK_NAMES[k] + ': ' + (n ? n + ' tape' + (n > 1 ? 's' : '') : 'empty');
+    b.dataset.tip = 'Bank ' + BANK_NAMES[k] + ': ' + (n ? n + ' ' + W().one + (n > 1 ? 's' : '') : 'empty');
     b.onclick = () => showBank(k);
     rackBanks.appendChild(b);
   }
@@ -88,7 +115,7 @@ function playRackTape(i) {
   lastTitle = t.title;
   t.played = Date.now();
   saveSlot(t);
-  loadFile(t.name, t.bytes, { machine: t.machine || 0 });
+  loadFile(t.name, t.bytes, { machine: t.machine || 0, rackItem: t });
 }
 // a free place: in the bank on show, else the first free one (the rack then shows its bank)
 function freeSlot() {
@@ -96,16 +123,26 @@ function freeSlot() {
   return i === undefined ? -1 : i;
 }
 
-// a new tape: into a free place, or (rack full) the TV asks which one makes room
+// a new tape (or disk): into a free place, or (rack full) the TV asks which one makes room. A disk goes on the disk
+// rack, a tape on the tape rack, a snapshot on the rack on show. Returns the rack entry (the one already there if it is)
 function rackOffer(t) {
-  t = { title: t.title || t.name.replace(/\.[^.]+$/, ''), name: t.name, bytes: t.bytes, source: t.source, machine: t.machine || 0, added: Date.now(), played: Date.now() };
+  const item = offerToRack(t);
+  // the disk now in the drive: what the computer writes on it is kept on the rack
+  if (item && isDiskItem(item) && zx.fdc.disk && zx.fdc.disk.name === item.name && !diskItem) diskItem = item;
+  return item;
+}
+function offerToRack(t) {
+  const kind = /\.dsk$/i.test(t.name) ? 'disks' : /\.(tap|tzx)$/i.test(t.name) ? 'tapes' : shelfKind;
+  t = { title: t.title || t.name.replace(/\.[^.]+$/, ''), name: t.name, bytes: t.bytes, source: t.source, machine: t.machine || 0, added: Date.now(), played: Date.now(), kind };
   lastTitle = t.title;
+  if (kind !== shelfKind) return null; // not for this machine (the computer would not have taken it)
   const same = tapes.findIndex(x => x && x.name === t.name && x.bytes.length === t.bytes.length);
-  if (same >= 0) { tapes[same].played = Date.now(); saveSlot(tapes[same]); return; } // already on the rack
+  if (same >= 0) { tapes[same].played = Date.now(); saveSlot(tapes[same]); return tapes[same]; } // already on the rack
   const free = freeSlot();
-  if (free >= 0) { putTape(free, t); status('On the rack: ' + slotName(free) + ' ' + t.title); return; }
+  if (free >= 0) { putTape(free, t); status('On the ' + W().rack + ': ' + slotName(free) + ' ' + t.title); return t; }
   replaceMenu.offer = t; replaceMenu.sel = 0;
   openScreenMenu(replaceMenu);
+  return t;
 }
 function putTape(slot, t) {
   t.slot = slot;
@@ -115,6 +152,36 @@ function putTape(slot, t) {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // keep it when space is short
 }
 function removeTape(slot) { tapes[slot] = null; clearSlot(slot); renderRack(); }
+// a disk on the rack that the computer has written to: kept as it is now (a moment after the last write)
+let diskSaveTimer = 0;
+function keepDisk(t, disk) {
+  clearTimeout(diskSaveTimer);
+  diskSaveTimer = setTimeout(() => {
+    t.bytes = disk.toDSK(); t.played = Date.now();
+    if (t.slot !== undefined && shelves.disks[t.slot] === t) saveSlot(t);
+  }, 1500);
+}
+// a new blank disk (from My Disks): a +3 format disk, 40 tracks of 9 sectors of 512 bytes, all empty
+function blankDisk() {
+  const n = shelves.disks.filter(x => x && x.source === 'blank').length + 1;
+  const tracks = 40, head = new Uint8Array(0x100), parts = [head];
+  const tag = 'EXTENDED CPC DSK File\r\nDisk-Info\r\n';
+  for (let i = 0; i < tag.length; i++) head[i] = tag.charCodeAt(i);
+  head[0x30] = tracks; head[0x31] = 1;
+  for (let c = 0; c < tracks; c++) {
+    const tr = new Uint8Array(0x100 + 9 * 512).fill(0xe5), id = 'Track-Info\r\n';
+    tr.fill(0, 0, 0x100);
+    for (let i = 0; i < id.length; i++) tr[i] = id.charCodeAt(i);
+    tr[0x10] = c; tr[0x14] = 2; tr[0x15] = 9; tr[0x16] = 0x52; tr[0x17] = 0xe5;
+    for (let s = 0; s < 9; s++) tr.set([c, 0, s + 1, 2, 0, 0, 0, 2], 0x18 + s * 8);
+    head[0x34 + c] = tr.length / 256;
+    parts.push(tr);
+  }
+  const bytes = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
+  let o = 0;
+  for (const p of parts) { bytes.set(p, o); o += p.length; }
+  return { title: 'My disk ' + n, name: 'My disk ' + n + '.dsk', bytes, source: 'blank' };
+}
 
 // ---------- recording: a tape of your own in the recorder ----------
 let recTape = null; // the rack entry being recorded onto (not on the rack until its first block)
@@ -160,8 +227,8 @@ function recordBlock(block) {
 const replaceMenu = {
   full: true, offer: null, sel: 0,
   draw(s) {
-    s.bar(0, 0); s.print(1, 0, 'My Tapes', 7, 0); s.stripes(27, 0);
-    s.print(1, 2, 'The rack is full. Which tape', 0);
+    s.bar(0, 0); s.print(1, 0, W().My, 7, 0); s.stripes(27, 0);
+    s.print(1, 2, fit('The ' + W().rack + ' is full. Which ' + W().one, 30), 0);
     s.print(1, 3, 'makes room for:', 0);
     s.print(1, 5, fit(this.offer.title, 30), 4);
     bankSlots().forEach((slot, i) => {
@@ -189,7 +256,7 @@ const replaceMenu = {
   },
   choose(i) {
     closeScreenMenu();
-    if (i < RACK_SIZE) { const slot = rackBank * RACK_SIZE + i; delete this.offer.offRack; putTape(slot, this.offer); status('On the rack: ' + slotName(slot) + ' ' + this.offer.title); }
+    if (i < RACK_SIZE) { const slot = rackBank * RACK_SIZE + i; delete this.offer.offRack; putTape(slot, this.offer); status('On the ' + W().rack + ': ' + slotName(slot) + ' ' + this.offer.title); }
     this.offer = null;
   },
 };
@@ -198,7 +265,7 @@ const replaceMenu = {
 const tapesMenu = {
   full: true, sel: 0, status: '', confirm: -1,
   draw(s) {
-    s.bar(0, 0); s.print(1, 0, 'My Tapes', 7, 0); s.stripes(27, 0);
+    s.bar(0, 0); s.print(1, 0, W().My, 7, 0); s.stripes(27, 0);
     s.print(1, 2, 'Bank ' + BANK_NAMES[rackBank] + ' of A-' + BANK_NAMES[BANKS - 1] + ' (LEFT/RIGHT). Kept', 1);
     s.print(1, 3, 'on this device: they work offline', 1);
     const items = this.items();
@@ -225,6 +292,7 @@ const tapesMenu = {
     list.push({ act: 'open', row: 15, label: 'O  Open a file of your own', ink: 0 });
     list.push({ act: 'save', row: 16, label: 'S  Save a backup file', ink: 0 });
     list.push({ act: 'load', row: 17, label: 'L  Load a backup file', ink: 0 });
+    if (shelfKind === 'disks') list.push({ act: 'blank', row: 18, label: 'N  A new blank disk', ink: 0 });
     return list;
   },
   key(k) {
@@ -240,7 +308,7 @@ const tapesMenu = {
       else { this.confirm = it.slot; this.status = '!DELETE again to remove it'; }
     } else if (k.startsWith('CHAR:')) {
       const c = k.slice(5).toLowerCase();
-      const act = { f: 'find', o: 'open', s: 'save', l: 'load' }[c];
+      const act = { f: 'find', o: 'open', s: 'save', l: 'load', n: 'blank' }[c];
       if (act) this.pick(items.find(x => x.act === act));
       else if (/[1-8]/.test(c)) { this.sel = +c - 1; this.pick(items[this.sel]); }
       else if (/[a-d]/.test(c)) { showBank(BANK_NAMES.indexOf(c.toUpperCase())); this.status = ''; } // A-D: that bank
@@ -258,6 +326,7 @@ const tapesMenu = {
     else if (it.act === 'open') { closeScreenMenu(); openFile(); }
     else if (it.act === 'save') this.status = saveBackup();
     else if (it.act === 'load') document.getElementById('backupInput').click();
+    else if (it.act === 'blank') { const b = blankDisk(); closeScreenMenu(); rackOffer(b); loadFile(b.name, b.bytes, { rackItem: tapes.find(x => x && x.name === b.name) }); }
   },
 };
 function openTapesMenu() {
@@ -273,35 +342,43 @@ function toBase64(bytes) {
   return btoa(s);
 }
 function saveBackup() {
-  const list = tapes.filter(Boolean);
-  if (!list.length) return '!The rack is empty';
-  const data = { format: 'zx-spectrum-tapes', version: 1, tapes: list.map(t => ({ title: t.title, name: t.name, source: t.source, machine: t.machine || 0, added: t.added, slot: t.slot, data: toBase64(t.bytes) })) };
+  const list = shelves.tapes.filter(Boolean), disks = shelves.disks.filter(Boolean);
+  if (!list.length && !disks.length) return '!The racks are empty';
+  const entry = t => ({ title: t.title, name: t.name, source: t.source, machine: t.machine || 0, added: t.added, slot: t.slot, data: toBase64(t.bytes) });
+  const data = { format: 'zx-spectrum-tapes', version: 2, tapes: list.map(entry), disks: disks.map(entry) };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
   a.download = 'my-zx-tapes.zxtapes';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  return 'Backup saved: ' + list.length + ' tape' + (list.length > 1 ? 's' : '');
+  const n = list.length + disks.length;
+  return 'Backup saved: ' + (disks.length ? n + ' tapes and disks' : n + ' tape' + (n > 1 ? 's' : ''));
 }
-// a backup replaces the rack (up to its 32 places; each tape back in its place when the backup says which)
+// a backup replaces the racks it holds (up to 32 places each; each tape or disk back in its place when the backup says which)
 function loadBackup(bytes) {
   try {
     const data = JSON.parse(new TextDecoder().decode(bytes));
     if (data.format !== 'zx-spectrum-tapes') throw new Error();
-    for (let i = 0; i < ALL_SLOTS; i++) if (tapes[i]) removeTape(i);
-    const list = data.tapes.slice(0, ALL_SLOTS), used = new Set(list.map(t => t.slot).filter(k => k >= 0 && k < ALL_SLOTS));
-    let next = 0;
-    list.forEach(t => {
-      let slot = t.slot;
-      if (!(slot >= 0 && slot < ALL_SLOTS) || tapes[slot]) { while (used.has(next) || tapes[next]) next++; slot = next++; }
-      putTape(slot, { title: t.title, name: t.name, source: t.source === 'backup' ? 'backup' : t.source, machine: t.machine || 0,
-        added: t.added || Date.now(), played: 0, bytes: Uint8Array.from(atob(t.data), c => c.charCodeAt(0)) });
-    });
+    let n = 0;
+    for (const kind of ['tapes', 'disks']) {
+      if (!data[kind] || (kind === 'disks' && !data.disks.length)) continue;
+      const shelf = shelves[kind];
+      for (let i = 0; i < ALL_SLOTS; i++) if (shelf[i]) { shelf[i] = null; clearSlot(i, kind); }
+      const list = data[kind].slice(0, ALL_SLOTS), used = new Set(list.map(t => t.slot).filter(k => k >= 0 && k < ALL_SLOTS));
+      let next = 0;
+      list.forEach(t => {
+        let slot = t.slot;
+        if (!(slot >= 0 && slot < ALL_SLOTS) || shelf[slot]) { while (used.has(next) || shelf[next]) next++; slot = next++; }
+        const item = { title: t.title, name: t.name, source: t.source === 'backup' ? 'backup' : t.source, machine: t.machine || 0,
+          added: t.added || Date.now(), played: 0, bytes: Uint8Array.from(atob(t.data), c => c.charCodeAt(0)), kind, slot };
+        shelf[slot] = item; saveSlot(item);
+      });
+      n += list.length;
+    }
     showBank(0);
-    const n = list.length;
-    return 'Backup loaded: ' + n + ' tape' + (n > 1 ? 's' : '');
+    return 'Backup loaded: ' + n + (data.disks && data.disks.length ? ' tapes and disks' : ' tape' + (n > 1 ? 's' : ''));
   } catch (e) {
-    return '!Not a tapes backup file';
+    return '!Not a backup of the racks';
   }
 }
 document.getElementById('backupInput').addEventListener('change', e => {
@@ -314,5 +391,6 @@ document.getElementById('backupInput').addEventListener('change', e => {
   });
 });
 
+if (typeof onPlus3 === 'function' && onPlus3()) useShelf('disks'); // the +3 on the desk: its disks
 renderRack(); // empty places at once; the stored tapes follow when the browser's storage answers
 loadRack();

@@ -1,10 +1,11 @@
-// ZX Spectrum 48K, 128K and +2: memory paging, ULA (video, keyboard, beeper, EAR), AY sound, tape traps and snapshots.
+// ZX Spectrum 48K, 128K, +2 and +3: memory paging, ULA (video, keyboard, beeper, EAR), AY sound, tape traps and snapshots.
 'use strict';
 
 if (typeof module !== 'undefined') {
   global.Z80 = require('./z80.js').Z80;
   global.Tape = require('./tape.js').Tape;
   global.AY = require('./ay.js').AY;
+  global.UPD765 = require('./fdc.js').UPD765;
 }
 
 // timing per model: paperT = T-state at which the first paper pixel is drawn, intT = length of the interrupt
@@ -12,6 +13,8 @@ const MACHINES = {
   48: { name: 'ZX Spectrum 48K', cpuHz: 3500000, frameT: 69888, lineT: 224, paperT: 14336, intT: 32 },
   128: { name: 'ZX Spectrum 128K', cpuHz: 3546900, frameT: 70908, lineT: 228, paperT: 14364, intT: 36 },
 };
+// the +3's all-RAM configurations (port 0x1FFD bit 0 set, bits 1-2 pick one): the banks at 0x0000, 0x4000, 0x8000, 0xC000
+const SPECIAL_PAGING = [[0, 1, 2, 3], [4, 5, 6, 7], [4, 5, 6, 3], [4, 7, 6, 3]];
 const CPU_HZ = MACHINES[48].cpuHz, FRAME_T = MACHINES[48].frameT;
 const BORDER_X = 32, BORDER_Y = 24;
 const SCREEN_W = 256 + 2 * BORDER_X, SCREEN_H = 192 + 2 * BORDER_Y;
@@ -28,9 +31,10 @@ for (let i = 0; i < 16; i++) {
 class Spectrum {
   constructor(sampleRate, machine) {
     this.ram = Array.from({ length: 8 }, () => new Uint8Array(16384)); // the 48K uses banks 5, 2 and 0
-    this.roms = {};                 // 48: [rom], 128 and plus2: [editor ROM 0, 48 BASIC ROM 1]
+    this.roms = {};                 // 48: [rom], 128 and plus2: [editor ROM 0, 48 BASIC ROM 1], plus3: [ROM 0-3]
     this.slots = [null, this.ram[5], this.ram[2], this.ram[0]];
     this.ay = new AY();
+    this.fdc = new UPD765();        // the +3's disk controller and drive A
     this.dcIn = 0; this.dcOut = 0;  // DC-blocking filter on the audio output
     this.keys = new Uint8Array(8).fill(0xff); // 8 half-rows, active low
     this.kempston = 0;
@@ -48,14 +52,17 @@ class Spectrum {
     this.setMachine(machine || 48);
   }
 
-  // switch model (48, 128, or 'plus2': the +2 is a 128K with Amstrad's ROMs); resets the machine.
-  // machine is the hardware (48 or 128), romSet the ROMs it runs
+  // switch model (48, 128, 'plus2': a 128K with Amstrad's ROMs, or 'plus3': the 128K timing with Amstrad's gate array,
+  // four ROMs, port 0x1FFD and the disk drive); resets the machine. machine is the hardware (48 or 128), romSet the ROMs it runs
   setMachine(m) {
-    this.romSet = m === 'plus2' ? 'plus2' : +m;
-    this.machine = m === 'plus2' ? 128 : +m;
+    this.romSet = m === 'plus2' || m === 'plus3' ? m : +m;
+    this.machine = typeof m === 'string' ? 128 : +m;
     this.is128 = this.machine === 128;
+    this.isPlus3 = m === 'plus3';
+    this.basicIdx = this.isPlus3 ? 3 : 1; // the ROM with 48 BASIC
     Object.assign(this, MACHINES[this.machine]);
     if (this.romSet === 'plus2') this.name = 'ZX Spectrum +2';
+    if (this.isPlus3) this.name = 'ZX Spectrum +3';
     this.setSampleRate(this.sampleRate);
     this.reset();
   }
@@ -68,41 +75,57 @@ class Spectrum {
     this.nextSampleT = this.tPerSample;
   }
 
-  // 16K = 48K ROM, 32K = 128K or +2 ROM (editor ROM followed by the 48 BASIC ROM; the +2's editor ROM says Amstrad);
-  // returns the ROM set it is for: 48, 128 or 'plus2'
+  // 16K = 48K ROM, 32K = 128K or +2 ROM (editor ROM followed by the 48 BASIC ROM; the +2's editor ROM says Amstrad),
+  // 64K = the +3's four ROMs; returns the ROM set it is for: 48, 128, 'plus2' or 'plus3'
   loadROM(bytes) {
     let set;
     if (bytes.length === 16384) { set = 48; this.roms[48] = [bytes.slice()]; }
     else if (bytes.length === 32768) {
       set = isPlus2ROM(bytes) ? 'plus2' : 128;
       this.roms[set] = [bytes.slice(0, 16384), bytes.slice(16384)];
-    } else throw new Error('A ROM must be 16384 bytes (48K) or 32768 bytes (128K, +2), not ' + bytes.length);
+    } else if (bytes.length === 65536) {
+      set = 'plus3';
+      this.roms.plus3 = [0, 1, 2, 3].map(k => bytes.slice(k * 16384, (k + 1) * 16384));
+    } else throw new Error('A ROM must be 16384 bytes (48K), 32768 bytes (128K, +2) or 65536 bytes (+3), not ' + bytes.length);
     this.page();
     return set;
   }
 
-  // port 0x7FFD: bits 0-2 RAM bank at 0xC000, bit 3 shadow screen (bank 7), bit 4 ROM, bit 5 locks paging until reset
+  // port 0x7FFD: bits 0-2 RAM bank at 0xC000, bit 3 shadow screen (bank 7), bit 4 ROM, bit 5 locks paging until reset.
+  // +3, port 0x1FFD: bit 0 the all-RAM configurations (bits 1-2 pick one), else bit 2 is the high bit of the ROM number
   page() {
-    const p = this.port7ffd, rom = this.roms[this.romSet];
-    this.slots[0] = rom ? rom[this.is128 ? (p >> 4) & 1 : 0] : new Uint8Array(16384).fill(0xff);
-    this.slots[3] = this.ram[this.is128 ? p & 7 : 0];
+    const p = this.port7ffd, p1 = this.port1ffd, rom = this.roms[this.romSet];
+    this.slot0RAM = false;
+    if (this.isPlus3 && (p1 & 1)) {
+      const banks = SPECIAL_PAGING[(p1 >> 1) & 3];
+      for (let k = 0; k < 4; k++) this.slots[k] = this.ram[banks[k]];
+      this.slot0RAM = true; this.romIdx = -1;
+    } else {
+      this.romIdx = !this.is128 ? 0 : ((p >> 4) & 1) | (this.isPlus3 ? (p1 >> 1) & 2 : 0);
+      this.slots[0] = rom ? rom[this.romIdx] : new Uint8Array(16384).fill(0xff);
+      this.slots[1] = this.ram[5]; this.slots[2] = this.ram[2];
+      this.slots[3] = this.ram[this.is128 ? p & 7 : 0];
+    }
     this.screenBank = this.ram[this.is128 && (p & 8) ? 7 : 5];
   }
   // a 48K, or a 128K locked into 48K mode (48 BASIC, USR 0)
-  get in48Mode() { return !this.is128 || (this.pagingLocked && (this.port7ffd & 0x10) !== 0); }
+  get in48Mode() { return !this.is128 || (this.pagingLocked && this.romIdx === this.basicIdx); }
   // a 128K started in 48 BASIC: the 48 ROM paged in and the paging locked, as the start-up menu's 48 BASIC does
   boot48() {
     this.reset();
-    if (this.is128) { this.port7ffd = 0x30; this.pagingLocked = true; this.page(); }
+    if (this.is128) { this.port7ffd = 0x30; this.port1ffd = this.isPlus3 ? 4 : 0; this.pagingLocked = true; this.page(); }
   }
-  get basicROM() { return !this.is128 || (this.port7ffd & 0x10) !== 0; }
+  get basicROM() { return this.romIdx === (this.is128 ? this.basicIdx : 0); }
 
   reset() {
     this.cpu.reset();
     for (const b of this.ram) b.fill(0);
     this.port7ffd = 0;
+    this.port1ffd = 0;
     this.pagingLocked = false;
     this.page();
+    this.fdc.reset();
+    if (this.onDiskMotor) this.onDiskMotor(false);
     this.ay.reset();
     this.border = 7;
     this.borderAtStart = 7;
@@ -119,10 +142,12 @@ class Spectrum {
 
   // ---- bus ----
   read(a) { return this.slots[a >> 14][a & 0x3fff]; }
-  write(a, v) { if (a >= 0x4000) this.slots[a >> 14][a & 0x3fff] = v; this.writes++; }
+  write(a, v) { if (a >= 0x4000 || this.slot0RAM) this.slots[a >> 14][a & 0x3fff] = v; this.writes++; }
 
   input(port) {
     if ((port & 0xff) === 0x1f) return this.kempston;
+    if (this.isPlus3 && (port & 0xf002) === 0x2000) return this.fdc.status();   // 0x2FFD
+    if (this.isPlus3 && (port & 0xf002) === 0x3000) return this.fdc.readData(); // 0x3FFD
     if (this.is128 && (port & 0xc002) === 0xc000) return this.ay.read(); // 0xFFFD
     if (port & 1) return 0xff;
     let v = 0x1f;
@@ -141,7 +166,21 @@ class Spectrum {
   }
 
   output(port, v) {
-    if (this.is128 && !(port & 0x8002)) { // 0x7FFD
+    if (this.isPlus3 && (port & 0xc002) !== 0xc000 && (port & 0xc002) !== 0x8000 && !(port & 2)) { // the +3's own decoding
+      const hi = port & 0xf000;
+      if ((port & 0xc000) === 0x4000) { // 0x7FFD
+        if (!this.pagingLocked) { this.port7ffd = v; this.pagingLocked = (v & 0x20) !== 0; this.page(); }
+        return;
+      }
+      if (hi === 0x1000) { // 0x1FFD: paging, bit 3 the disk motor, bit 4 the printer strobe
+        if (!this.pagingLocked) { this.port1ffd = v; this.page(); }
+        const motor = (v & 8) !== 0;
+        if (motor !== this.fdc.motor) { this.fdc.motor = motor; if (this.onDiskMotor) this.onDiskMotor(motor); }
+        return;
+      }
+      if (hi === 0x3000) { this.fdc.writeData(v); return; } // 0x3FFD
+    }
+    if (this.is128 && !this.isPlus3 && !(port & 0x8002)) { // 0x7FFD
       if (!this.pagingLocked) { this.port7ffd = v; this.pagingLocked = (v & 0x20) !== 0; this.page(); }
       return;
     }
@@ -404,12 +443,14 @@ class Spectrum {
 
   // ---- snapshots ----
   // Loading a snapshot switches to the model it was made on; the loaders return that model (48 or 128).
-  // A 128K snapshot runs on the +2 as well as the 128 (the +2 stays a +2); prefer: 'plus2' for a +2 snapshot.
+  // A 128K snapshot runs on the +2 as well as the 128 (the +2 stays a +2); prefer: 'plus2' for a +2 snapshot, 'plus3'
+  // for one made on a +3 or +2A (only the +3 runs those; a 128K snapshot on the +3 goes to the 128, whose ROMs it expects).
   needMachine(m, prefer) {
-    if (this.machine === m && this.romLoaded) { this.reset(); return; }
-    const sets = m === 128 ? (prefer === 'plus2' ? ['plus2', 128] : [128, 'plus2']) : [48];
+    const plus3 = prefer === 'plus3';
+    if (this.machine === m && this.romLoaded && this.isPlus3 === plus3) { this.reset(); return; }
+    const sets = plus3 ? ['plus3'] : m === 128 ? (prefer === 'plus2' ? ['plus2', 128] : [128, 'plus2']) : [48];
     const set = sets.find(r => this.roms[r]);
-    if (set === undefined) throw new Error('This snapshot is for the ' + MACHINES[m].name + '; load its ROM first.');
+    if (set === undefined) throw new Error('This snapshot is for the ' + (plus3 ? 'ZX Spectrum +3' : MACHINES[m].name) + '; load its ROM first.');
     this.setMachine(set);
   }
 
@@ -504,14 +545,17 @@ class Spectrum {
     pc = d[32] | (d[33] << 8);
     const hw = d[34];
     const is48 = extLen === 23 ? hw <= 1 : hw <= 1 || hw === 3;
-    const is128 = extLen === 23 ? hw === 3 || hw === 4 : hw >= 4 && hw <= 6 || hw === 12;
-    if (!is48 && !is128) throw new Error('This .Z80 snapshot is for a machine other than the 48K or 128K (hardware ' + hw + ')');
+    const plus3 = hw === 7 || hw === 8 || hw === 13; // +3, +3 (as some emulators wrote it), +2A
+    const is128 = plus3 || (extLen === 23 ? hw === 3 || hw === 4 : hw >= 4 && hw <= 6 || hw === 12);
+    if (!is48 && !is128) throw new Error('This .Z80 snapshot is for a machine other than the 48K, 128K or +3 (hardware ' + hw + ')');
     const m = is48 ? 48 : 128;
-    this.needMachine(m, extLen !== 23 && hw === 12 ? 'plus2' : undefined);
+    this.needMachine(m, plus3 ? 'plus3' : extLen !== 23 && hw === 12 ? 'plus2' : undefined);
     regs();
     this.cpu.pc = pc;
     if (m === 128) {
-      this.port7ffd = d[35]; this.pagingLocked = (d[35] & 0x20) !== 0; this.page();
+      this.port7ffd = d[35]; this.pagingLocked = (d[35] & 0x20) !== 0;
+      if (plus3 && extLen >= 55) this.port1ffd = d[86];
+      this.page();
       for (let r = 0; r < 16; r++) { this.ay.select(r); this.ay.write(d[39 + r], 0); }
       this.ay.select(d[38]);
     }
@@ -531,6 +575,31 @@ class Spectrum {
     return m;
   }
 }
+
+// a .Z80 version 3 snapshot (the +3's: .SNA cannot hold port 0x1FFD), memory uncompressed
+Spectrum.prototype.saveZ80 = function () {
+  const c = this.cpu, extLen = 55, banks = this.is128 ? [0, 1, 2, 3, 4, 5, 6, 7] : [5, 2, 0];
+  const d = new Uint8Array(32 + extLen + banks.length * (3 + 16384));
+  d.set([c.a, c.f, c.c, c.b, c.l, c.h, 0, 0, c.sp & 0xff, c.sp >> 8, c.i, c.r & 0x7f,
+    ((c.r >> 7) & 1) | (this.border << 1), c.e, c.d, c.c_, c.b_, c.e_, c.d_, c.l_, c.h_, c.a_, c.f_,
+    c.iy & 0xff, c.iy >> 8, c.ix & 0xff, c.ix >> 8, c.iff1 ? 1 : 0, c.iff2 ? 1 : 0, c.im], 0);
+  d[30] = extLen; d[31] = 0; d[32] = c.pc & 0xff; d[33] = c.pc >> 8;
+  d[34] = this.isPlus3 ? 7 : this.is128 ? 4 : 0;
+  d[35] = this.port7ffd;
+  if (this.is128) {
+    d[38] = this.ay.selected || 0;
+    for (let r = 0; r < 16; r++) d[39 + r] = this.ay.regs ? this.ay.regs[r] : 0;
+  }
+  d[86] = this.port1ffd;
+  let o = 32 + extLen;
+  const page48 = { 5: 8, 2: 4, 0: 5 };
+  for (const b of banks) {
+    d[o] = 0xff; d[o + 1] = 0xff; d[o + 2] = this.is128 ? b + 3 : page48[b];
+    d.set(this.ram[b], o + 3);
+    o += 3 + 16384;
+  }
+  return d;
+};
 
 // the +2's editor ROM carries Amstrad's name; the 128's says Sinclair Research
 function isPlus2ROM(bytes) {

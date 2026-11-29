@@ -5,7 +5,11 @@
 const ZXINFO = 'https://api.zxinfo.dk/v5/search/';
 const WOS_MIRROR = 'https://archive.org/download/World_of_Spectrum_June_2017_Mirror/' +
   'World%20of%20Spectrum%20June%202017%20Mirror.zip/World%20of%20Spectrum%20June%202017%20Mirror/';
-const LOADABLE = /\.(tap|tzx|z80|sna)\.zip$/i;
+const LOADABLE = /\.(tap|tzx|z80|sna|dsk)\.zip$/i;
+// the +3 takes disks only, the others tapes and snapshots: which downloads are offered depends on the machine on the desk
+const diskMachine = () => typeof onPlus3 === 'function' && onPlus3();
+const wanted = path => /\.dsk(\.zip)?$/i.test(path) === diskMachine();
+const medium = n => diskMachine() ? (n === 1 ? 'disk' : 'disks') : (n === 1 ? 'tape' : 'tapes');
 
 // a file path from ZXDB ("/pub/sinclair/games/m/ManicMiner.tap.zip") on the archive.org mirror;
 // files added to ZXDB after 2017 live elsewhere and cannot be fetched by a web page
@@ -21,7 +25,7 @@ async function fetchBytes(url, { signal, onProgress, firstWait = 30000, stallWai
   try {
     arm(firstWait);
     const r = await fetch(url, { signal: ctl.signal });
-    if (r.status === 404) throw new Error('Not found - try another tape');
+    if (r.status === 404) throw new Error('Not found - try another ' + medium(1));
     if (!r.ok) throw new Error('Error ' + r.status + ' - ENTER tries again');
     const total = +r.headers.get('Content-Length') || 0, parts = [];
     let got = 0;
@@ -56,7 +60,7 @@ async function searchZXDB(text, signal) {
     const s = h._source;
     const files = [];
     for (const rel of s.releases || []) for (const f of rel.files || []) {
-      if (LOADABLE.test(f.path) && !files.some(x => x.path === f.path)) files.push({ path: f.path, format: f.format, size: f.size, url: mirrorUrl(f.path) });
+      if (LOADABLE.test(f.path) && wanted(f.path) && !files.some(x => x.path === f.path)) files.push({ path: f.path, format: f.format, size: f.size, url: mirrorUrl(f.path) });
     }
     return {
       id: h._id, title: s.title, year: s.originalYearOfRelease, machine: s.machineType,
@@ -116,7 +120,14 @@ async function downloadGame(file, signal, onProgress) {
 }
 // the game in a zip (a download, or a zip in your library): one tape or snapshot, or several tapes as one in parts
 async function gameFromZip(buf, zipFile) {
-  const entries = zipEntries(buf).filter(e => /\.(tap|tzx|z80|sna)$/i.test(e.name) && !/(^|\/)(__MACOSX|\.)/.test(e.name));
+  const all = zipEntries(buf).filter(e => /\.(tap|tzx|z80|sna|dsk)$/i.test(e.name) && !/(^|\/)(__MACOSX|\.)/.test(e.name));
+  // a disk release: its first disk (side A, or disk 1); a disk on the +3 only, never on the others
+  const disks = all.filter(e => /\.dsk$/i.test(e.name)).sort((a, b) => naturally(baseName(a.name), baseName(b.name)));
+  if (diskMachine()) {
+    if (!disks.length) throw new Error('No disk in the zip');
+    return { name: disks[0].name.split('/').pop(), bytes: await unzipEntry(buf, disks[0]) };
+  }
+  const entries = all.filter(e => !/\.dsk$/i.test(e.name));
   if (!entries.length) throw new Error('No tape or snapshot in the zip');
   const tapeEntries = entries.filter(e => /\.(tap|tzx)$/i.test(e.name)).sort((a, b) => naturally(baseName(a.name), baseName(b.name)));
   if (tapeEntries.length < 2) return { name: entries[0].name.split('/').pop(), bytes: await unzipEntry(buf, entries[0]) };
@@ -194,7 +205,7 @@ const catalogue = {
     if (this.ask) return '';
     if (this.mode === 'home') return 'UP/DOWN move  F Z O R: as listed';
     if (this.mode === 'results') return 'UP/DOWN move  LEFT/RIGHT a page';
-    if (this.mode === 'files') return 'UP/DOWN choose a version or tape';
+    if (this.mode === 'files') return 'UP/DOWN choose a version or ' + medium(1);
     if (this.scope || this.games.length) return 'DOWN: to the list';
     return 'DOWN: your libraries (F Z O R)';
   },
@@ -277,7 +288,7 @@ const catalogue = {
     if (own.length) {
       const lib = own[0].lib;
       s.print(0, 21, fit((own.length > 1 ? 'Yours (' + own.length + ' versions)' : 'Yours') + ', in ' + lib.name + (lib.conn ? '' : ' - off'), 32), 4);
-    } else if (g.loadable) s.print(0, 21, fit(g.files.length === 1 ? '1 tape - ENTER loads it' : g.files.length + ' tapes - ENTER to choose', 32), 4);
+    } else if (g.loadable) s.print(0, 21, fit(g.files.length === 1 ? '1 ' + medium(1) + ' - ENTER loads it' : g.files.length + ' ' + medium(2) + ' - ENTER to choose', 32), 4);
     else s.print(0, 21, fit(g.why, 32), 2);
   },
   // a title's tapes: yours first (marked MINE), then the archive's
@@ -289,7 +300,7 @@ const catalogue = {
       const name = f.local ? f.local.file : f.path.split('/').pop().replace(/\.zip$/i, ''); // archive files are all zipped
       const ext = name.split('.').pop().toUpperCase().slice(0, 3);
       s.bar(row, paper);
-      s.print(2, row, fit(f.local ? versionLabel(f.local) : name.replace(/\.(tap|tzx|z80|sna|zip)$/i, ''), 20), f.local ? 4 : 0, paper);
+      s.print(2, row, fit(f.local ? versionLabel(f.local) : name.replace(/\.(tap|tzx|z80|sna|dsk|zip)$/i, ''), 20), f.local ? 4 : 0, paper);
       if (f.local) s.print(23, row, 'MINE', 4, paper);
       s.print(31 - ext.length, row, ext, 1, paper);
     });
@@ -413,7 +424,7 @@ const catalogue = {
     const text = this.query.trim();
     if (!text) return;
     this.busy = true; this.status = 'Looking in your libraries...'; this.ctl = new AbortController(); redrawScreen();
-    const found = searchLibraries(text);
+    const found = searchLibraries(text).filter(g => /\.zip$/i.test(g.file) || wanted(g.file)); // disks on the +3, tapes on the others
     await checkGames(found); // zips with no tape or snapshot in them are left out
     const mine = groupGames(found); // one line per game of yours
     this.games = mine.slice(0, 300).map(libEntry); this.sel = 0; this.top = 0;
@@ -425,7 +436,7 @@ const catalogue = {
         const groups = key ? mine.filter(m => m.best.key === key) : [];
         groups.forEach(m => used.add(m));
         const local = groups.flatMap(m => m.versions).sort((a, b) => a.rank - b.rank);
-        const why = local.length ? '' : !g.available ? g.availability : !g.files.length ? 'No tape or snapshot' : !files.length ? 'Not in the archive (after 2017)' : '';
+        const why = local.length ? '' : !g.available ? g.availability : !g.files.length ? (diskMachine() ? 'No disk release' : 'No tape or snapshot') : !files.length ? 'Not in the archive (after 2017)' : '';
         return { ...g, files: g.available ? files : [], local, own: local.length > 0, loadable: !why, why };
       });
       const others = mine.filter(m => !used.has(m)).slice(0, 300).map(libEntry);
@@ -446,7 +457,7 @@ const catalogue = {
     const options = [...(g.local || []).map(local => ({ local })), ...g.files];
     if (options.length === 1 || (g.local && g.local.length === 1)) { this.loadOption(options[0]); return; } // yours, when you have it
     this.files = options.slice(0, 10); this.fsel = 0; this.mode = 'files'; // 10 fit above the panel
-    this.status = g.local && g.local.length ? 'Your versions, best first' : 'Choose a tape';
+    this.status = g.local && g.local.length ? 'Your versions, best first' : 'Choose a ' + medium(1);
   },
   loadOption(o) { if (o.local) this.loadLocal(o.local, this.games[this.sel]); else this.load(o); },
   // a game from your library: read from your folder or zip; not connected, the screen asks first

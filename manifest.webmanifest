@@ -1,7 +1,7 @@
 {
   "name": "ZX Spectrum",
   "short_name": "ZX Spectrum",
-  "description": "The ZX Spectrum 48K, Spectrum+ and 128 on an 80s desk: TV, Datacorder, Multiface and thousands of games.",
+  "description": "The ZX Spectrum 48K, Spectrum+, 128, +2 and +3 on an 80s desk: TV, Datacorder, disk drive, Multiface and thousands of games.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
