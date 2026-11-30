@@ -1,4 +1,4 @@
-// ZX Spectrum 48K, 128K, +2 and +3: memory paging, ULA (video, keyboard, beeper, EAR), AY sound, tape traps and snapshots.
+// ZX Spectrum 48K, 128K, +2 and +3, and the 48K with Interface 1 and Microdrives: memory paging, ULA (video, keyboard, beeper, EAR), AY sound, tape traps and snapshots.
 'use strict';
 
 if (typeof module !== 'undefined') {
@@ -6,6 +6,7 @@ if (typeof module !== 'undefined') {
   global.Tape = require('./tape.js').Tape;
   global.AY = require('./ay.js').AY;
   global.UPD765 = require('./fdc.js').UPD765;
+  global.Interface1 = require('./microdrive.js').Interface1;
 }
 
 // timing per model: paperT = T-state at which the first paper pixel is drawn, intT = length of the interrupt
@@ -35,6 +36,7 @@ class Spectrum {
     this.slots = [null, this.ram[5], this.ram[2], this.ram[0]];
     this.ay = new AY();
     this.fdc = new UPD765();        // the +3's disk controller and drive A
+    this.if1 = new Interface1();    // the Interface 1 and its Microdrives (the 'if1' model)
     this.dcIn = 0; this.dcOut = 0;  // DC-blocking filter on the audio output
     this.keys = new Uint8Array(8).fill(0xff); // 8 half-rows, active low
     this.kempston = 0;
@@ -54,19 +56,22 @@ class Spectrum {
 
   // switch model (48, 128, 'plus2': a 128K with Amstrad's ROMs, or 'plus3': the 128K timing with Amstrad's gate array,
   // four ROMs, port 0x1FFD and the disk drive); resets the machine. machine is the hardware (48 or 128), romSet the ROMs it runs
+  // 'if1': the 48K with the Interface 1, whose shadow ROM pages in at 0x0008 and 0x1708 and out after 0x0700.
   setMachine(m) {
-    this.romSet = m === 'plus2' || m === 'plus3' ? m : +m;
-    this.machine = typeof m === 'string' ? 128 : +m;
+    this.romSet = m === 'plus2' || m === 'plus3' || m === 'if1' ? m : +m;
+    this.machine = m === 'if1' ? 48 : typeof m === 'string' ? 128 : +m;
+    this.hasIF1 = m === 'if1';
     this.is128 = this.machine === 128;
     this.isPlus3 = m === 'plus3';
     this.basicIdx = this.isPlus3 ? 3 : 1; // the ROM with 48 BASIC
     Object.assign(this, MACHINES[this.machine]);
     if (this.romSet === 'plus2') this.name = 'ZX Spectrum +2';
     if (this.isPlus3) this.name = 'ZX Spectrum +3';
+    if (this.hasIF1) this.name = 'ZX Spectrum + Interface 1';
     this.setSampleRate(this.sampleRate);
     this.reset();
   }
-  get romLoaded() { return !!this.roms[this.romSet]; }
+  get romLoaded() { return this.hasIF1 ? !!(this.roms[48] && this.roms.if1) : !!this.roms[this.romSet]; }
 
   setSampleRate(rate) {
     this.sampleRate = rate;
@@ -83,10 +88,13 @@ class Spectrum {
     else if (bytes.length === 32768) {
       set = isPlus2ROM(bytes) ? 'plus2' : 128;
       this.roms[set] = [bytes.slice(0, 16384), bytes.slice(16384)];
+    } else if (bytes.length === 8192) { // the Interface 1's 8K ROM, seen twice in the bottom 16K
+      set = 'if1';
+      this.roms.if1 = new Uint8Array(16384); this.roms.if1.set(bytes); this.roms.if1.set(bytes, 8192);
     } else if (bytes.length === 65536) {
       set = 'plus3';
       this.roms.plus3 = [0, 1, 2, 3].map(k => bytes.slice(k * 16384, (k + 1) * 16384));
-    } else throw new Error('A ROM must be 16384 bytes (48K), 32768 bytes (128K, +2) or 65536 bytes (+3), not ' + bytes.length);
+    } else throw new Error('A ROM must be 16384 bytes (48K), 32768 bytes (128K, +2), 65536 bytes (+3) or 8192 bytes (Interface 1), not ' + bytes.length);
     this.page();
     return set;
   }
@@ -94,8 +102,14 @@ class Spectrum {
   // port 0x7FFD: bits 0-2 RAM bank at 0xC000, bit 3 shadow screen (bank 7), bit 4 ROM, bit 5 locks paging until reset.
   // +3, port 0x1FFD: bit 0 the all-RAM configurations (bits 1-2 pick one), else bit 2 is the high bit of the ROM number
   page() {
-    const p = this.port7ffd, p1 = this.port1ffd, rom = this.roms[this.romSet];
+    const p = this.port7ffd, p1 = this.port1ffd, rom = this.roms[this.hasIF1 ? 48 : this.romSet];
     this.slot0RAM = false;
+    if (this.hasIF1 && this.if1Paged && this.roms.if1) { // the Interface 1's shadow ROM
+      this.slots[0] = this.roms.if1; this.romIdx = -2;
+      this.slots[1] = this.ram[5]; this.slots[2] = this.ram[2]; this.slots[3] = this.ram[0];
+      this.screenBank = this.ram[5];
+      return;
+    }
     if (this.isPlus3 && (p1 & 1)) {
       const banks = SPECIAL_PAGING[(p1 >> 1) & 3];
       for (let k = 0; k < 4; k++) this.slots[k] = this.ram[banks[k]];
@@ -123,7 +137,9 @@ class Spectrum {
     this.port7ffd = 0;
     this.port1ffd = 0;
     this.pagingLocked = false;
+    this.if1Paged = false; this.if1Unpage = false;
     this.page();
+    this.if1.reset();
     this.fdc.reset();
     if (this.onDiskMotor) this.onDiskMotor(false);
     this.ay.reset();
@@ -145,6 +161,7 @@ class Spectrum {
   write(a, v) { if (a >= 0x4000 || this.slot0RAM) this.slots[a >> 14][a & 0x3fff] = v; this.writes++; }
 
   input(port) {
+    if (this.hasIF1 && (port & 1) && (port & 0x18) !== 0x18) return this.if1.input(port); // 0xE7, 0xEF, 0xF7
     if ((port & 0xff) === 0x1f) return this.kempston;
     if (this.isPlus3 && (port & 0xf002) === 0x2000) return this.fdc.status();   // 0x2FFD
     if (this.isPlus3 && (port & 0xf002) === 0x3000) return this.fdc.readData(); // 0x3FFD
@@ -166,6 +183,7 @@ class Spectrum {
   }
 
   output(port, v) {
+    if (this.hasIF1 && (port & 1) && (port & 0x18) !== 0x18) { this.if1.output(port, v); return; }
     if (this.isPlus3 && (port & 0xc002) !== 0xc000 && (port & 0xc002) !== 0x8000 && !(port & 2)) { // the +3's own decoding
       const hi = port & 0xf000;
       if ((port & 0xc000) === 0x4000) { // 0x7FFD
@@ -380,6 +398,12 @@ class Spectrum {
   insertTape(tape) { this.tape = tape; this.tapeT = this.cpu.tstates; tape.is48 = this.in48Mode; }
 
   trapHandler(cpu) {
+    if (this.hasIF1) { // the Interface 1's ROM: in on fetching 0x0008 or 0x1708, out after the instruction at 0x0700
+      if (this.if1Unpage) { this.if1Unpage = false; this.if1Paged = false; this.page(); }
+      if (!this.if1Paged && (cpu.pc === 0x0008 || cpu.pc === 0x1708)) { this.if1Paged = true; this.page(); }
+      else if (this.if1Paged && cpu.pc === 0x0700) this.if1Unpage = true;
+      if (this.if1Paged) return false;
+    }
     if (cpu.pc === SA_LD_RET) { this.saving = false; return false; } // a save (or load) has finished
     if (cpu.pc === SA_BYTES && this.basicROM && this.onSave) return this.onSave(cpu);
     if (cpu.pc !== LD_BYTES || !this.basicROM) return false;

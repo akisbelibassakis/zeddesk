@@ -22,10 +22,11 @@ const imageU32 = new Uint32Array(image.data.buffer);
 let audioCtx = null, nextAudioTime = 0, soundOn = true;
 // Models: the Spectrum+ is a 48K in the Spectrum+ case, with the 128's keyboard layout; the +2 is a 128K with
 // Amstrad's ROMs in a grey case with the Datacorder built in; the +3 has Amstrad's gate array, four ROMs and the 3-inch
-// disk drive in a black case, and here takes disks only. rom: the ROM set it runs (spectrum.js)
+// disk drive in a black case, and here takes disks only; the Microdrive machine is the 48K with the Interface 1 and a
+// Microdrive, and takes cartridges only. rom: the ROM set it runs (spectrum.js)
 const MODELS = { 48: { name: 'ZX Spectrum 48K', hw: 48, rom: 48 }, plus: { name: 'ZX Spectrum+', hw: 48, rom: 48 },
   128: { name: 'ZX Spectrum 128K', hw: 128, rom: 128 }, plus2: { name: 'ZX Spectrum +2', hw: 128, rom: 'plus2' },
-  plus3: { name: 'ZX Spectrum +3', hw: 128, rom: 'plus3' } };
+  plus3: { name: 'ZX Spectrum +3', hw: 128, rom: 'plus3' }, if1: { name: 'ZX Spectrum + Microdrive', hw: 48, rom: 'if1' } };
 let model = savedModel();
 const zx = new Spectrum(44100, MODELS[model].rom);
 let paused = false, turbo = false, lastTime = 0, frameDebt = 0, lastName = '';
@@ -35,7 +36,7 @@ const settings = Object.assign({ speed: 2, autoLoad: true, joy: false, volume: 0
 })());
 function saveSettings() { try { localStorage.setItem('zxSettings', JSON.stringify(settings)); } catch (e) { /* storage unavailable */ } }
 
-// the model from the address (?machine=48, plus, 128, plus2 or plus3) or the one used last time
+// the model from the address (?machine=48, plus, 128, plus2, plus3 or if1) or the one used last time
 function savedModel() {
   const asked = new URLSearchParams(location.search).get('machine');
   if (MODELS[asked]) return asked;
@@ -46,8 +47,12 @@ function savedModel() {
   return '48';
 }
 const modelName = () => MODELS[model].name;
-const MODEL_CHANNELS = ['48', 'plus', '128', 'plus2', 'plus3']; // TV channels 1-5
+const MODEL_CHANNELS = ['48', 'plus', '128', 'plus2', 'plus3', 'if1']; // TV channels 1-6
 const onPlus3 = () => model === 'plus3';
+const onMicrodrive = () => model === 'if1';
+// what the computer on the desk loads from: tapes, the +3's disks, or Microdrive cartridges
+const mediaKind = () => onPlus3() ? 'disks' : onMicrodrive() ? 'carts' : 'tapes';
+const noTapes = () => mediaKind() !== 'tapes';
 
 // ---------- keyboard ----------
 const K = {
@@ -283,6 +288,35 @@ $('diskPanel').onclick = () => {
   else if (typeof openTapesMenu === 'function') openTapesMenu(); else openFile();
 };
 
+// AUTO LOAD for a cartridge (the Interface 1): reset and RUN, which with no program loads "run" from Microdrive 1
+function autoLoadCart() {
+  bootFast(false);
+  zx.typeKeys([{ keys: [K.R] }, { keys: [K.ENTER] }]);
+  status('Loading: ' + (zx.if1.cart ? zx.if1.cart.name.replace(/\.mdr$/i, '') : 'cartridge'));
+}
+
+// ---------- the Microdrive: drive 1 ----------
+let cartItem = null; // the rack entry of the cartridge in the Microdrive: what the computer writes is kept there
+function insertCart(name, bytes, rackItem) {
+  const cart = new Cartridge(bytes, name);
+  zx.if1.insert(cart);
+  cartItem = rackItem || null;
+  showCart();
+  return cart;
+}
+function ejectCart() { zx.if1.eject(); cartItem = null; showCart(); }
+function showCart() {
+  const c = zx.if1.cart, el = $('microdrive');
+  el.classList.toggle('cartin', !!c);
+  el.dataset.tip = c ? 'Microdrive 1: ' + c.name.replace(/\.mdr$/i, '') + '. Click: take it out' : 'Microdrive 1: no cartridge. Click: my cartridges';
+}
+zx.if1.onWrite = cart => { if (cartItem && typeof keepDisk === 'function') keepDisk(cartItem, cart); };
+zx.if1.onMotor = on => $('microdrive').classList.toggle('busy', on);
+$('microdrive').onclick = () => {
+  if (zx.if1.cart) { const n = zx.if1.cart.name.replace(/\.mdr$/i, ''); ejectCart(); status('Cartridge out: ' + n); }
+  else if (typeof openTapesMenu === 'function') openTapesMenu(); else openFile();
+};
+
 // switch model: resets the machine and shows its case and keyboard
 function setModel(m) {
   model = MODELS[m] ? String(m) : '48';
@@ -293,14 +327,14 @@ function setModel(m) {
 // after a ROM or snapshot changed the hardware: the model follows it (a Spectrum+ stays a Spectrum+ on 48K hardware)
 function followHardware() {
   if (MODELS[model].rom === zx.romSet) return;
-  model = zx.romSet === 'plus2' || zx.romSet === 'plus3' ? zx.romSet : zx.machine === 128 ? '128' : '48';
+  model = typeof zx.romSet === 'string' ? zx.romSet : zx.machine === 128 ? '128' : '48';
   try { localStorage.setItem('zxModel', model); } catch (e) { /* storage unavailable */ }
 }
 function showMachine() {
   document.title = modelName();
   // the +3 takes disks: the tape comes out of the recorder (which leaves the desk) and the rack shows the disks
-  if (onPlus3() && zx.tape) { zx.tape = null; renderTapeBlocks(); }
-  if (typeof useShelf === 'function') useShelf(onPlus3() ? 'disks' : 'tapes');
+  if (noTapes() && zx.tape) { zx.tape = null; renderTapeBlocks(); }
+  if (typeof useShelf === 'function') useShelf(mediaKind());
   if (typeof showKeyboard === 'function') showKeyboard(model);
   if (typeof tuneTo === 'function') tuneTo(MODEL_CHANNELS.indexOf(model) + 1);
   if (!zx.romLoaded) { $('romNote').hidden = false; status('No ' + zx.name + ' ROM yet - open or drop it.', true); }
@@ -312,7 +346,7 @@ function showMachine() {
 function loadFile(name, bytes, opts = {}) {
   const ext = extOf(name);
   try {
-    if (ext === 'rom' || ((bytes.length === 16384 || bytes.length === 32768 || bytes.length === 65536) && !['tap', 'tzx', 'sna', 'z80', 'dsk'].includes(ext))) {
+    if (ext === 'rom' || ([8192, 16384, 32768, 65536].includes(bytes.length) && !['tap', 'tzx', 'sna', 'z80', 'dsk', 'mdr'].includes(ext))) {
       const m = zx.loadROM(bytes);
       saveROM(m, bytes);
       if (zx.romSet !== m) { zx.setMachine(m); followHardware(); } else zx.reset();
@@ -332,7 +366,18 @@ function loadFile(name, bytes, opts = {}) {
       lastName = name; startAudio();
       return true;
     }
+    if (ext === 'mdr' || (Cartridge.looksLikeMDR(bytes) && !['tap', 'tzx', 'sna', 'z80', 'dsk'].includes(ext))) { // a Microdrive cartridge
+      if (!onMicrodrive()) {
+        if (!zx.roms.if1 || !zx.roms[48]) { status('Cartridges need the Interface 1 ROM (channel 6)', true); return false; }
+        setModel('if1');
+      }
+      insertCart(name, bytes, opts.rackItem);
+      if (settings.autoLoad) autoLoadCart(); else status('Cartridge in Microdrive 1');
+      lastName = name; startAudio();
+      return true;
+    }
     if ((ext === 'tap' || ext === 'tzx') && onPlus3()) { status('The +3 takes disks: tapes on channels 1-4', true); return false; }
+    if ((ext === 'tap' || ext === 'tzx') && onMicrodrive()) { status('The Microdrive takes cartridges: tapes on channels 1-4', true); return false; }
     if (ext === 'tap' || ext === 'tzx') {
       const tape = ext === 'tap' ? Tape.fromTAP(bytes, name) : Tape.fromTZX(bytes, name);
       zx.insertTape(tape);
@@ -361,7 +406,7 @@ function readFile(file) {
   const fr = new FileReader();
   fr.onload = () => {
     const bytes = new Uint8Array(fr.result);
-    if (loadFile(file.name, bytes) && /\.(tap|tzx|sna|z80|dsk)$/i.test(file.name)) rackOffer({ name: file.name, bytes, source: 'file' });
+    if (loadFile(file.name, bytes) && /\.(tap|tzx|sna|z80|dsk|mdr)$/i.test(file.name)) rackOffer({ name: file.name, bytes, source: 'file' });
   };
   fr.readAsArrayBuffer(file);
 }
@@ -378,11 +423,13 @@ document.addEventListener('drop', e => {
 });
 
 // ROMs: remembered in this browser; otherwise from js/rom48.js / rom128.js / romplus2.js / romplus3.js (pages opened
-// from disk can't fetch()) or from roms/48.rom / roms/128.rom / roms/plus2.rom / roms/plus3.rom
+// from disk can't fetch()) or from roms/48.rom / roms/128.rom / roms/plus2.rom / roms/plus3.rom / roms/if1.rom
+// (romif1.js: the Interface 1's 8K ROM)
 const ROM_SOURCES = { 48: { key: 'zx48rom', script: 'ZX48_ROM', file: 'roms/48.rom' },
   128: { key: 'zx128rom', script: 'ZX128_ROM', file: 'roms/128.rom' },
   plus2: { key: 'zxplus2rom', script: 'ZXPLUS2_ROM', file: 'roms/plus2.rom' },
-  plus3: { key: 'zxplus3rom', script: 'ZXPLUS3_ROM', file: 'roms/plus3.rom' } };
+  plus3: { key: 'zxplus3rom', script: 'ZXPLUS3_ROM', file: 'roms/plus3.rom' },
+  if1: { key: 'zxif1rom', script: 'ZXIF1_ROM', file: 'roms/if1.rom' } };
 const fromBase64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 function saveROM(m, bytes) {
   let s = '';
@@ -400,7 +447,7 @@ async function findROM(m) {
   return null;
 }
 async function initROMs() {
-  for (const m of [48, 128, 'plus2', 'plus3']) {
+  for (const m of [48, 128, 'plus2', 'plus3', 'if1']) {
     const bytes = await findROM(m);
     if (bytes) { zx.loadROM(bytes); saveROM(m, bytes); }
   }
@@ -561,7 +608,7 @@ $('btnRec').onclick = pressRec;
 const headerName = b => b.length === 19 && b[0] === 0 ? String.fromCharCode(...b.subarray(2, 12)).trim() : '';
 zx.onSave = cpu => {
   if (frozen) return zx.holdHere(cpu);
-  if (onPlus3()) return false; // SAVE "t:" on the +3: there is no recorder here, the ROM saves to nothing
+  if (noTapes()) return false; // SAVE "t:" on the +3 (or SAVE on the Microdrive machine): no recorder here, the ROM saves to nothing
   if (!recArmed) {
     if (zx.frames < declineSaveUntil) return zx.skipTapeRoutine(cpu, true); // "do not record": nothing goes on tape
     openScreenMenu(recordMenu); // REC is not pressed: ask, on the screen (works in full screen too)
@@ -579,7 +626,7 @@ zx.onSave = cpu => {
 const isTapeFile = t => t && /\.(tap|tzx)$/i.test(t.name);
 zx.onNothingToLoad = cpu => {
   if (frozen) return zx.holdHere(cpu);
-  if (onPlus3()) return false; // no tapes on the +3
+  if (noTapes()) return false; // no tapes on the +3 or the Microdrive machine
   if (zx.frames < declineLoadUntil || (!(zx.tape && zx.tape.blocks.length) && !tapes.some(isTapeFile))) return false;
   setRec(false);
   loadMenu.sel = 0;
@@ -802,7 +849,7 @@ document.addEventListener('pointerdown', startAudio, { once: true });
 const SHORTCUTS = {
   F1: ['The manual', () => { const m = document.getElementById('manual'); if (m.open) m.close(); else $('manualBook').click(); }],
   F2: ['Software catalogue', () => { if (screenMenu === catalogue) closeCatalogue(); else openCatalogue(); }],
-  F3: ['Open a tape, disk, snapshot or ROM', () => openFile()],
+  F3: ['Open a tape, disk, cartridge, snapshot or ROM', () => openFile()],
   F4: ['Multiface menu', () => $('mfButton').click()],
   F5: ['Tape REC (record) / STOP', () => pressRec()],
   F6: ['Tape PLAY / STOP', () => {

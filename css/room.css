@@ -515,3 +515,123 @@ html.plus3 .room { grid-template-areas: "mf tv joy" "man desk desk"; }
   html.plus3 .room { grid-template-areas: "tv tv tv" "desk desk desk" "man mf rack" "man joy rack"; }
   .desk.mplus3 { --q: calc(var(--W) / 23.6); }
 }
+
+/* ================= the Microdrive machine: cartridges only, so no recorder on the desk; the rack holds cartridges =========
+   The Microdrive, its cable and the 48K on the Interface 1 together are about 16.8 pitches wide and 8.3 deep. */
+html.if1 .recwrap { display: none; }
+html.if1 .room { grid-template-areas: "mf tv joy" "man desk desk"; }
+.desk.mif1 { --p: min(calc(var(--P) * 7.1 / 8.33), calc((var(--vw100) - 60px - var(--P) * 6) / 17)); }
+@media (max-height: 520px) and (orientation: landscape) {
+  html.if1 .room { grid-template-areas: "tv mf joy rack" "tv man man man" "tv desk desk desk"; }
+  .desk.mif1 { --p: min(calc(var(--P) * 7.1 / 8.33), calc(var(--R) / 17.3)); }
+}
+@media (max-width: 700px) {
+  html.if1 .room { grid-template-areas: "tv tv tv" "desk desk desk" "man mf rack" "man joy rack"; }
+  .desk.mif1 { --p: calc(var(--W) / 17.4); }
+}
+/* the cartridge rack: Microdrive cartridges seen from the end, small and dark with a label */
+.rack.carts .spine:not(.empty) {
+  border-left: calc(var(--P) * .22) solid #1b1b1c; border-right: calc(var(--P) * .06) solid var(--c);
+  background: linear-gradient(#1b1b1c 0 18%, #e9e6dc 18% 82%, #1b1b1c 82%);
+}
+
+/* ================= each machine's own manual: the cover on the desk ([data-book] on #manualBook) =================
+   48K: the 1982 Introduction booklet; IF1: the Microdrive and Interface 1 manual (its painted golden sky and tower); Spectrum+ and 128: the Spectrum+ User Guide (black, the red name, the rainbow); +2 and +3: Amstrad's
+   manuals (the keyboard drawn in rainbow lines, the red band with the name; the +3's in black). */
+.manualbook .cover:not(.c48) { position: absolute; inset: 0; }
+.manualbook .cplus, .manualbook .camstrad, .manualbook .cif1 { display: none; }
+.manualbook[data-book="if1"] .cif1 { display: block; }
+.manualbook[data-book="plus"] .cplus, .manualbook[data-book="128"] .cplus { display: block; }
+.manualbook[data-book="plus2"] .cplus2, .manualbook[data-book="plus3"] .cplus3 { display: block; }
+.manualbook .t128 { display: none; }
+.manualbook[data-book="128"] .tplus { display: none; }
+.manualbook[data-book="128"] .t128 { display: inline; }
+
+/* ================= each machine's own manual: the pages (#manual[data-book]) =================
+   The 48K's and IF1's are the Sinclair house style (Helvetica, as above); Amstrad's +2 and +3 manuals: a book face,
+   bold headings over a rule, the page number centred at the foot. The Spectrum+ User Guide (and the 128's): below. */
+.page[data-ch="quick"], .page[data-ch="contents"] { --cc: #111; }
+.page[data-ch="using"] { --cc: #d9281d; } .page[data-ch="desk"] { --cc: #e8b100; } .page[data-ch="keys"] { --cc: #4dae3e; }
+.page[data-ch="games"] { --cc: #28a7b8; } .page[data-ch="saving"] { --cc: #b84fc0; } .page[data-ch="basic"] { --cc: #e8812a; }
+.page[data-ch="settings"] { --cc: #3c8ed5; } .page[data-ch="about"] { --cc: #555; }
+.book[data-book="plus2"] .page, .book[data-book="plus3"] .page { font: 14px/1.42 'Times New Roman', Times, Georgia, serif; }
+.book[data-book="plus2"] .page h1, .book[data-book="plus3"] .page h1 { font: bold 28px/1.1 'Times New Roman', Times, Georgia, serif; padding-bottom: 6px; border-bottom: 1.5px solid #111; }
+.book[data-book="plus2"] .page h2, .book[data-book="plus3"] .page h2 { font: bold 15.5px 'Times New Roman', Times, Georgia, serif; }
+.book[data-book="plus2"] .page .fig, .book[data-book="plus3"] .page .fig { font: bold 13.5px/1.35 'Courier New', monospace; }
+.book[data-book="plus2"] .page .pn, .book[data-book="plus3"] .page .pn,
+.book.single[data-book="plus2"] .page .pn, .book.single[data-book="plus3"] .page .pn { left: 0 !important; right: 0 !important; text-align: center; }
+.book[data-book="plus2"] .toc button, .book[data-book="plus3"] .toc button { font-family: 'Times New Roman', Times, Georgia, serif; font-size: 14px; }
+/* the Spectrum+ guide and Amstrad's manuals are bound books, not spiral-bound: a plain spine */
+.book[data-book="plus"] .pages::after, .book[data-book="128"] .pages::after,
+.book[data-book="plus2"] .pages::after, .book[data-book="plus3"] .pages::after {
+  width: 10px; margin-left: -5px; border-radius: 0; background: linear-gradient(90deg, rgba(0,0,0,.18), rgba(0,0,0,.04) 45%, rgba(0,0,0,.18));
+}
+.book.single[data-book="plus"] .pages::after, .book.single[data-book="128"] .pages::after,
+.book.single[data-book="plus2"] .pages::after, .book.single[data-book="plus3"] .pages::after { margin-left: 0; }
+
+/* ----- the Spectrum+ User Guide (and the 128's), colourful as the real one -----
+   each chapter opens on a band of its colour with the title in big capitals and the opening paragraph in larger type;
+   the chapter's thumb tab runs down the page's outer edge; subheadings under a black rule; numbered steps in boxes;
+   programs in grey-blue screen panels; tables in yellow panels; the quick start in a blue panel; the contents page
+   black with a coloured bar over each chapter; the TV pictures tinted like the photographs. */
+.page { --ct: color-mix(in srgb, var(--cc, #888) 40%, #fff); }
+.book:is([data-book="plus"], [data-book="128"]) .page { font: 14px/1.42 Optima, Candara, 'Gill Sans', 'Segoe UI', sans-serif; }
+.book:is([data-book="plus"], [data-book="128"]) .page h1 {
+  font: bold 32px/1.02 Optima, Candara, 'Gill Sans', 'Segoe UI', sans-serif; text-transform: uppercase; letter-spacing: -.015em;
+  padding-top: 10px; border-top: 7px solid var(--cc); border-bottom: 0;
+}
+.book:is([data-book="plus"], [data-book="128"]) .page:not(.cont):not(.contents) > h1 { /* the chapter's opening band, to the page's edges */
+  border-top: 0; padding: 10px 0 12px; background: var(--ct); box-shadow: 0 0 0 100vmax var(--ct); clip-path: inset(-100vmax -100vmax 0 -100vmax);
+}
+.book:is([data-book="plus"], [data-book="128"]) .page:not(.cont):not(.contents) > h1 + p {
+  padding-bottom: 16px; margin-bottom: 10px; font-size: 15.5px; line-height: 1.4; text-align: left;
+  background: var(--ct); box-shadow: 0 0 0 100vmax var(--ct); clip-path: inset(0 -100vmax);
+}
+.book:is([data-book="plus"], [data-book="128"]) .page h2 {
+  font: bold 15px Optima, Candara, 'Gill Sans', 'Segoe UI', sans-serif; margin: 16px 0 4px; padding-top: 3px; border-top: 2px solid #111;
+}
+.book:is([data-book="plus"], [data-book="128"]) .page::before { /* the thumb tab, with the notch at its foot */
+  content: ''; position: absolute; top: 0; width: 13px; height: 64%; background: var(--cc);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 18px), 0 100%);
+}
+.book:is([data-book="plus"], [data-book="128"]) .page:nth-child(odd)::before { left: 0; }
+.book:is([data-book="plus"], [data-book="128"]) .page:nth-child(even)::before, .book.single:is([data-book="plus"], [data-book="128"]) .page::before { left: auto; right: 0; }
+.book:is([data-book="plus"], [data-book="128"]) .page .pn {
+  top: 12px; bottom: auto; z-index: 1; min-width: 20px; padding: 0 3px; border: 1.5px solid #111; background: #fff;
+  text-align: center; font: bold 12px/17px Optima, Candara, sans-serif;
+}
+.book:is([data-book="plus"], [data-book="128"]) .page .rh { display: none; }
+.book:is([data-book="plus"], [data-book="128"]) .page ol:not(.toc) > li > b:first-child { /* the step numbers, boxed */
+  width: 22px; height: 22px; margin-right: 8px; border: 1.5px solid #111; background: #fff; text-align: center; font: bold 16px/20px Optima, Candara, sans-serif;
+}
+.book:is([data-book="plus"], [data-book="128"]) .page.quick ol, .book:is([data-book="plus"], [data-book="128"]) .page ol.parts {
+  padding: 10px 12px 4px; background: #d3e8f4; border-top: 9px solid #2f8fd0;
+}
+.book:is([data-book="plus"], [data-book="128"]) .page .fig { /* the programs, as on a screen in a panel */
+  margin: 10px 0; padding: 9px 14px; border: 0; border-top: 6px solid #5b8fb0; background: #d8e3ea; font: bold 13px/1.4 'Courier New', monospace;
+}
+.book:is([data-book="plus"], [data-book="128"]) .page table { background: #fdf3bf; border-top: 8px solid #f1c40f; }
+.book:is([data-book="plus"], [data-book="128"]) .page td { border-bottom: 1.5px solid #fff; }
+.book:is([data-book="plus"], [data-book="128"]) .page table.modes, .book:is([data-book="plus"], [data-book="128"]) .page table.basickeys { background: #f9d6e2; border-top-color: #e2457f; }
+.book:is([data-book="plus"], [data-book="128"]) .page .tvfig path { fill: #1d1d1d; stroke: #111; }
+.book:is([data-book="plus"], [data-book="128"]) .page .tvfig image { filter: sepia(.35) hue-rotate(160deg) saturate(1.8) brightness(.97); }
+.book:is([data-book="plus"], [data-book="128"]) .page .figcap, .book:is([data-book="plus"], [data-book="128"]) .page .tvfig figcaption { font-style: italic; }
+.book:is([data-book="plus"], [data-book="128"]) .page.contents { background: #0b0b0b !important; color: #fff; }
+.book:is([data-book="plus"], [data-book="128"]) .page.contents h1 { color: #fff; text-align: center; border-top: 0; padding: 0 0 6px; border-bottom: 9px solid #fff; }
+.book:is([data-book="plus"], [data-book="128"]) .toc button { margin-top: 10px; padding: 4px 0 0; border-top: 8px solid var(--cc); color: #fff; text-align: right; font: bold 14px Optima, Candara, 'Gill Sans', sans-serif; text-transform: uppercase; }
+.book:is([data-book="plus"], [data-book="128"]) .toc .cn { display: none; }
+.book:is([data-book="plus"], [data-book="128"]) .toc i { font-style: normal; font-weight: normal; }
+.book:is([data-book="plus"], [data-book="128"]) .toc i b { color: #fff; }
+.book:is([data-book="plus"], [data-book="128"]) .page.contents h1 { margin-top: 30px; }
+.book:is([data-book="plus"], [data-book="128"]) .toc { margin-bottom: 18px; }
+.book:is([data-book="plus"], [data-book="128"]) .tocnote { color: #aaa; }
+.toc button[data-ch="using"] { --cc: #d9281d; } .toc button[data-ch="desk"] { --cc: #f5cf12; } .toc button[data-ch="keys"] { --cc: #4dae3e; }
+.toc button[data-ch="games"] { --cc: #28a7b8; } .toc button[data-ch="saving"] { --cc: #b84fc0; } .toc button[data-ch="basic"] { --cc: #e8812a; }
+.toc button[data-ch="settings"] { --cc: #3c8ed5; } .toc button[data-ch="about"] { --cc: #888; }
+.book:is([data-book="plus"], [data-book="128"]) .page:not(.cont):not(.contents) > h1 { margin-bottom: 0; }
+.book:is([data-book="plus"], [data-book="128"]) .page .pn { color: #111; }
+/* the Microdrive and Interface 1 manual: Sinclair's plain style, its headings in capitals ending in "..." and the
+   text ragged on the right */
+.book[data-book="if1"] .page { text-align: left; }
+.book[data-book="if1"] .page h2 { text-transform: uppercase; font-size: 13px; letter-spacing: .02em; }
+.book[data-book="if1"] .page h2::after { content: ' ...'; }

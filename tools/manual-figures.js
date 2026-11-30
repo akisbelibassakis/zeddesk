@@ -1,4 +1,5 @@
-// The TV screens drawn in the manual (manual/fig-*.png), taken from the emulator itself: a 48K is switched on, keys
+// The TV screens drawn in the manual (manual/fig-*.png), taken from the emulator itself: a 48K is switched on (and the
+// 128, +2 and +3, for their menus), keys
 // are typed as the manual tells you, and the screen is saved in black and white, with flashing cursors shown
 // inverted (white on black) as the 1982 booklet prints them.  node tools/manual-figures.js
 'use strict';
@@ -12,10 +13,10 @@ const K = { CAPS: [0, 0], Z: [0, 1], X: [0, 2], C: [0, 3], V: [0, 4], A: [1, 0],
 // keys as the manual writes them: "SYM+P" with SYMBOL SHIFT, "CAPS+H" a capital, "EXT" extended mode, "_" a space
 const press = spec => spec.split(' ').filter(Boolean).map(k => ({ keys: k === 'EXT' ? [K.CAPS, K.SYM] : k === '_' ? [K.SPACE] : k.split('+').map(x => K[x]) }));
 
-function machine() {
+function machine(rom = '48', frames = 120) {
   const zx = new Spectrum(44100);
-  zx.setMachine(zx.loadROM(new Uint8Array(fs.readFileSync(path.join(__dirname, '..', 'roms', '48.rom')))));
-  for (let i = 0; i < 120; i++) zx.runFrame();
+  zx.setMachine(zx.loadROM(new Uint8Array(fs.readFileSync(path.join(__dirname, '..', 'roms', rom + '.rom')))));
+  for (let i = 0; i < frames; i++) zx.runFrame();
   return zx;
 }
 function type(zx, spec, settle = 60) {
@@ -57,6 +58,9 @@ const HELLO = ['1 0 P SYM+P CAPS+H CAPS+E CAPS+L CAPS+L CAPS+O SYM+P ENTER', '2 
 fs.mkdirSync(OUT, { recursive: true });
 let zx;
 zx = machine(); save(zx, 'fig-copyright');                                            // switched on
+zx = machine('128', 200); save(zx, 'fig-menu128');                                    // the 128, +2 and +3 switched on: their menus
+zx = machine('plus2', 200); save(zx, 'fig-menuplus2');
+zx = machine('plus3', 200); save(zx, 'fig-menuplus3');
 zx = machine(); type(zx, 'J SYM+P SYM+P'); save(zx, 'fig-load');                      // LOAD "" typed
 zx = machine(); type(zx, 'P'); save(zx, 'fig-print');                                 // the P key: PRINT
 zx = machine(); HELLO.forEach(l => type(zx, l)); type(zx, 'S SYM+P H E L L O SYM+P ENTER'); save(zx, 'fig-save'); // SAVE "hello"

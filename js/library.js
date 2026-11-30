@@ -5,7 +5,7 @@
 // Chrome and Edge on a PC remember the folder or zip itself (File System Access); elsewhere the file is picked again.
 'use strict';
 
-const LIB_GAME = /\.(tap|tzx|z80|sna|dsk|zip)$/i; // a zip inside a library holds one game
+const LIB_GAME = /\.(tap|tzx|z80|sna|dsk|mdr|zip)$/i; // a zip inside a library holds one game
 const skipEntry = n => n.endsWith('/') || /(^|\/)(__MACOSX|\.)/.test(n);
 // folders can be picked on a PC (Chrome/Edge: remembered; Firefox: picked again); phones and tablets have zips only
 const canPickFolder = !!window.showDirectoryPicker ||
@@ -84,7 +84,7 @@ async function blobUnzipEntry(blob, e) {
 // ---------- what a game is, from its file name ----------
 // "Atic Atac (1983)(Ultimate Play the Game)[a].tzx" -> title, year, publisher, tags (the TOSEC way of naming files)
 function describeFile(path) {
-  const file = path.split('/').pop(), base = file.replace(/\.zip$/i, '').replace(/\.(tap|tzx|z80|sna|dsk)$/i, '');
+  const file = path.split('/').pop(), base = file.replace(/\.zip$/i, '').replace(/\.(tap|tzx|z80|sna|dsk|mdr)$/i, '');
   const brackets = [...base.matchAll(/\(([^)]*)\)/g)].map(m => m[1]);
   const yi = brackets.findIndex(b => /^(19|20)\d\d/.test(b));
   const year = yi >= 0 ? brackets[yi].slice(0, 4) : '';
@@ -108,7 +108,7 @@ function prepareLibrary(lib) {
     g.bad = tags.some(t => /^(b|o|u|v)\d*( |$)/.test(t));                                  // bad, over-, under-dump, virus
     g.altered = /\(demo/i.test(g.file) || tags.some(t => /^(cr|h|t|p|f|m|tr)\d*( |$)/.test(t)); // cracked, hacked, trained...
     g.rank = (tags.includes('!') ? 0 : 20) + tags.reduce((n, t) => n + (/^a(\d*)( |$)/.test(t) ? 1 + (+t.slice(1).split(' ')[0] || 1) : 0), 0)
-      + (g.altered ? 100 : 0) + ({ tzx: 0, tap: 1, dsk: 1, z80: 2, sna: 3, zip: 4 }[g.file.split('.').pop().toLowerCase()] || 5);
+      + (g.altered ? 100 : 0) + ({ tzx: 0, tap: 1, dsk: 1, mdr: 1, z80: 2, sna: 3, zip: 4 }[g.file.split('.').pop().toLowerCase()] || 5);
   }
   lib.games.sort((a, b) => naturally(a.title, b.title));
   return lib;
@@ -303,7 +303,7 @@ async function libraryBytes(g) {
 // ---------- zips inside a library: a game only if they hold a tape or snapshot ----------
 // (a TOSEC pack zips each game; some hold disk images or other files). Each is checked once, when first shown,
 // by reading only its list of contents, and the answer is kept in the index.
-const PLAYABLE = /\.(tap|tzx|z80|sna|dsk)$/i;
+const PLAYABLE = /\.(tap|tzx|z80|sna|dsk|mdr)$/i;
 const needsCheck = g => g.ok === undefined && /\.zip$/i.test(g.file) && g.lib.conn;
 async function innerZip(g) { // the zip inside, as a Blob: a slice of the library zip when it is stored (not packed)
   const lib = g.lib, c = lib.conn, e = g.entry;

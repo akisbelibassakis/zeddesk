@@ -2,12 +2,12 @@
 // Games downloaded from the catalogue, files opened from the device and Multiface saves go into it; when it is full
 // a page on the TV asks which tape makes room. The whole rack can be saved to a backup file and loaded elsewhere.
 // The +3 takes disks, not tapes: on it the rack is a disk rack, with 32 places of its own (a second store), and a disk
-// the computer writes to is kept there as it is now.
+// the computer writes to is kept there as it is now. The same for the Microdrive machine: a rack of cartridges.
 'use strict';
 
 const RACK_SIZE = 8, BANKS = 4, ALL_SLOTS = RACK_SIZE * BANKS; // the rack shows one bank (A-D) of 8 places at a time
 const BANK_NAMES = 'ABCD';
-const bankKey = kind => kind === 'disks' ? 'zxDiskBank' : 'zxRackBank';
+const bankKey = kind => ({ disks: 'zxDiskBank', carts: 'zxCartBank' })[kind] || 'zxRackBank';
 const storedBank = kind => { try { return Math.min(BANKS - 1, +localStorage.getItem(bankKey(kind)) || 0); } catch (e) { return 0; } };
 let rackBank = storedBank('tapes');
 const slotName = i => BANK_NAMES[Math.floor(i / RACK_SIZE)] + (i % RACK_SIZE + 1);
@@ -21,23 +21,30 @@ function showBank(b) {
 }
 const SPINE_COLOURS = ['#d70000', '#1f5fbf', '#e8b100', '#2c8a3a', '#7b2fa8', '#d45a00', '#0096a8', '#c2185b'];
 const SOURCES = { archive: 'downloaded', file: 'your file', multiface: 'Multiface save', library: 'from your library', backup: 'from a backup', recorded: 'recorded here', blank: 'a new disk' };
-// the two racks: tapes (channels 1-4) and disks (the +3); `tapes` is the one on the desk now
-const shelves = { tapes: new Array(ALL_SLOTS).fill(null), disks: new Array(ALL_SLOTS).fill(null) };
+// the three racks: tapes (channels 1-4), disks (the +3) and Microdrive cartridges; `tapes` is the one on the desk now
+const KINDS = ['tapes', 'disks', 'carts'];
+const shelves = { tapes: new Array(ALL_SLOTS).fill(null), disks: new Array(ALL_SLOTS).fill(null), carts: new Array(ALL_SLOTS).fill(null) };
 let shelfKind = 'tapes';
 let tapes = shelves.tapes;                    // { slot, title, name, bytes, source, added, played, machine, kind }
 let lastTitle = '';                           // what is playing: Multiface saves are named after it
 const isDiskItem = t => t && (t.kind === 'disks' || /\.dsk$/i.test(t.name));
-const shelfOf = t => isDiskItem(t) ? 'disks' : t.kind || 'tapes';
+const isCartItem = t => t && (t.kind === 'carts' || /\.mdr$/i.test(t.name));
+const kindOfName = n => /\.dsk$/i.test(n) ? 'disks' : /\.mdr$/i.test(n) ? 'carts' : /\.(tap|tzx)$/i.test(n) ? 'tapes' : null;
+const shelfOf = t => isDiskItem(t) ? 'disks' : isCartItem(t) ? 'carts' : t.kind || 'tapes';
 // words for the rack on show
-const W = () => shelfKind === 'disks' ? { one: 'disk', many: 'disks', My: 'My Disks', rack: 'disk rack' } : { one: 'tape', many: 'tapes', My: 'My Tapes', rack: 'rack' };
+const WORDS = { tapes: { one: 'tape', many: 'tapes', My: 'My Tapes', rack: 'rack', label: 'MY TAPES', tip: 'My tapes: load, remove, back up' },
+  disks: { one: 'disk', many: 'disks', My: 'My Disks', rack: 'disk rack', label: 'MY DISKS', tip: 'My disks: load, remove, back up, a new blank disk' },
+  carts: { one: 'cartridge', many: 'cartridges', My: 'My Cartridges', rack: 'cartridge rack', label: 'CARTRIDGES', tip: 'My Microdrive cartridges: load, remove, back up, a new blank one' } };
+const W = () => WORDS[shelfKind];
 // the desk shows the tapes or (on the +3) the disks
 function useShelf(kind) {
   if (kind === shelfKind) return;
   shelfKind = kind; tapes = shelves[kind]; rackBank = storedBank(kind);
   rackEl.classList.toggle('disks', kind === 'disks');
+  rackEl.classList.toggle('carts', kind === 'carts');
   const label = rackEl.querySelector('.racklabel');
-  label.textContent = kind === 'disks' ? 'MY DISKS' : 'MY TAPES';
-  label.dataset.tip = kind === 'disks' ? 'My disks: load, remove, back up, a new blank disk' : 'My tapes: load, remove, back up';
+  label.textContent = WORDS[kind].label;
+  label.dataset.tip = WORDS[kind].tip;
   renderRack();
 }
 
@@ -45,11 +52,12 @@ function useShelf(kind) {
 let dbPromise = null;
 function db() {
   if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
-    const r = indexedDB.open('zx-spectrum', 2);
+    const r = indexedDB.open('zx-spectrum', 3);
     r.onupgradeneeded = () => {
       const names = r.result.objectStoreNames;
       if (!names.contains('tapes')) r.result.createObjectStore('tapes', { keyPath: 'slot' });
       if (!names.contains('disks')) r.result.createObjectStore('disks', { keyPath: 'slot' });
+      if (!names.contains('carts')) r.result.createObjectStore('carts', { keyPath: 'slot' });
     };
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => reject(r.error);
@@ -64,11 +72,11 @@ async function dbDo(mode, fn, store = 'tapes') {
     tx.onerror = () => reject(tx.error);
   });
 }
-const saveSlot = t => dbDo('readwrite', s => s.put(t), shelfOf(t)).catch(() => status('Could not keep the ' + (isDiskItem(t) ? 'disk' : 'tape') + ' in this browser', true));
+const saveSlot = t => dbDo('readwrite', s => s.put(t), shelfOf(t)).catch(() => status('Could not keep the ' + WORDS[shelfOf(t)].one + ' in this browser', true));
 const clearSlot = (slot, kind = shelfKind) => dbDo('readwrite', s => s.delete(slot), kind).catch(() => {});
 
 async function loadRack() {
-  for (const kind of ['tapes', 'disks']) {
+  for (const kind of KINDS) {
     try {
       for (const t of await dbDo('readonly', s => s.getAll(), kind)) if (t.slot < ALL_SLOTS) { t.kind = kind; shelves[kind][t.slot] = t; }
     } catch (e) { /* no storage (private window): the rack still works until the page is closed */ }
@@ -90,7 +98,7 @@ function renderRack() {
       b.onclick = () => playRackTape(i);
     } else {
       b.className = 'spine empty';
-      b.dataset.tip = 'Empty: find a ' + (shelfKind === 'disks' ? 'disk' : 'game') + ' (F2)';
+      b.dataset.tip = 'Empty: find a ' + (shelfKind === 'tapes' ? 'game' : W().one) + ' (F2)';
       b.onclick = () => openCatalogue();
     }
     rackSlots.appendChild(b);
@@ -129,10 +137,11 @@ function rackOffer(t) {
   const item = offerToRack(t);
   // the disk now in the drive: what the computer writes on it is kept on the rack
   if (item && isDiskItem(item) && zx.fdc.disk && zx.fdc.disk.name === item.name && !diskItem) diskItem = item;
+  if (item && isCartItem(item) && zx.if1.cart && zx.if1.cart.name === item.name && !cartItem) cartItem = item;
   return item;
 }
 function offerToRack(t) {
-  const kind = /\.dsk$/i.test(t.name) ? 'disks' : /\.(tap|tzx)$/i.test(t.name) ? 'tapes' : shelfKind;
+  const kind = kindOfName(t.name) || shelfKind;
   t = { title: t.title || t.name.replace(/\.[^.]+$/, ''), name: t.name, bytes: t.bytes, source: t.source, machine: t.machine || 0, added: Date.now(), played: Date.now(), kind };
   lastTitle = t.title;
   if (kind !== shelfKind) return null; // not for this machine (the computer would not have taken it)
@@ -157,9 +166,14 @@ let diskSaveTimer = 0;
 function keepDisk(t, disk) {
   clearTimeout(diskSaveTimer);
   diskSaveTimer = setTimeout(() => {
-    t.bytes = disk.toDSK(); t.played = Date.now();
-    if (t.slot !== undefined && shelves.disks[t.slot] === t) saveSlot(t);
+    t.bytes = disk.toDSK ? disk.toDSK() : disk.toMDR(); t.played = Date.now();
+    if (t.slot !== undefined && shelves[shelfOf(t)][t.slot] === t) saveSlot(t);
   }, 1500);
+}
+// a new blank Microdrive cartridge (from My Cartridges), already formatted
+function blankCart() {
+  const n = shelves.carts.filter(x => x && x.source === 'blank').length + 1, name = 'cart ' + n;
+  return { title: 'My cartridge ' + n, name: 'My cartridge ' + n + '.mdr', bytes: Cartridge.blank(name).toMDR(), source: 'blank' };
 }
 // a new blank disk (from My Disks): a +3 format disk, 40 tracks of 9 sectors of 512 bytes, all empty
 function blankDisk() {
@@ -292,7 +306,7 @@ const tapesMenu = {
     list.push({ act: 'open', row: 15, label: 'O  Open a file of your own', ink: 0 });
     list.push({ act: 'save', row: 16, label: 'S  Save a backup file', ink: 0 });
     list.push({ act: 'load', row: 17, label: 'L  Load a backup file', ink: 0 });
-    if (shelfKind === 'disks') list.push({ act: 'blank', row: 18, label: 'N  A new blank disk', ink: 0 });
+    if (shelfKind !== 'tapes') list.push({ act: 'blank', row: 18, label: 'N  A new blank ' + W().one, ink: 0 });
     return list;
   },
   key(k) {
@@ -326,7 +340,7 @@ const tapesMenu = {
     else if (it.act === 'open') { closeScreenMenu(); openFile(); }
     else if (it.act === 'save') this.status = saveBackup();
     else if (it.act === 'load') document.getElementById('backupInput').click();
-    else if (it.act === 'blank') { const b = blankDisk(); closeScreenMenu(); rackOffer(b); loadFile(b.name, b.bytes, { rackItem: tapes.find(x => x && x.name === b.name) }); }
+    else if (it.act === 'blank') { const b = shelfKind === 'carts' ? blankCart() : blankDisk(); closeScreenMenu(); rackOffer(b); loadFile(b.name, b.bytes, { rackItem: tapes.find(x => x && x.name === b.name) }); }
   },
 };
 function openTapesMenu() {
@@ -342,17 +356,17 @@ function toBase64(bytes) {
   return btoa(s);
 }
 function saveBackup() {
-  const list = shelves.tapes.filter(Boolean), disks = shelves.disks.filter(Boolean);
-  if (!list.length && !disks.length) return '!The racks are empty';
+  const list = shelves.tapes.filter(Boolean), disks = shelves.disks.filter(Boolean), carts = shelves.carts.filter(Boolean);
+  if (!list.length && !disks.length && !carts.length) return '!The racks are empty';
   const entry = t => ({ title: t.title, name: t.name, source: t.source, machine: t.machine || 0, added: t.added, slot: t.slot, data: toBase64(t.bytes) });
-  const data = { format: 'zx-spectrum-tapes', version: 2, tapes: list.map(entry), disks: disks.map(entry) };
+  const data = { format: 'zx-spectrum-tapes', version: 3, tapes: list.map(entry), disks: disks.map(entry), carts: carts.map(entry) };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
   a.download = 'my-zx-tapes.zxtapes';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  const n = list.length + disks.length;
-  return 'Backup saved: ' + (disks.length ? n + ' tapes and disks' : n + ' tape' + (n > 1 ? 's' : ''));
+  const n = list.length + disks.length + carts.length;
+  return 'Backup saved: ' + (disks.length || carts.length ? n + ' tapes, disks, cartridges' : n + ' tape' + (n > 1 ? 's' : ''));
 }
 // a backup replaces the racks it holds (up to 32 places each; each tape or disk back in its place when the backup says which)
 function loadBackup(bytes) {
@@ -360,8 +374,8 @@ function loadBackup(bytes) {
     const data = JSON.parse(new TextDecoder().decode(bytes));
     if (data.format !== 'zx-spectrum-tapes') throw new Error();
     let n = 0;
-    for (const kind of ['tapes', 'disks']) {
-      if (!data[kind] || (kind === 'disks' && !data.disks.length)) continue;
+    for (const kind of KINDS) {
+      if (!data[kind] || (kind !== 'tapes' && !data[kind].length)) continue;
       const shelf = shelves[kind];
       for (let i = 0; i < ALL_SLOTS; i++) if (shelf[i]) { shelf[i] = null; clearSlot(i, kind); }
       const list = data[kind].slice(0, ALL_SLOTS), used = new Set(list.map(t => t.slot).filter(k => k >= 0 && k < ALL_SLOTS));
@@ -376,7 +390,7 @@ function loadBackup(bytes) {
       n += list.length;
     }
     showBank(0);
-    return 'Backup loaded: ' + n + (data.disks && data.disks.length ? ' tapes and disks' : ' tape' + (n > 1 ? 's' : ''));
+    return 'Backup loaded: ' + n + ((data.disks && data.disks.length) || (data.carts && data.carts.length) ? ' tapes, disks, cartridges' : ' tape' + (n > 1 ? 's' : ''));
   } catch (e) {
     return '!Not a backup of the racks';
   }
@@ -391,6 +405,6 @@ document.getElementById('backupInput').addEventListener('change', e => {
   });
 });
 
-if (typeof onPlus3 === 'function' && onPlus3()) useShelf('disks'); // the +3 on the desk: its disks
+if (typeof mediaKind === 'function' && mediaKind() !== 'tapes') useShelf(mediaKind()); // the +3's disks, or the cartridges
 renderRack(); // empty places at once; the stored tapes follow when the browser's storage answers
 loadRack();

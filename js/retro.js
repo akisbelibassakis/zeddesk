@@ -195,7 +195,7 @@ function buildKeyboard128(plus2) {
   }
 }
 
-// show the case and keyboard of the chosen model: '48', 'plus', '128', 'plus2' or 'plus3'.
+// show the case and keyboard of the chosen model: '48', 'plus', '128', 'plus2', 'plus3' or 'if1'.
 // The +2 has the Datacorder built in: the recorder (and its insert card) moves into the +2's case and leaves the desk.
 // The +3 is the same case in black with the disk drive instead, and takes disks only: no recorder on the desk at all.
 function showKeyboard(model) {
@@ -206,7 +206,12 @@ function showKeyboard(model) {
   document.documentElement.classList.toggle('plus2', plus2);
   document.documentElement.classList.toggle('plus3', plus3);
   document.getElementById('spectrumPlus2').classList.toggle('p3', plus3);
-  document.getElementById('spectrum48').hidden = model !== '48';
+  const if1 = model === 'if1'; // the 48K on the Interface 1, with the Microdrive beside it
+  document.querySelector('.desk').classList.toggle('mif1', if1);
+  document.documentElement.classList.toggle('if1', if1);
+  document.getElementById('microdrive').hidden = !if1;
+  document.querySelector('.mdcable').hidden = !if1;
+  document.getElementById('spectrum48').hidden = model !== '48' && model !== 'if1';
   const caseEl = document.getElementById('spectrumPlus');
   caseEl.hidden = !plusKeys;
   caseEl.classList.toggle('is128', model === '128');
@@ -215,6 +220,7 @@ function showKeyboard(model) {
   const home = plus2 ? document.querySelector('#spectrumPlus2 .deckslot') : document.querySelector('.recwrap');
   if (deck.parentElement !== home) { home.append(deck, card); }
   deck.classList.toggle('builtin', plus2);
+  setManualBook(model);
   latched.clear();
   document.querySelectorAll('.latched').forEach(k => k.classList.remove('latched'));
 }
@@ -254,7 +260,7 @@ function setPower(on) {
   document.getElementById('powerLed').classList.toggle('lit', on);
 }
 
-// channels 1-5 are the 48K, Spectrum+, 128K, +2 and +3; 6 only shows static
+// channels 1-6 are the 48K, Spectrum+, 128K, +2, +3 and the 48K with the Interface 1 and a Microdrive
 function tuneTo(n) {
   channel = n;
   tv.classList.toggle('static', n > MODEL_CHANNELS.length);
@@ -358,7 +364,18 @@ function layoutBook() {
   manual.classList.toggle('tabslim', tabslim);
   manual.classList.toggle('compact', pw / z < 480);
   manual.classList.toggle('single', k === 1); // one page at a time: the binding down its left edge
-  return k + ':' + pw + 'x' + ph;
+  return k + ':' + pw + 'x' + ph + ':' + (manual.dataset.book || '');
+}
+// The manual on the desk is the computer's own: each machine has its booklet (the cover on the desk, the look of the
+// pages: room.css, [data-book]) and its text: a passage marked data-for="48 plus ..." is only in those machines'
+// booklets (tapes on the 48K, Spectrum+, 128 and +2; disks on the +3; cartridges on the Microdrive machine, "if1").
+function setManualBook(model) { // may run before the manual's code below has (the first showKeyboard)
+  const book = document.getElementById('manual');
+  if (book.dataset.book === model) return;
+  book.dataset.book = model;
+  document.getElementById('manualBook').dataset.book = model;
+  book.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(model); });
+  if (book.open) showPage(shownPage);
 }
 // two pages side by side include the blank insides of the covers (the back one only to fill the last spread);
 // one at a time skips them

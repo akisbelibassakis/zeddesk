@@ -1,6 +1,6 @@
-# ZX Spectrum 48K / + / 128K / +2 / +3 emulator
+# ZX Spectrum 48K / + / 128K / +2 / +3 / Microdrive emulator
 
-A ZX Spectrum 48K, Spectrum+, 128K, +2 and +3 emulator in plain JavaScript that runs in the browser, with no build step and no dependencies.
+A ZX Spectrum 48K, Spectrum+, 128K, +2 and +3 emulator, with the ZX Interface 1 and Microdrive, in plain JavaScript that runs in the browser, with no build step and no dependencies.
 
 ## Run
 
@@ -8,19 +8,19 @@ A ZX Spectrum 48K, Spectrum+, 128K, +2 and +3 emulator in plain JavaScript that 
 node serve.js
 ```
 
-Then open http://localhost:8048 (add `?machine=plus`, `?machine=128`, `?machine=plus2` or `?machine=plus3` to start on another model). Opening `index.html` directly also works: the ROMs then come from `js/rom48.js`, `js/rom128.js`, `js/romplus2.js` and `js/romplus3.js`.
+Then open http://localhost:8048 (add `?machine=plus`, `?machine=128`, `?machine=plus2`, `?machine=plus3` or `?machine=if1` to start on another model). Opening `index.html` directly also works: the ROMs then come from `js/rom48.js`, `js/rom128.js`, `js/romplus2.js`, `js/romplus3.js` and `js/romif1.js`.
 
-**ROMs:** the original ROMs are in `roms/48.rom` (16,384 bytes) and `roms/128.rom` (32,768 bytes: the 128 editor ROM followed by its 48 BASIC ROM) and `roms/plus2.rom` (32,768 bytes: Amstrad's +2 editor ROM with its start-up menu, then its 48 BASIC ROM; `plus2-0.rom` and `plus2-1.rom` as shipped with the Fuse emulator) and `roms/plus3.rom` (65,536 bytes: the +3's four ROMs, editor with the +3 menu, syntax checker, +3DOS and 48 BASIC; `plus3-0.rom` to `plus3-3.rom` as shipped with Fuse, version 4.0); Amstrad allows them to be distributed with emulators. They are kept in the browser's local storage once loaded.
+**ROMs:** the original ROMs are in `roms/48.rom` (16,384 bytes) and `roms/128.rom` (32,768 bytes: the 128 editor ROM followed by its 48 BASIC ROM) and `roms/plus2.rom` (32,768 bytes: Amstrad's +2 editor ROM with its start-up menu, then its 48 BASIC ROM; `plus2-0.rom` and `plus2-1.rom` as shipped with the Fuse emulator) and `roms/plus3.rom` (65,536 bytes: the +3's four ROMs, editor with the +3 menu, syntax checker, +3DOS and 48 BASIC; `plus3-0.rom` to `plus3-3.rom` as shipped with Fuse, version 4.0) and `roms/if1.rom` (8,192 bytes: the ZX Interface 1's ROM, edition 2, `if1-2.rom` as shipped with Fuse, here from the Debian `spectrum-roms` package on the World of Spectrum mirror); Amstrad allows them to be distributed with emulators. They are kept in the browser's local storage once loaded.
 
 **The desk:** there are no ordinary buttons; every control is a piece of 80s hardware. Hover over one for a label.
 
-- TV channels 1-5 pick the ZX Spectrum 48K, the Spectrum+ (a 48K in the Spectrum+ case), the 128K, the +2 (Amstrad's grey 128K with its own ROMs and the Datacorder built in) or the +3 (Amstrad's black 128K with the 3-inch disk drive; disks only); the choice is remembered. Loading a 128K snapshot switches to the 128K by itself (on the +2 it stays a +2; a .Z80 made on a +2 picks the +2, one made on a +3 or +2A picks the +3). ZOOM (or a double-click on the picture) is full screen; POWER pauses.
+- TV channels 1-6 pick the ZX Spectrum 48K, the Spectrum+ (a 48K in the Spectrum+ case), the 128K, the +2 (Amstrad's grey 128K with its own ROMs and the Datacorder built in) the +3 (Amstrad's black 128K with the 3-inch disk drive; disks only) or the Microdrive machine (the 48K on the ZX Interface 1 with a ZX Microdrive; cartridges only; a little Microdrive is drawn on its button); the choice is remembered. Loading a 128K snapshot switches to the 128K by itself (on the +2 it stays a +2; a .Z80 made on a +2 picks the +2, one made on a +3 or +2A picks the +3). ZOOM (or a double-click on the picture) is full screen; POWER pauses.
 - The Datacorder: STOP/EJECT opens a tape, snapshot or ROM; PLAY, REW, FF (next block), PAUSE; the counter and the tape on the reels follow the tape. The SPEED switch is NORMAL (real time), FAST (full speed while the tape plays) or INSTANT (ROM trap for standard blocks; games with loaders of their own run flat out without sound or pictures, with their edge-waiting loops skipped). AUTO LOAD resets and starts the tape on insert, at the part for the model (48K or 128K version); on the 128K and +2 a tape for the 48K only loads in 48 BASIC. Click the cassette to see its parts and blocks, and click one to wind there.
 - The tape plays when a loader listens for it and stops at the end of a block when it stops listening (loader detection, after Fuse), so multi-load games find their next part waiting; when the tape has run out and a game keeps waiting, the screen offers to rewind, wind to a part or put in another tape. STOP keeps the tape still until PLAY.
 - The reset button is on the side of the computer.
 - Multiface One: the red button freezes the machine and shows its menu on the TV screen, in the Spectrum's font: SAVE (.SNA download), LOAD, TURBO, RESET, RETURN.
 - The joystick: click it to plug it in on the arrow keys (Left Alt = fire); each click (or F10) changes the kind, shown on its base: Kempston, Sinclair (Interface 2, keys 6-0), Cursor (keys 5-8, fire 0), then unplugged.
-- The manual, typeset like the 1982 Introduction booklet, with its drawn TV screens: a quick start, getting started, the desk, the PC keys, guides to finding and loading games (catalogue, your libraries, the rack, tapes in parts) and to saving, a short course in Spectrum BASIC (every key and example checked on the emulator), and the settings. `?manual=<chapter>` (using, desk, keys, games, saving, basic, settings, about) opens it there.
+- The manual is the computer's own: each channel has its booklet, with its cover on the desk, its look and its text (tapes, disks or cartridges, keyword or 128 BASIC): the 48K's typeset like the 1982 Introduction booklet; the Spectrum+ (and the 128) after the ZX Spectrum+ User Guide (black cover, colour-coded chapters, thumb tabs); the +2 and +3 after Amstrad's manuals (the keyboard drawn in rainbow lines, a book face inside); the Microdrive machine after the Microdrive and Interface 1 manual. Each has its drawn TV screens: a quick start, getting started, the desk, the PC keys, guides to finding and loading games (catalogue, your libraries, the rack, tapes in parts) and to saving, a short course in Spectrum BASIC (every key and example checked on the emulator), and the settings. `?manual=<chapter>` (using, desk, keys, games, saving, basic, settings, about) opens it there.
 - Shortcuts on the function keys: F1 manual, F2 software catalogue, F3 open a file, F4 Multiface, F6 tape play/stop, F7 rewind, F8 reset, F9 tape speed, F10 joystick, F11 full screen, Pause pauses. Volume and picture: PgUp/PgDn (or Num + -) volume, Home (or Num *) sound off/on, End (or Num /) picture: colour, black & white, green screen. The mouse wheel over the TV sets the volume (with Shift, the colour); clicking the words VOLUME and COLOUR mutes and changes the picture. The TV remembers these settings.
 - On a phone or tablet, plugging in the joystick shows a touch stick (left thumb) and FIRE (right thumb). A real joystick or gamepad (USB or Bluetooth, through the Gamepad API) works as the chosen kind and hides the touch stick: press one of its buttons first so the browser sees it.
 - Saving, as in 1982: press REC (F5), then SAVE from BASIC or a game's save option; it records onto a tape of your own on the rack ("<game> saves", or "My programs" after a reset). If REC is not pressed the screen asks; when a LOAD finds nothing in the recorder, the screen offers the rack's tapes. Works in full screen too.
@@ -30,11 +30,13 @@ On a PC the TV stands on the computer with the gadgets and recorder beside it; o
 
 **The +3** takes disks only: no Datacorder on the desk, a tape opened on it is refused (channels 1-4 take tapes), and the rack becomes a disk rack (32 places of its own, MY DISKS, N for a new blank +3 disk); the catalogue offers only the titles released on disk, and loads their first disk. A `.dsk` opened or dropped on any channel goes into drive A of the +3 (switching to it), and AUTO LOAD picks Loader on the menu, which boots it. A disk the computer writes to is kept on the rack as it is. The case is drawn after a photo of a real one: black, the strip with sinclair, 128K, the power light and ZX Spectrum+3, black keys in a frame further in from the left, and on the right the drive's panel with the outlined 128K and the rainbow FDD band; the drive's slot is in the front edge, not seen from above, so the panel stands for the drive: a click takes the disk out, or with none in lists the disks.
 
+**The Microdrive machine** (channel 6, a little Microdrive drawn on its button) is the 48K on the ZX Interface 1 with a ZX Microdrive beside it on its ribbon cable, drawn after a photo of the real set: the Interface 1 shows behind the computer with its embossed logo and the raised block saying ZX Interface 1; the Microdrive has its embossed logo, ZX Microdrive and the rainbow over its front corner, and a cartridge's ridged end shows at its front when one is in (a click takes it out, or lists the cartridges). Cartridges only, as on the +3: no Datacorder, tapes refused, a cartridge rack (CARTRIDGES, N for a new cartridge, formatted exactly as the Interface 1's FORMAT leaves one), the catalogue offering the titles released on Microdrive; an `.mdr` opened on any channel goes into Microdrive 1 (switching to it), and AUTO LOAD types RUN, which loads the cartridge's `run` program.
+
 **The +2** is drawn as one machine, as Amstrad made it: the grey case with the keyboard on the left and the Datacorder built into the right (its window, the rainbow DATACORDER label and the six square keys in the +2's order, REC, PLAY, REW, F.FWD, STOP/EJECT, PAUSE). The recorder itself moves into the case, with its counter, AUTO LOAD and SPEED switch, and the separate Datacorder leaves the desk, on the PC and on phones alike: two recorders would make it unclear which one plays, and the +2 never had a second one. The case is wider than the 128's, so its keys are a little smaller: about 15% in portrait and 20% on a phone held sideways, where the TV keeps the full height.
 
 ## Look and feel
 
-The picture runs inside an 80s wood-cabinet colour TV with a CRT look: scanlines, a curved and vignetted glass, power on/off animation, static on channel 6, and VOLUME and COLOUR knobs (drag or scroll; COLOUR at minimum gives a black-and-white set).
+The picture runs inside an 80s wood-cabinet colour TV with a CRT look: scanlines, a curved and vignetted glass, power on/off animation, and VOLUME and COLOUR knobs (drag or scroll; COLOUR at minimum gives a black-and-white set).
 Below it sits the original rubber-key 48K keyboard with all its legends, or the Spectrum+ keyboard in either the black Spectrum+ case or the Spectrum 128's case with its heatsink and 128K badge, or the +2's grey case with grey keys, Amstrad's sparser legends and the tape deck on the right, or the same case in black for the +3 with black keys and the disk drive on the right (their extra keys such as DELETE, EDIT and the arrows press the two 48K keys they stand for). The keys can be clicked or tapped and light up when pressed from the PC keyboard; a click on CAPS SHIFT or SYMBOL SHIFT holds it for the next key.
 Tapes go in the cassette recorder beside it, whose reels turn while the tape plays.
 
@@ -42,6 +44,7 @@ Tapes go in the cassette recorder beside it, whose reels turn while the tape pla
 
 - Z80 core: all documented and undocumented opcodes (IXh/IXl, SLL, DDCB register copies), undocumented flag bits 3/5, IM 0/1/2, HALT, EI delay, per-instruction T-state counts.
 - +3: Amstrad's gate array, four ROMs, port 0x1FFD (the all-RAM configurations, the high ROM bit, the disk motor) as well as 0x7FFD, the +3's own port decoding.
+- The Interface 1 and Microdrive: the shadow ROM paged in on fetching 0x0008 or 0x1708 and out after 0x0700; ports 0xE7 (data), 0xEF (control and status: motor bits shifted along eight drives, GAP, SYNC, write protect) and 0xF7, after Fuse; `.MDR` cartridges (up to 254 sectors of 543 bytes and the write-protect byte), read and written as fast as the computer asks. FORMAT, CAT, SAVE and LOAD work.
 - The +3's disk drive: a uPD765A controller (status 0x2FFD, data 0x3FFD) with the commands +3DOS uses (specify, sense drive and interrupt status, recalibrate, seek, read ID, read and write data and deleted data, read track, format), without DMA and with every byte ready at once, so disks load instantly; as on the real +3 the terminal count is not wired, so a transfer ends with "end of cylinder". `.DSK` images in the standard and extended CPC/+3 formats, with CRC-error and deleted sectors and weak sectors (several copies); Speedlock's +3 weak sector works with images that keep only one copy of it (after Fuse). Drive B is not fitted.
 - 128K and +2: memory paging through port 0x7FFD (eight RAM banks, two ROMs, shadow screen, paging lock), 70,908 T-states per frame, AY-3-8912 sound chip (three tones, noise, envelopes).
 - ULA: 69,888 T-states per frame (48K), 50 Hz interrupt, border changes drawn at their T-state (loading stripes), FLASH, BRIGHT.
@@ -52,7 +55,7 @@ Tapes go in the cassette recorder beside it, whose reels turn while the tape pla
   On insert, the machine resets and types `LOAD ""` (on the 128K and +2 it picks Tape Loader from the start-up menu, or starts in 48 BASIC for a 48K-only tape).
 - Snapshots: load `.SNA` and `.Z80` (v1/v2/v3) for the 48K, 128K and +3, save `.SNA` of the 48K and 128K, `.Z80` of the +3.
 
-Not yet: the +2A, drive B, writing a disk back to a `.dsk` file (written disks stay on the rack and in its backup), memory/IO contention (some timing-critical demos and multicolour effects are off), and beam-racing paper rendering (the paper is drawn once per frame).
+Not yet: the +2A, drive B, the Interface 1's RS232 and network, writing a disk back to a `.dsk` file (written disks stay on the rack and in its backup), memory/IO contention (some timing-critical demos and multicolour effects are off), and beam-racing paper rendering (the paper is drawn once per frame).
 
 ## Files
 
@@ -63,23 +66,24 @@ Not yet: the +2A, drive B, writing a disk back to a `.dsk` file (written disks s
 | `js/spectrum.js` | The 48K, 128K, +2 and +3 machines (the +2 is the 128K hardware with its own ROM set; the +3 adds port 0x1FFD, four ROMs and the disk controller): memory paging, ULA (video, keyboard, beeper, EAR), tape trap, loader detection and edge-loop skipping, snapshots |
 | `js/inflate.js` | Loaded first: shows any error in a strip at the bottom of the screen (an installed app has no console), and unpacks zips (the browser's own `deflate-raw` where it has one, else a small decoder for older browsers such as Chrome before 103) |
 | `js/fdc.js` | The +3's disk drive: the uPD765A floppy disk controller and `.DSK` disk images (read, written, saved back as extended DSK) |
+| `js/microdrive.js` | The ZX Interface 1 and its Microdrives: the ports, `.MDR` cartridges, new formatted cartridges |
 | `js/ay.js` | AY-3-8912 sound chip of the 128K: three tones, noise and envelopes |
 | `js/tape.js` | TAP/TZX parsing into an EAR pulse stream, the standard blocks for instant loading, tape parts, and joining several tape files into one tape in parts |
 | `js/main.js` | Browser front end: picture, PC keyboard, audio output, joysticks and gamepads, file loading, tape controls, function keys |
-| `js/retro.js` | The TV (power, channels, knobs, static), the on-screen 48K, Spectrum+, 128, +2 and +3 keyboards (and moving the recorder into the +2's case), and the manual (fixed-shape pages, one or two at a time, longer chapters flowed onto more pages) |
+| `js/retro.js` | The TV (power, channels, knobs, static), the on-screen 48K, Spectrum+, 128, +2 and +3 keyboards (the Microdrive and the Interface 1 beside the 48K) (and moving the recorder into the +2's case), and the manual (fixed-shape pages, one or two at a time, longer chapters flowed onto more pages) |
 | `js/screenmenu.js` | Menus drawn on the Spectrum's own screen in the ROM font: the Multiface menu and the catalogue |
 | `js/catalogue.js` | Software catalogue: searches ZXDB through the ZXInfo API and loads games from the World of Spectrum mirror on archive.org |
 | `js/library.js` | Your libraries: folders and zips of your own games, indexed (names and places only, ZIP64 too), searched with ZXDB, reconnected on request |
-| `js/tapes.js` | The cassette rack: four banks of 8 tapes kept in the browser (IndexedDB), recording SAVEs, `.zxtapes` backups; on the +3 the disk rack (its own 32 places, written disks kept, new blank disks) |
+| `js/tapes.js` | The cassette rack: four banks of 8 tapes kept in the browser (IndexedDB), recording SAVEs, `.zxtapes` backups; on the +3 the disk rack and on the Microdrive machine the cartridge rack (their own 32 places, written disks and cartridges kept, new blank ones) |
 | `js/textfix.js` | Undoes the text enlargement of in-app browsers (Messenger and others) |
-| `js/rom48.js`, `js/rom128.js`, `js/romplus2.js`, `js/romplus3.js` | The ROMs as scripts, so `index.html` also works opened straight from disk |
-| `roms/48.rom`, `roms/128.rom`, `roms/plus2.rom`, `roms/plus3.rom` | The original ROMs |
-| `css/retro.css` | TV, keyboards, the computers' cases (the +2 with its built-in Datacorder, the +3 with its disk drive) and cassette recorder styling |
+| `js/rom48.js`, `js/rom128.js`, `js/romplus2.js`, `js/romplus3.js`, `js/romif1.js` | The ROMs as scripts, so `index.html` also works opened straight from disk |
+| `roms/48.rom`, `roms/128.rom`, `roms/plus2.rom`, `roms/plus3.rom`, `roms/if1.rom` | The original ROMs |
+| `css/retro.css` | TV, keyboards, the computers' cases (the +2 with its built-in Datacorder, the +3 with its disk drive, the Microdrive and the Interface 1) and cassette recorder styling |
 | `css/room.css` | The room's layout for PC, phone in landscape and phone in portrait; the gadgets, the manual, the rack, the touch joystick |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installable app: offline cache, app details and icons |
 | `serve.js` | Tiny static file server: `node serve.js [port]` |
 | `installer/` | Windows installer: `build.ps1` makes `dist\ZX-Spectrum-Setup.exe` with IExpress; `install.ps1` / `uninstall.ps1` install for the current user without admin rights |
-| `manual/` | The manual's TV-screen figures, taken from the emulator in black and white (`fig-catalogue.png` and `fig-search.png` from the catalogue in the browser) |
+| `manual/` | The manual's TV-screen figures, taken from the emulator in black and white (`fig-menu128.png`, `fig-menuplus2.png`, `fig-menuplus3.png`: the menus) (`fig-catalogue.png` and `fig-search.png` from the catalogue in the browser) |
 | `tools/manual-figures.js` | Makes the manual's TV-screen figures: types on a 48K as the manual says and saves each screen in black and white: `node tools/manual-figures.js` |
 | `tools/list-basic.js` | Lists the blocks of a TAP/TZX file and prints any BASIC program in it as text |
 | `test/sanity.js` | Quick CPU checks: `node test/sanity.js` |
@@ -93,6 +97,7 @@ Not yet: the +2A, drive B, writing a disk back to a `.dsk` file (written disks s
 - ZEXDOC and ZEXALL: all 67 groups pass (documented and undocumented flags).
 - ROM boots to the copyright screen; BASIC accepts typed input. The +2 boots to its menu ("(c)1986, (c)1982 Amstrad Consumer Electronics plc") and 128 BASIC prints. The +3 boots to its menu ("(c)1982, 1986, 1987 Amstrad Plc.", "Drives A: and M: available.") and +3 BASIC prints.
 - `hello.tap` loads and auto-runs through the instant ROM trap, through real-time pulse loading (about 10 s emulated, with loading stripes) and as a loader of its own with edge loops skipped; tapes in parts and stop blocks are checked too (`node test/tape-test.js`).
+- With the Microdrive: FORMAT, SAVE, CAT and LOAD on a new cartridge; Sudoku and Bridge Player 3 load from the catalogue and start with RUN.
 - On the +3, from disk: RoboCop (Speedlock's weak sector), Chase H.Q. (downloaded through the catalogue) and Rainbow Islands load and run.
 - Checked from the catalogue: Zynaps, Renegade, Target: Renegade, NARC and Sai Combat load on the 48K and the 128K (Speedlock 4 and 7, Hewson and turbo loaders, multi-load levels); on the +2, Where Time Stood Still (128K) and Zynaps (48K, in 48 BASIC).
 

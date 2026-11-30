@@ -624,3 +624,97 @@ code { font-family: 'Courier New', monospace; }
   color: rgba(30,30,30,.35); -webkit-text-stroke: calc(var(--u) * .45) #1a1a1a; }
 .p3sub { position: absolute; left: 0; right: 0; top: calc(var(--u) * 106); text-align: center; white-space: nowrap;
   font: bold calc(var(--u) * 5.4) Arial, Helvetica, sans-serif; letter-spacing: .03em; color: #e8e8e6; }
+
+/* ================= the Microdrive machine: the 48K on the ZX Interface 1, a ZX Microdrive beside it (after the owner's
+   photo). In --p, as the 48K: the Interface 1 shows behind the computer as a band with its embossed logo and the raised
+   block with "ZX Interface 1"; the Microdrive (4.24 x 4.36 pitches: the top with its logo and name, the front with the
+   rainbow corner) stands to the left on its ribbon cable; a cartridge's ridged end shows at its front when one is in. */
+.if1band { display: none; }
+.mif1 .if1band {
+  display: block; position: relative; height: calc(var(--p) * .8);
+  border-radius: calc(var(--p) * .1) calc(var(--p) * .1) 0 0;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px), linear-gradient(180deg, #303031, #262627 70%, #1f1f20);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 calc(var(--p) * .03) 0 rgba(0,0,0,.65);
+}
+.mif1 .spectrum { margin-top: calc(var(--p) * .43); }
+.mif1 .heatsink { border-radius: 0; }
+.if1logo, .mdlogo { /* embossed: the case's own black, lit above and shadowed below */
+  position: absolute; overflow: visible; color: #343435;
+  filter: drop-shadow(0 -1px 0 rgba(255,255,255,.22)) drop-shadow(0 1px 1px rgba(0,0,0,.9));
+}
+.if1logo { left: calc(var(--p) * .45); top: calc(var(--p) * .2); width: calc(var(--p) * 2.4); height: calc(var(--p) * .3); }
+.if1wedge { /* the raised block at the back right: a lighter top face sloping up from the front face with the name */
+  position: absolute; left: calc(var(--p) * 5.8); top: calc(var(--p) * -.43); width: calc(var(--p) * 3.98); height: calc(var(--p) * 1.15);
+  clip-path: polygon(0 0, 94% 0, 100% 58%, 100% 100%, 3.8% 100%, 3.8% 58%);
+  background: linear-gradient(180deg, #5c5d5f 0%, #4e4f51 30%, #444547 57%, #2a2b2d 58%, #38393b 61%, #343537 92%, #26272a 100%);
+}
+.if1wedge span { position: absolute; left: calc(var(--p) * .2); bottom: calc(var(--p) * .16); font: calc(var(--p) * .18) Arial, Helvetica, sans-serif; color: #f2f2f2; white-space: nowrap; }
+.mif1 .if1band::after { /* the step at its right-hand end */
+  content: ''; position: absolute; right: calc(var(--p) * -.12); top: calc(var(--p) * .05); width: calc(var(--p) * .14); height: calc(var(--p) * .7);
+  border-radius: 0 3px 3px 0; background: linear-gradient(180deg, #2c2c2d, #1b1b1c);
+}
+.microdrive { /* a rounded block: the matt top, the lip, the glossy front cover, its right side showing */
+  flex: 0 0 auto; position: relative; align-self: flex-start; cursor: pointer;
+  width: calc(var(--p) * 4.3); height: calc(var(--p) * 4.75); margin-top: calc(var(--p) * .95);
+  border-radius: calc(var(--p) * .2) calc(var(--p) * .26) calc(var(--p) * .1) calc(var(--p) * .1); background: #19191a;
+  box-shadow: calc(var(--p) * .08) calc(var(--p) * .3) calc(var(--p) * .45) rgba(0,0,0,.6), inset 0 0 0 1px #0e0e0f;
+}
+.microdrive[hidden], .mdcable[hidden] { display: none; }
+.mdtop { /* the top surface, matt, catching the light from behind */
+  position: absolute; left: 0; right: calc(var(--p) * .2); top: 0; height: calc(var(--p) * 1.86); border-radius: calc(var(--p) * .2) calc(var(--p) * .12) 0 0;
+  background: radial-gradient(ellipse 80% 70% at 40% 25%, rgba(255,255,255,.07), transparent 70%), repeating-linear-gradient(0deg, rgba(255,255,255,.016) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #3b3b3d, #2f2f31 45%, #262628 88%, #1e1e20);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 1px 0 0 rgba(255,255,255,.08);
+}
+.mdtop::after { /* the rounded lip where the top meets the front cover */
+  content: ''; position: absolute; left: 0; right: calc(var(--p) * -.2); bottom: calc(var(--p) * -.2); height: calc(var(--p) * .22);
+  border-radius: calc(var(--p) * .1) calc(var(--p) * .1) calc(var(--p) * .05) calc(var(--p) * .05);
+  background: linear-gradient(180deg, #121213, #2e2e30 30%, #3a3a3c 55%, #222224 85%, #0d0d0e);
+}
+.mdlogo { left: calc(var(--p) * .33); top: calc(var(--p) * .2); width: calc(var(--p) * 3.05); height: calc(var(--p) * .36); }
+.mdname { position: absolute; left: calc(var(--p) * .33); top: calc(var(--p) * .7); font: bold calc(var(--p) * .21) Arial, Helvetica, sans-serif; color: #f2f2f2; white-space: nowrap; }
+.mdfront { /* the front cover, inset a little, glossy black with soft reflections and the rainbow over its corner */
+  position: absolute; left: calc(var(--p) * .05); right: calc(var(--p) * .22); top: calc(var(--p) * 2.08); bottom: calc(var(--p) * .1); overflow: hidden;
+  border-radius: calc(var(--p) * .2) calc(var(--p) * .2) calc(var(--p) * .05) calc(var(--p) * .05);
+  background: linear-gradient(90deg, rgba(255,255,255,0) 18%, rgba(255,255,255,.05) 24%, rgba(255,255,255,0) 32%, rgba(255,255,255,.035) 60%, rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, #202022, #121213 30%, #0e0e0f 85%, #070708);
+  box-shadow: inset 0 calc(var(--p) * .03) 0 rgba(255,255,255,.12), inset 0 calc(var(--p) * .1) calc(var(--p) * .12) rgba(0,0,0,.6);
+}
+.mdrainbow { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mdside { /* the right-hand side, in shadow, with its rounded top corner */
+  position: absolute; right: 0; top: 0; bottom: 0; width: calc(var(--p) * .22); border-radius: 0 calc(var(--p) * .26) calc(var(--p) * .1) 0;
+  background: linear-gradient(90deg, #232325, #151516 60%, #0c0c0d);
+  box-shadow: inset 1px 0 0 rgba(255,255,255,.06);
+}
+.microdrive::after { /* the base plate under it */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--p) * .1); border-radius: 0 0 calc(var(--p) * .1) calc(var(--p) * .1);
+  background: linear-gradient(180deg, #2a2a2b, #101011);
+}
+.mdcart { /* the end of a cartridge in the drive, sticking out of the front: ridged */
+  display: none; position: absolute; left: calc(var(--p) * 1.06); top: 100%; width: calc(var(--p) * 1.74); height: calc(var(--p) * .34);
+  border-radius: 0 0 calc(var(--p) * .05) calc(var(--p) * .05);
+  background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 12%, transparent 88%, rgba(0,0,0,.35)),
+    repeating-linear-gradient(180deg, #353536 0 calc(var(--p) * .025), #1b1b1c calc(var(--p) * .025) calc(var(--p) * .06));
+  box-shadow: 0 calc(var(--p) * .05) calc(var(--p) * .06) rgba(0,0,0,.6);
+}
+.microdrive.cartin .mdcart { display: block; }
+.mdplug { /* the edge connector on its right side: a tall block with its row of pins */
+  position: absolute; left: 100%; top: calc(var(--p) * .57); width: calc(var(--p) * .3); height: calc(var(--p) * 1.78); border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, #252526 0 55%, transparent 55% 70%, #2a2a2b 70%), repeating-linear-gradient(180deg, #555 0 2px, #1a1a1b 2px 5px);
+  box-shadow: 1px 1px 2px rgba(0,0,0,.6), inset 0 0 0 1px #0c0c0d;
+}
+.mdcable { /* the ribbon cable, arched and folded into fine ridges (svg), from the Microdrive's plug over the reset button's place
+  to the plug in the computer's left side (the Interface 1's Microdrive socket) */
+  flex: 0 0 auto; align-self: flex-start; position: relative; z-index: 1;
+  margin: calc(var(--p) * 1.62) calc(var(--P) * -.16) 0 calc(var(--p) * .3);
+  width: calc(var(--p) * .9 + var(--P) * .16); height: calc(var(--p) * 1.52);
+}
+.mdcable svg { position: absolute; left: 0; right: calc(var(--p) * .26); top: 0; width: calc(100% - var(--p) * .26); height: 100%; overflow: visible;
+  filter: drop-shadow(0 calc(var(--p) * .06) calc(var(--p) * .06) rgba(0,0,0,.55)); }
+.mdcable::after { /* the plug at the computer's end: a tall block with its row of pins */
+  content: ''; position: absolute; right: 0; top: calc(var(--p) * -.1); width: calc(var(--p) * .26); height: calc(var(--p) * 1.78);
+  border-radius: 3px 0 0 3px; background: linear-gradient(90deg, #2a2a2b 0 30%, transparent 30% 45%, #252526 45%),
+    repeating-linear-gradient(180deg, #555 0 2px, #1a1a1b 2px 5px);
+  box-shadow: -1px 0 2px rgba(0,0,0,.6);
+}
+.chanart { display: block; width: 1.3em; height: 1.43em; margin: auto; } /* channel 6: a little Microdrive drawn on the button */

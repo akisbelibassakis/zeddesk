@@ -5,11 +5,13 @@
 const ZXINFO = 'https://api.zxinfo.dk/v5/search/';
 const WOS_MIRROR = 'https://archive.org/download/World_of_Spectrum_June_2017_Mirror/' +
   'World%20of%20Spectrum%20June%202017%20Mirror.zip/World%20of%20Spectrum%20June%202017%20Mirror/';
-const LOADABLE = /\.(tap|tzx|z80|sna|dsk)\.zip$/i;
-// the +3 takes disks only, the others tapes and snapshots: which downloads are offered depends on the machine on the desk
-const diskMachine = () => typeof onPlus3 === 'function' && onPlus3();
-const wanted = path => /\.dsk(\.zip)?$/i.test(path) === diskMachine();
-const medium = n => diskMachine() ? (n === 1 ? 'disk' : 'disks') : (n === 1 ? 'tape' : 'tapes');
+const LOADABLE = /\.(tap|tzx|z80|sna|dsk|mdr)\.zip$/i;
+// the +3 takes disks only, the Microdrive machine cartridges only, the others tapes and snapshots: which downloads are
+// offered depends on the machine on the desk
+const deskMedia = () => typeof mediaKind === 'function' ? mediaKind() : 'tapes';
+const diskMachine = () => deskMedia() === 'disks';
+const wanted = path => (/\.dsk(\.zip)?$/i.test(path) ? 'disks' : /\.mdr(\.zip)?$/i.test(path) ? 'carts' : 'tapes') === deskMedia();
+const medium = n => ({ disks: ['disk', 'disks'], carts: ['cartridge', 'cartridges'], tapes: ['tape', 'tapes'] })[deskMedia()][n === 1 ? 0 : 1];
 
 // a file path from ZXDB ("/pub/sinclair/games/m/ManicMiner.tap.zip") on the archive.org mirror;
 // files added to ZXDB after 2017 live elsewhere and cannot be fetched by a web page
@@ -120,14 +122,19 @@ async function downloadGame(file, signal, onProgress) {
 }
 // the game in a zip (a download, or a zip in your library): one tape or snapshot, or several tapes as one in parts
 async function gameFromZip(buf, zipFile) {
-  const all = zipEntries(buf).filter(e => /\.(tap|tzx|z80|sna|dsk)$/i.test(e.name) && !/(^|\/)(__MACOSX|\.)/.test(e.name));
+  const all = zipEntries(buf).filter(e => /\.(tap|tzx|z80|sna|dsk|mdr)$/i.test(e.name) && !/(^|\/)(__MACOSX|\.)/.test(e.name));
+  if (deskMedia() === 'carts') { // a cartridge release: its first cartridge
+    const carts = all.filter(e => /\.mdr$/i.test(e.name)).sort((a, b) => naturally(baseName(a.name), baseName(b.name)));
+    if (!carts.length) throw new Error('No cartridge in the zip');
+    return { name: carts[0].name.split('/').pop(), bytes: await unzipEntry(buf, carts[0]) };
+  }
   // a disk release: its first disk (side A, or disk 1); a disk on the +3 only, never on the others
   const disks = all.filter(e => /\.dsk$/i.test(e.name)).sort((a, b) => naturally(baseName(a.name), baseName(b.name)));
   if (diskMachine()) {
     if (!disks.length) throw new Error('No disk in the zip');
     return { name: disks[0].name.split('/').pop(), bytes: await unzipEntry(buf, disks[0]) };
   }
-  const entries = all.filter(e => !/\.dsk$/i.test(e.name));
+  const entries = all.filter(e => !/\.(dsk|mdr)$/i.test(e.name));
   if (!entries.length) throw new Error('No tape or snapshot in the zip');
   const tapeEntries = entries.filter(e => /\.(tap|tzx)$/i.test(e.name)).sort((a, b) => naturally(baseName(a.name), baseName(b.name)));
   if (tapeEntries.length < 2) return { name: entries[0].name.split('/').pop(), bytes: await unzipEntry(buf, entries[0]) };
@@ -300,7 +307,7 @@ const catalogue = {
       const name = f.local ? f.local.file : f.path.split('/').pop().replace(/\.zip$/i, ''); // archive files are all zipped
       const ext = name.split('.').pop().toUpperCase().slice(0, 3);
       s.bar(row, paper);
-      s.print(2, row, fit(f.local ? versionLabel(f.local) : name.replace(/\.(tap|tzx|z80|sna|dsk|zip)$/i, ''), 20), f.local ? 4 : 0, paper);
+      s.print(2, row, fit(f.local ? versionLabel(f.local) : name.replace(/\.(tap|tzx|z80|sna|dsk|mdr|zip)$/i, ''), 20), f.local ? 4 : 0, paper);
       if (f.local) s.print(23, row, 'MINE', 4, paper);
       s.print(31 - ext.length, row, ext, 1, paper);
     });
@@ -436,7 +443,7 @@ const catalogue = {
         const groups = key ? mine.filter(m => m.best.key === key) : [];
         groups.forEach(m => used.add(m));
         const local = groups.flatMap(m => m.versions).sort((a, b) => a.rank - b.rank);
-        const why = local.length ? '' : !g.available ? g.availability : !g.files.length ? (diskMachine() ? 'No disk release' : 'No tape or snapshot') : !files.length ? 'Not in the archive (after 2017)' : '';
+        const why = local.length ? '' : !g.available ? g.availability : !g.files.length ? (deskMedia() === 'tapes' ? 'No tape or snapshot' : 'No ' + medium(1) + ' release') : !files.length ? 'Not in the archive (after 2017)' : '';
         return { ...g, files: g.available ? files : [], local, own: local.length > 0, loadable: !why, why };
       });
       const others = mine.filter(m => !used.has(m)).slice(0, 300).map(libEntry);
