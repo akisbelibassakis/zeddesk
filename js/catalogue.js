@@ -19,8 +19,12 @@ const deskLetter = () => ({ tapes: 't', disks: 'd', carts: 'c' })[deskMedia()];
 const deskFits = g => {
   if (!/\.zip$/i.test(g.file)) return mediaOf(g.file) === deskLetter();
   if (g.media !== undefined) return g.media.includes(deskLetter());
+  const hint = hintMedia(g); // a TOSEC folder such as [TZX] or [DSK] says what it holds
+  if (hint) return hint === deskLetter() && g.ok !== false;
   return deskLetter() === 't' && g.ok !== false;
 };
+// zips the +3 and the Microdrive machine must look inside: nothing about them says what they hold
+const unseenZip = g => needsCheck(g) && !hintMedia(g);
 
 // a file path from ZXDB ("/pub/sinclair/games/m/ManicMiner.tap.zip") on the archive.org mirror;
 // files added to ZXDB after 2017 live elsewhere and cannot be fetched by a web page
@@ -279,7 +283,7 @@ const catalogue = {
     this.sel = 0; this.top = 0;
     if (title) { const i = this.games.findIndex(g => g.title === title); if (i > 0) this.move(i); }
     this.checkShown();
-    const unseen = deskLetter() === 't' ? 0 : list.filter(needsCheck).length;
+    const unseen = deskLetter() === 't' ? 0 : list.filter(unseenZip).length;
     this.status = unseen ? (this.games.length + ' so far, looking in ' + unseen + ' zips') :
       this.games.length ? this.games.length + (this.games.length > 1 ? ' games' : ' game') + (lib.conn ? '' : ' (not connected)') : '!None with that name';
     if (unseen && !fromScan) this.scanForDesk(lib);
@@ -291,9 +295,9 @@ const catalogue = {
     this.scanning = true;
     (async () => {
       while (this.scope === lib && screenMenu === this) {
-        const todo = (this.query.trim() ? searchLibraries(this.query.trim(), lib) : lib.games).filter(needsCheck);
+        const todo = (this.query.trim() ? searchLibraries(this.query.trim(), lib) : lib.games).filter(unseenZip);
         if (!todo.length) break;
-        await checkGames(todo, 400);
+        await checkGames(todo, 200);
         if (this.scope === lib && screenMenu === this) { this.filter(true, true); redrawScreen(); }
       }
       this.scanning = false;
@@ -460,7 +464,10 @@ const catalogue = {
     if (!text) return;
     this.busy = true; this.status = 'Looking in your libraries...'; this.ctl = new AbortController(); redrawScreen();
     const found = searchLibraries(text);
-    await checkGames(found, deskLetter() === 't' ? 400 : Infinity); // what each zip holds
+    // tapes: the zips are looked inside as before; the +3 and the Microdrive machine look only inside the zips whose
+    // folder or name does not say what they hold, and only so many (the rest when the library is looked through)
+    const unseen = deskLetter() === 't' ? [] : found.filter(unseenZip);
+    await checkGames(deskLetter() === 't' ? found : unseen, deskLetter() === 't' ? 400 : 200);
     const mine = groupGames(found.filter(deskFits)); // one line per game of yours: tapes, or (+3) disks, or cartridges
     this.games = mine.slice(0, 300).map(libEntry); this.sel = 0; this.top = 0;
     this.status = (mine.length ? mine.length + ' yours - ' : '') + 'Searching ZXDB...'; redrawScreen();

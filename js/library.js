@@ -307,6 +307,14 @@ async function libraryBytes(g) {
 const PLAYABLE = /\.(tap|tzx|z80|sna|dsk|mdr)$/i;
 const mediaOf = name => /\.dsk$/i.test(name) ? 'd' : /\.mdr$/i.test(name) ? 'c' : /\.(tap|tzx|z80|sna)$/i.test(name) ? 't' : '';
 const needsCheck = g => g.media === undefined && /\.zip$/i.test(g.file) && g.lib.conn;
+// what a zip holds, told by where it is or what it is called, without opening it: TOSEC sorts its sets into folders
+// by format ("Games/[TZX]/", "[DSK]", "[MDR]"), the World of Spectrum names files "Game.dsk.zip"
+const HINTS = { tzx: 't', tap: 't', z80: 't', sna: 't', dsk: 'd', mdr: 'c' };
+function hintMedia(g) {
+  const p = (g.path || g.file || '').toLowerCase();
+  const m = p.match(/\[(tzx|tap|z80|sna|dsk|mdr)\]/) || p.match(/(?:^|\/)(tzx|tap|z80|sna|dsk|mdr)(?:\/)/) || p.match(/\.(tzx|tap|z80|sna|dsk|mdr)\.zip$/);
+  return m ? HINTS[m[1]] : '';
+}
 async function innerZip(g) { // the zip inside, as a Blob: a slice of the library zip when it is stored (not packed)
   const lib = g.lib, c = lib.conn, e = g.entry;
   if (lib.kind === 'zip') {
