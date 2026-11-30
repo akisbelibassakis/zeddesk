@@ -300,11 +300,13 @@ async function libraryBytes(g) {
   for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p);
   return new Uint8Array(await (await (await dir.getFileHandle(parts[parts.length - 1])).getFile()).arrayBuffer());
 }
-// ---------- zips inside a library: a game only if they hold a tape or snapshot ----------
+// ---------- zips inside a library: a game only if they hold a tape, snapshot, disk or cartridge ----------
 // (a TOSEC pack zips each game; some hold disk images or other files). Each is checked once, when first shown,
-// by reading only its list of contents, and the answer is kept in the index.
+// by reading only its list of contents, and what it holds is kept in the index: g.media, the letters t (tapes and
+// snapshots), d (+3 disks) and c (Microdrive cartridges). Zips indexed before there was g.media are looked at again.
 const PLAYABLE = /\.(tap|tzx|z80|sna|dsk|mdr)$/i;
-const needsCheck = g => g.ok === undefined && /\.zip$/i.test(g.file) && g.lib.conn;
+const mediaOf = name => /\.dsk$/i.test(name) ? 'd' : /\.mdr$/i.test(name) ? 'c' : /\.(tap|tzx|z80|sna)$/i.test(name) ? 't' : '';
+const needsCheck = g => g.media === undefined && /\.zip$/i.test(g.file) && g.lib.conn;
 async function innerZip(g) { // the zip inside, as a Blob: a slice of the library zip when it is stored (not packed)
   const lib = g.lib, c = lib.conn, e = g.entry;
   if (lib.kind === 'zip') {
@@ -326,7 +328,10 @@ async function checkGames(games, limit = 400) {
   let dropped = false;
   for (let i = 0; i < todo.length; i += 16) {
     await Promise.all(todo.slice(i, i + 16).map(async g => {
-      try { g.ok = (await blobZipIndex(await innerZip(g))).some(e => PLAYABLE.test(e.name) && !skipEntry(e.name)); } catch (e) { g.ok = false; }
+      try {
+        const kinds = new Set((await blobZipIndex(await innerZip(g))).filter(e => !skipEntry(e.name)).map(e => mediaOf(e.name)).filter(Boolean));
+        g.media = [...kinds].sort().join(''); g.ok = g.media.length > 0;
+      } catch (e) { g.ok = false; g.media = ''; }
       if (!g.ok) dropped = true;
       g.lib.dirty = true;
     }));

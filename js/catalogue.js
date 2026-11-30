@@ -12,6 +12,15 @@ const deskMedia = () => typeof mediaKind === 'function' ? mediaKind() : 'tapes';
 const diskMachine = () => deskMedia() === 'disks';
 const wanted = path => (/\.dsk(\.zip)?$/i.test(path) ? 'disks' : /\.mdr(\.zip)?$/i.test(path) ? 'carts' : 'tapes') === deskMedia();
 const medium = n => ({ disks: ['disk', 'disks'], carts: ['cartridge', 'cartridges'], tapes: ['tape', 'tapes'] })[deskMedia()][n === 1 ? 0 : 1];
+// a game in your libraries the computer on the desk can take: a file of its kind, or a zip holding one (library.js
+// g.media). A zip not looked inside yet counts on the tape machines (most are tapes) but not on the +3 or the
+// Microdrive machine, until it has been looked at
+const deskLetter = () => ({ tapes: 't', disks: 'd', carts: 'c' })[deskMedia()];
+const deskFits = g => {
+  if (!/\.zip$/i.test(g.file)) return mediaOf(g.file) === deskLetter();
+  if (g.media !== undefined) return g.media.includes(deskLetter());
+  return deskLetter() === 't' && g.ok !== false;
+};
 
 // a file path from ZXDB ("/pub/sinclair/games/m/ManicMiner.tap.zip") on the archive.org mirror;
 // files added to ZXDB after 2017 live elsewhere and cannot be fetched by a web page
@@ -263,13 +272,32 @@ const catalogue = {
     this.scope = lib; this.query = ''; this.filter();
     this.mode = 'results';
   },
-  filter(keep) {
+  filter(keep, fromScan) {
     const lib = this.scope, title = keep && this.games[this.sel] && this.games[this.sel].title;
-    this.games = groupGames(this.query.trim() ? searchLibraries(this.query.trim(), lib) : lib.games).map(libEntry);
+    const list = this.query.trim() ? searchLibraries(this.query.trim(), lib) : lib.games;
+    this.games = groupGames(list.filter(deskFits)).map(libEntry);
     this.sel = 0; this.top = 0;
     if (title) { const i = this.games.findIndex(g => g.title === title); if (i > 0) this.move(i); }
     this.checkShown();
-    this.status = this.games.length ? this.games.length + (this.games.length > 1 ? ' games' : ' game') + (lib.conn ? '' : ' (not connected)') : '!None with that name';
+    const unseen = deskLetter() === 't' ? 0 : list.filter(needsCheck).length;
+    this.status = unseen ? (this.games.length + ' so far, looking in ' + unseen + ' zips') :
+      this.games.length ? this.games.length + (this.games.length > 1 ? ' games' : ' game') + (lib.conn ? '' : ' (not connected)') : '!None with that name';
+    if (unseen && !fromScan) this.scanForDesk(lib);
+  },
+  // the +3 and the Microdrive machine show only zips holding a disk or a cartridge, so the zips of a library are
+  // looked inside in the background, 400 at a time, and the list grows as they are
+  scanForDesk(lib) {
+    if (this.scanning) return;
+    this.scanning = true;
+    (async () => {
+      while (this.scope === lib && screenMenu === this) {
+        const todo = (this.query.trim() ? searchLibraries(this.query.trim(), lib) : lib.games).filter(needsCheck);
+        if (!todo.length) break;
+        await checkGames(todo, 400);
+        if (this.scope === lib && screenMenu === this) { this.filter(true, true); redrawScreen(); }
+      }
+      this.scanning = false;
+    })();
   },
 
   drawGames(s) {
@@ -414,11 +442,11 @@ const catalogue = {
     if (this.scope) this.checkShown();
   },
   // looking through a library: the zips on show (and the next page) are checked, and the list redrawn without
-  // the ones that hold no tape or snapshot
+  // the ones that hold nothing this computer takes (no tape or snapshot; on the +3 no disk; on the Microdrive no cartridge)
   checkShown() {
     const shown = this.games.slice(this.top, this.top + 2 * LIST_ROWS).flatMap(g => g.local || []), scope = this.scope;
     if (!shown.some(needsCheck)) return;
-    checkGames(shown).then(dropped => { if (dropped && this.scope === scope && screenMenu === this) { this.filter(true); redrawScreen(); } });
+    checkGames(shown).then(() => { if (this.scope === scope && screenMenu === this) { this.filter(true); redrawScreen(); } }); // what they hold decides whether they stay
   },
 
   // back to the first page (the instructions): the title is empty again
@@ -431,9 +459,9 @@ const catalogue = {
     const text = this.query.trim();
     if (!text) return;
     this.busy = true; this.status = 'Looking in your libraries...'; this.ctl = new AbortController(); redrawScreen();
-    const found = searchLibraries(text).filter(g => /\.zip$/i.test(g.file) || wanted(g.file)); // disks on the +3, tapes on the others
-    await checkGames(found); // zips with no tape or snapshot in them are left out
-    const mine = groupGames(found); // one line per game of yours
+    const found = searchLibraries(text);
+    await checkGames(found, deskLetter() === 't' ? 400 : Infinity); // what each zip holds
+    const mine = groupGames(found.filter(deskFits)); // one line per game of yours: tapes, or (+3) disks, or cartridges
     this.games = mine.slice(0, 300).map(libEntry); this.sel = 0; this.top = 0;
     this.status = (mine.length ? mine.length + ' yours - ' : '') + 'Searching ZXDB...'; redrawScreen();
     try {
@@ -478,8 +506,10 @@ const catalogue = {
       if (loadFile(name, bytes, { machine })) rackOffer({ title: game && game.id ? game.title : g.title.replace(/\s*\[.*$/, ''), name, bytes, source: 'library', machine });
     } catch (err) {
       this.busy = false;
-      if (/No tape or snapshot/.test(err.message)) { // marked, and the next version of the game instead
-        g.ok = false; saveLibrary(g.lib);
+      if (/No (tape or snapshot|disk|cartridge)/.test(err.message)) { // marked, and the next version of the game instead
+        if (g.media !== undefined) g.media = g.media.replace(deskLetter(), '');
+        if (deskLetter() === 't' || !g.media) g.ok = false;
+        saveLibrary(g.lib);
         const next = game && game.local && game.local.find(v => v !== g && v.ok !== false);
         if (game && game.local) game.local = game.local.filter(v => v !== g);
         if (next) { this.status = 'Not a game: trying another version'; redrawScreen(); return this.loadLocal(next, game); }
