@@ -467,7 +467,12 @@ const catalogue = {
     // tapes: the zips are looked inside as before; the +3 and the Microdrive machine look only inside the zips whose
     // folder or name does not say what they hold, and only so many (the rest when the library is looked through)
     const unseen = deskLetter() === 't' ? [] : found.filter(unseenZip);
-    await checkGames(deskLetter() === 't' ? found : unseen, deskLetter() === 't' ? 400 : 200);
+    // at most 5 seconds on the zips, BREAK stops it; what is not looked at yet is left for later
+    await checkGames(deskLetter() === 't' ? found : unseen, deskLetter() === 't' ? 400 : 200, {
+      signal: this.ctl.signal, until: performance.now() + 5000,
+      onProgress: (done, total) => { if (total > 16) { this.status = 'Looking in your libraries ' + done + '/' + total; redrawScreen(); } },
+    });
+    if (this.ctl.signal.aborted) { this.busy = false; this.ctl = null; this.status = 'Cancelled'; redrawScreen(); return; }
     const mine = groupGames(found.filter(deskFits)); // one line per game of yours: tapes, or (+3) disks, or cartridges
     this.games = mine.slice(0, 300).map(libEntry); this.sel = 0; this.top = 0;
     this.status = (mine.length ? mine.length + ' yours - ' : '') + 'Searching ZXDB...'; redrawScreen();

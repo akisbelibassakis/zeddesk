@@ -330,16 +330,25 @@ async function innerZip(g) { // the zip inside, as a Blob: a slice of the librar
   return (await dir.getFileHandle(parts[parts.length - 1])).getFile();
 }
 let saveTimer = 0;
-// check the zips among these games (at most limit of them, a few at a time); true if any turned out not to be games
-async function checkGames(games, limit = 400) {
+// check the zips among these games (at most limit of them, a few at a time); true if any turned out not to be games.
+// opts.until: a time (performance.now()) after which no more are started; opts.signal: stops it (BREAK);
+// opts.onProgress(done, total). A zip that does not answer within 4 s is left unchecked, so nothing waits for ever.
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+async function checkGames(games, limit = 400, opts = {}) {
   const todo = games.filter(needsCheck).slice(0, limit);
   let dropped = false;
   for (let i = 0; i < todo.length; i += 16) {
+    if ((opts.signal && opts.signal.aborted) || (opts.until && performance.now() > opts.until)) break;
+    if (opts.onProgress) opts.onProgress(i, todo.length);
     await Promise.all(todo.slice(i, i + 16).map(async g => {
       try {
-        const kinds = new Set((await blobZipIndex(await innerZip(g))).filter(e => !skipEntry(e.name)).map(e => mediaOf(e.name)).filter(Boolean));
+        const index = await withTimeout(innerZip(g).then(blobZipIndex), 4000);
+        const kinds = new Set(index.filter(e => !skipEntry(e.name)).map(e => mediaOf(e.name)).filter(Boolean));
         g.media = [...kinds].sort().join(''); g.ok = g.media.length > 0;
-      } catch (e) { g.ok = false; g.media = ''; }
+      } catch (e) {
+        if (e.message === 'timeout') return; // no answer: left for another time
+        g.ok = false; g.media = '';
+      }
       if (!g.ok) dropped = true;
       g.lib.dirty = true;
     }));
