@@ -353,6 +353,12 @@
       <button data-ch="saving" style="--c:#b84fc0">5<span> Saving</span></button><button data-ch="basic" style="--c:#e8812a">6<span> BASIC</span></button>
       <button data-ch="settings" style="--c:#3c8ed5">7<span> Settings</span></button><button data-ch="about" style="--c:#2b2b2b">8<span> About</span></button>
     </div>
+    <div class="tabs tabs81">
+      <button data-ch="z81using" style="--c:#2b4f9e">1<span> The ZX81</span></button><button data-ch="z81desk" style="--c:#3e6fc4">2<span> The desk</span></button>
+      <button data-ch="z81keys" style="--c:#c8262b">3<span> Keyboard</span></button><button data-ch="z81games" style="--c:#1f3a78">4<span> Programs</span></button>
+      <button data-ch="z81saving" style="--c:#6a87c0">5<span> Saving</span></button><button data-ch="z81basic" style="--c:#c8262b">6<span> BASIC</span></button>
+      <button data-ch="z81about" style="--c:#2b2b2b">7<span> About</span></button>
+    </div>
     <button class="bclose" aria-label="Close">&#10005;</button>
     <div class="pages">
       <article class="page quick" id="ch-quick">
@@ -677,6 +683,152 @@
         <div class="pn">6</div>
       </article>
       <article class="page blank" aria-hidden="true"></article>
+      <!-- ===== the ZX81's own booklet (data-in="zx81"): shown instead of the Spectrum's while the ZX81 is on the desk ===== -->
+      <article class="page quick" id="ch-z81quick" data-in="zx81">
+        <h1>Quick start</h1>
+        <ol>
+          <li><b>1</b><b>Unbox a computer.</b> The boxes on the shelf above the desk hold Sinclair's computers, from the ZX80 of 1980 to the Spectrum +3 of 1987. Click one and it comes out onto the desk. The ZX81 is out now: its place on the shelf stays empty until another box is chosen.</li>
+          <li><b>2</b><b>Find a program:</b> press <b>F2</b> (or click an empty place on the <b>ZX81 TAPES</b> rack). Type a title, press ENTER, choose with the arrow keys and press ENTER again. The program loads and starts by itself.</li>
+          <li><b>3</b><b>Type</b> on your keyboard or click the ZX81's keys. At the start of a line a key gives a whole word: <b>P</b> is PRINT, <b>R</b> is RUN, <b>J</b> is LOAD.</li>
+          <li><b>4</b><b>Keep it:</b> every program you load goes onto the tape rack; <b>SAVE "NAME"</b> puts your own there too.</li>
+          <li><b>5</b><b>Stuck?</b> <b>Esc</b> is BREAK, which stops a program; <b>F8</b> starts the computer again; <b>F1</b> opens this booklet.</li>
+        </ol>
+        <p>The chapters tell the rest.</p>
+        <div class="pn">1</div>
+      </article>
+      <article class="page contents" id="ch-z81contents" data-in="zx81">
+        <h1>Contents</h1>
+        <ol class="toc">
+          <li><button data-ch="z81using"><span class="cn">CHAPTER 1</span> <span class="ct">The ZX81.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z81desk"><span class="cn">CHAPTER 2</span> <span class="ct">The desk.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z81keys"><span class="cn">CHAPTER 3</span> <span class="ct">The keyboard.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z81games"><span class="cn">CHAPTER 4</span> <span class="ct">Programs on tape.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z81saving"><span class="cn">CHAPTER 5</span> <span class="ct">Saving and printing.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z81basic"><span class="cn">CHAPTER 6</span> <span class="ct">A start in BASIC.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z81about"><span class="cn">CHAPTER 7</span> <span class="ct">About.</span> <i>Page <b></b></i></button></li>
+        </ol>
+        <p class="tocnote">Click a chapter, a tab or the turned-up page corners; the arrow keys turn the pages and F1 closes the booklet.</p>
+        <div class="pn">1</div>
+      </article>
+      <article class="page" id="ch-z81using" data-in="zx81">
+        <h1>1. The ZX81</h1>
+        <p>The Sinclair ZX81 came out in March 1981, for &pound;69.95 ready built or &pound;49.95 as a kit. It was the computer that put a computer into a great many homes: a little black wedge, 167 mm wide, with a flat keyboard printed on a plastic sheet and 1K of memory, to be plugged into the family television.</p>
+        <p>The one on this desk has the <b>16K RAM pack</b> in the socket at its back, as most had. Click the pack to take it out: the ZX81 starts again with only its own 1K, as it did in 1981; click its place to plug it back in.</p>
+        <figure class="tvfig"><svg viewBox="0 0 320 250" role="img" aria-label="The ZX81 after switching on: the K cursor at the bottom left"><path d="M34 18 Q160 6 286 18 Q306 20 308 40 Q316 125 308 210 Q306 230 286 232 Q160 244 34 232 Q14 230 12 210 Q4 125 12 40 Q14 20 34 18 Z"/><image href="manual/fig81-start.png" x="32" y="29" width="256" height="192"/></svg><figcaption>Figure 1. Switched on</figcaption></figure>
+        <p>Switched on, the screen is white but for a black <b>K</b> at the bottom: the cursor, waiting for a keyword (Figure 1).</p>
+        <h2>SLOW and FAST</h2>
+        <p>The ZX81 has no separate chip to draw the picture: its own processor does it, fifty times a second, between the lines of your program. In <b>SLOW</b> mode, as it starts, it does both, so the picture stays while a program runs. In <b>FAST</b> mode it gives all its time to the program, four times faster, and the television loses its picture while it works: here the screen goes grey. That is the ZX81 behaving as it did, not a fault.</p>
+        <p>The ZX81's own sound is silence: it has no loudspeaker.</p>
+        <div class="pn">2</div>
+      </article>
+      <article class="page" id="ch-z81desk" data-in="zx81">
+        <h1>2. The desk</h1>
+        <p>Everything on the desk can be clicked. Hover over a thing for its name.</p>
+        <table>
+          <tr><td>The shelf</td><td>The boxes of the computers, in the order they came out. Click one to unbox it: the Spectrums come out on their own desk, with their colour television (whose buttons also choose between them). The ZX80 and the QL are on their way.</td></tr>
+          <tr><td>Television</td><td>A black-and-white portable, the <b>Monovision 12</b>, as many ZX81s were plugged into. Double-click the picture to fill the screen.</td></tr>
+          <tr><td>ZX81</td><td>Click its keys, or type on your own keyboard (Chapter 3). <b>F8</b> starts it again.</td></tr>
+          <tr><td>RAM pack</td><td>The 16K RAM pack in the back. Click it to take it out or put it back.</td></tr>
+          <tr><td>ZX Printer</td><td>Prints on its roll of silver paper: <b>LPRINT</b>, <b>LLIST</b> and <b>COPY</b> (Chapter 5). Click the paper to tear it off; it is saved as a picture.</td></tr>
+          <tr><td>Tape rack</td><td>Your ZX81 tapes: 32 places in four banks, <b>A</b> to <b>D</b>. Click a tape to load it, an empty place to look for one, the label for the list.</td></tr>
+          <tr><td>Recorder</td><td><b>STOP/EJ</b> opens a program from your computer, <b>REW</b> winds the tape back.</td></tr>
+          <tr><td>This booklet</td><td>Click it, or press F1.</td></tr>
+        </table>
+        <div class="pn">3</div>
+      </article>
+      <article class="page" id="ch-z81keys" data-in="zx81">
+        <h1>3. The keyboard</h1>
+        <p>Each key of the ZX81 does several things. Which one depends on the cursor, the inverted letter that shows where you are typing:</p>
+        <table class="modes">
+          <tr><td><b>K</b></td><td>Keyword: at the start of a line, and after THEN. A key gives the word printed above it: <b>P</b> is PRINT, <b>G</b> is GOTO.</td></tr>
+          <tr><td><b>L</b></td><td>Letters and numbers, after the keyword.</td></tr>
+          <tr><td><b>F</b></td><td>Function: after <b>SHIFT</b> + <b>NEW LINE</b> (FUNCTION). A key gives the word printed under it: <b>Q</b> is SIN, <b>U</b> is CHR$.</td></tr>
+          <tr><td><b>G</b></td><td>Graphics: <b>SHIFT</b> + <b>9</b> (GRAPHICS), and again to leave. Keys give inverse letters, and with SHIFT the block pictures drawn on them.</td></tr>
+        </table>
+        <p>The red words and signs on the keys come with <b>SHIFT</b>: <b>SHIFT</b> + <b>P</b> is the quote mark ", <b>SHIFT</b> + <b>0</b> is RUBOUT, which deletes. On the drawn keyboard a click on SHIFT holds it down for the next key.</p>
+        <h2>Your own keyboard</h2>
+        <table class="pckeys">
+          <tr><td>Letters, numbers, space</td><td>The same keys</td></tr>
+          <tr><td>Enter</td><td>NEW LINE</td></tr>
+          <tr><td>Shift (either)</td><td>SHIFT</td></tr>
+          <tr><td>Backspace</td><td>RUBOUT</td></tr>
+          <tr><td>Arrow keys</td><td>The cursor arrows (SHIFT + 5 to 8)</td></tr>
+          <tr><td>Esc</td><td>BREAK (SHIFT + SPACE)</td></tr>
+          <tr><td>Tab</td><td>EDIT: brings the line to the bottom to change it</td></tr>
+          <tr><td>Caps Lock</td><td>GRAPHICS</td></tr>
+          <tr><td>. and ,</td><td>The ZX81's . and , (SHIFT + .)</td></tr>
+          <tr><td>' ; - = /</td><td>" ; - = /</td></tr>
+        </table>
+        <div class="pn">4</div>
+      </article>
+      <article class="page" id="ch-z81games" data-in="zx81">
+        <h1>4. Programs on tape</h1>
+        <p>ZX81 programs came on cassette. Here they come from the <b>software catalogue</b>: press <b>F2</b>, type a title and press ENTER. It searches <b>ZXDB</b>, the database of everything made for Sinclair's computers, and lists the ZX81 programs; choose one with the arrow keys and press ENTER. It comes from the <b>World of Spectrum</b> archive, which keeps the ZX81's programs too, goes onto the tape rack and loads by itself. Only programs whose makers allow it can be loaded.</p>
+        <p>Your own files: <b>STOP/EJ</b> on the recorder (or <b>F3</b>) opens a <b>.p</b>, <b>.81</b> or <b>.p81</b> file; you can also drop one anywhere on the page.</p>
+        <h2>LOAD</h2>
+        <p>With a tape in, the computer reset, type <b>LOAD ""</b>: the <b>J</b> key, then <b>SHIFT</b> + <b>P</b> twice, then NEW LINE (Figure 2). The program loads; most then start by themselves, others want <b>RUN</b> (the <b>R</b> key and NEW LINE). <b>LOAD "NAME"</b> asks for a program by its name.</p>
+        <figure class="tvfig"><svg viewBox="0 0 320 250" role="img" aria-label="LOAD and two quote marks typed at the bottom of the screen"><path d="M34 18 Q160 6 286 18 Q306 20 308 40 Q316 125 308 210 Q306 230 286 232 Q160 244 34 232 Q14 230 12 210 Q4 125 12 40 Q14 20 34 18 Z"/><image href="manual/fig81-load.png" x="32" y="29" width="256" height="192"/></svg><figcaption>Figure 2. LOAD ""</figcaption></figure>
+        <p>On a real ZX81 a long program took several minutes to load, with the picture full of stripes. Here it is in at once.</p>
+        <div class="pn">5</div>
+      </article>
+      <article class="page" id="ch-z81saving" data-in="zx81">
+        <h1>5. Saving and printing</h1>
+        <p><b>SAVE "NAME"</b> (the <b>S</b> key, the name in quote marks, NEW LINE) records the program in the computer onto a tape of its own on the rack, under its name. The ZX81 wants a name: SAVE "" gives report F. To have it start by itself when it is loaded, save it from inside the program: <b>100 SAVE "NAME"</b> and <b>110 RUN</b>, then <b>GOTO 100</b>.</p>
+        <h2>The ZX Printer</h2>
+        <p>The printer beside the computer burns the dots of its letters onto a roll of silver paper, 32 to a line.</p>
+        <table>
+          <tr><td>LPRINT</td><td>Like PRINT, onto the paper: <b>LPRINT "HELLO"</b> (SHIFT + S).</td></tr>
+          <tr><td>LLIST</td><td>The program's listing, onto the paper (SHIFT + G).</td></tr>
+          <tr><td>COPY</td><td>The whole picture on the screen, onto the paper (the Z key).</td></tr>
+        </table>
+        <p>The paper comes up out of the printer as it prints. Click it to tear it off: it is saved on your computer as a picture.</p>
+        <div class="pn">6</div>
+      </article>
+      <article class="page" id="ch-z81basic" data-in="zx81">
+        <h1>6. A start in BASIC</h1>
+        <p>The ZX81 speaks BASIC. Type <b>PRINT 2+2</b>: <b>P</b> gives PRINT, then 2, <b>SHIFT</b> + <b>K</b> for +, and 2. Press NEW LINE: the answer, 4, is on the screen, and below it the report <b>0/0</b>, which means all went well (Figure 3).</p>
+        <figure class="tvfig"><svg viewBox="0 0 320 250" role="img" aria-label="The answer 4 at the top of the screen, report 0/0 at the bottom"><path d="M34 18 Q160 6 286 18 Q306 20 308 40 Q316 125 308 210 Q306 230 286 232 Q160 244 34 232 Q14 230 12 210 Q4 125 12 40 Q14 20 34 18 Z"/><image href="manual/fig81-print.png" x="32" y="29" width="256" height="192"/></svg><figcaption>Figure 3. PRINT 2+2</figcaption></figure>
+        <h2>A program</h2>
+        <p>A line with a number at its front is kept, to be done later: it is a program. Type these three lines, each ending with NEW LINE (TO is SHIFT + 4, the comma SHIFT + ., the * SHIFT + B):</p>
+        <pre class="fig">10 FOR N=1 TO 10
+20 PRINT N,N*N
+30 NEXT N</pre>
+        <p>The lines appear at the top of the screen as you enter them. Now <b>RUN</b> (<b>R</b>, NEW LINE): the numbers 1 to 10 and their squares (Figure 4).</p>
+        <figure class="tvfig"><svg viewBox="0 0 320 250" role="img" aria-label="The numbers 1 to 10 and their squares in two columns"><path d="M34 18 Q160 6 286 18 Q306 20 308 40 Q316 125 308 210 Q306 230 286 232 Q160 244 34 232 Q14 230 12 210 Q4 125 12 40 Q14 20 34 18 Z"/><image href="manual/fig81-squares.png" x="32" y="29" width="256" height="192"/></svg><figcaption>Figure 4. FOR ... NEXT</figcaption></figure>
+        <h2>Pictures</h2>
+        <p><b>PLOT</b> (the <b>Q</b> key) blacks out a little square: the screen is 64 squares across and 44 up. <b>NEW</b> (the <b>A</b> key) clears the old program; then:</p>
+        <pre class="fig">10 FOR N=0 TO 63
+20 PLOT N,21+20*SIN (N/10)
+30 NEXT N</pre>
+        <p>SIN is a function: <b>SHIFT</b> + NEW LINE, then <b>Q</b>. The brackets are SHIFT + I and SHIFT + O, the / is SHIFT + V. RUN draws a wave (Figure 5).</p>
+        <figure class="tvfig"><svg viewBox="0 0 320 250" role="img" aria-label="A sine wave drawn with PLOT"><path d="M34 18 Q160 6 286 18 Q306 20 308 40 Q316 125 308 210 Q306 230 286 232 Q160 244 34 232 Q14 230 12 210 Q4 125 12 40 Q14 20 34 18 Z"/><image href="manual/fig81-sine.png" x="32" y="29" width="256" height="192"/></svg><figcaption>Figure 5. PLOT</figcaption></figure>
+        <h2>Reports</h2>
+        <p>When the computer stops, it says why, with a code and the line it stopped at: <b>5/10</b> is "no more room on the screen, at line 10".</p>
+        <table class="reports">
+          <tr><td>0</td><td>All went well</td></tr>
+          <tr><td>2</td><td>A variable used before it was given a value</td></tr>
+          <tr><td>4</td><td>Not enough memory</td></tr>
+          <tr><td>5</td><td>No more room on the screen: NEW LINE carries on</td></tr>
+          <tr><td>B</td><td>A number out of range (PLOT off the screen)</td></tr>
+          <tr><td>C</td><td>The text of VAL is not a number</td></tr>
+          <tr><td>D</td><td>BREAK pressed</td></tr>
+          <tr><td>F</td><td>SAVE without a name</td></tr>
+        </table>
+        <p>The ZX81's own book, <i>ZX81 BASIC Programming</i>, goes much further; see Chapter 7.</p>
+        <div class="pn">7</div>
+      </article>
+      <article class="page" id="ch-z81about" data-in="zx81">
+        <h1>7. About</h1>
+        <p>This ZX81 is part of an emulator of Sinclair's computers, written in plain JavaScript, that runs in the browser. Its picture is made as the real one made it: the processor runs the screen's own memory, and the timing of every line is counted out. The other computers are in their boxes on the shelf.</p>
+        <p>The ZX81's ROM was written by John Grant and Steven Vickers of Nine Tiles, who keep its copyright; it is distributed with Amstrad's permission for emulators.</p>
+        <p>The book that came with the ZX81, <i>ZX81 BASIC Programming</i>, was written by Steven Vickers (Sinclair Research, 1981), its cover painted by John Harris; the cover on the desk is drawn after it. This booklet is new, written for the emulator. The original book is kept at the Internet Archive (archive.org/details/zx-81-basic-programming), and is still the best way into ZX81 BASIC.</p>
+        <p>Programs come through <b>ZXDB</b> and <b>ZXInfo</b> (zxinfo.dk), from the <b>World of Spectrum</b> archive at archive.org.</p>
+        <p>A fan project, not made, endorsed or supported by Sinclair Research, Amstrad or Sky; ZX81 and Sinclair are trademarks of their owners.</p>
+        <h2>The author</h2>
+        <p>The emulator is written by Akis Belibassakis; the story of how it came about is in the note at the end of the ZX Spectrum's manual, on the Spectrum's desk. Source code: github.com/akisbelibassakis/zx-spectrum</p>
+        <div class="pn">8</div>
+      </article>
+      <article class="page blank" data-in="zx81" aria-hidden="true"></article>
     </div>
     <button class="turn prev" aria-label="Previous page"></button><button class="turn next" aria-label="Next page"></button>
   </dialog>
@@ -701,6 +853,7 @@
 <script src="js/romplus3.js"></script>
 <script src="js/romif1.js"></script>
 <script src="js/desk81.js"></script>
+<script src="js/timeline.js"></script>
 <script src="js/main.js"></script>
 <script src="js/retro.js"></script>
 <script src="js/screenmenu.js"></script>

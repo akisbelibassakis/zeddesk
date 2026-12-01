@@ -26,13 +26,25 @@ const Desk81 = (() => {
     <div class="rackwrap81"></div>
     <div class="rec81"><div class="rot">${A.recorder()}</div></div>`;
   const q = s => el.querySelector(s);
+  // the manual and the hover labels live in the room, which is hidden while the ZX81 is out: they move to the page itself
+  document.body.append(document.getElementById('manual'), document.getElementById('dymo'));
+  // a drawing used twice on the page (the two shelves) needs ids of its own in each copy, or its gradients go missing
+  function uniqueIds(svg, tag) {
+    const ids = [...svg.matchAll(/id="([^"]+)"/g)].map(m => m[1]);
+    for (const id of ids) svg = svg.split('id="' + id + '"').join('id="' + id + '-' + tag + '"').split('#' + id + ')').join('#' + id + '-' + tag + ')').split('"#' + id + '"').join('"#' + id + '-' + tag + '"');
+    return svg;
+  }
   // the shelf's boxes: a click brings that computer to the desk (a Spectrum's box: the Spectrum desk, on its channel)
   function fillShelf(boxes) {
+    const sign = document.createElement('button'); // the sign at the shelf's end: back to the timeline
+    sign.className = 'tlsign'; sign.textContent = '1980 – 1987'; sign.dataset.tip = 'The timeline of Sinclair\'s computers (F12)';
+    sign.onclick = () => Timeline.open();
+    boxes.parentNode.appendChild(sign);
     for (const [b, m, tip] of SHELF) {
       const d = document.createElement('button');
       d.className = 'box81' + (m ? '' : ' later');
       d.dataset.box = b; d.dataset.model = m || ''; d.dataset.tip = tip;
-      d.innerHTML = A.BOX[b]().replace('<svg', '<svg preserveAspectRatio="none"');
+      d.innerHTML = uniqueIds(A.BOX[b]().replace('<svg', '<svg preserveAspectRatio="none"'), boxes.parentNode.id || 'd');
       d.onclick = () => { if (m === model) return; if (!m) { status(tip.split(': ')[1] || tip); return; } setModel(m); };
       boxes.appendChild(d);
     }
@@ -88,8 +100,61 @@ const Desk81 = (() => {
     q('.pack81').dataset.tip = zx81.ramPack ? '16K RAM pack: click to take it out (1K)' : 'No RAM pack (1K): click to plug it in';
     status(zx81.ramPack ? '16K RAM pack in' : 'RAM pack out: 1K');
   };
-  q('.manual81').onclick = () => status('The ZX81 manual is coming');
-  q('.printer81').onclick = () => status('The ZX Printer is coming');
+  q('.manual81').onclick = () => document.getElementById('manualBook').click(); // the ZX81's booklet (F1)
+  // ---- the ZX Printer: the silver paper comes out of its slot as lines print; it shows the last 10 lines (80 rows of
+  // dots), the older part curling over the back. A click on the paper tears it off: a picture of the whole roll ----
+  const paperRows = [], SHOW_ROWS = 80;
+  const paper = document.createElement('canvas');
+  paper.className = 'paper81';
+  paper.width = 256; paper.height = 1; paper.hidden = true;
+  paper.dataset.tip = 'The printout: click to tear it off (saves a picture)';
+  q('.printer81').appendChild(paper);
+  const pctx = paper.getContext('2d');
+  const SILVER = [200, 203, 210], INKP = [38, 38, 46];
+  function drawRows(ctx, rows) {
+    const img = ctx.createImageData(256, rows.length), d = img.data;
+    rows.forEach((row, y) => {
+      for (let x = 0; x < 256; x++) {
+        const on = row[x >> 3] & (0x80 >> (x & 7)), c = on ? INKP : SILVER, o = (y * 256 + x) * 4;
+        d[o] = c[0] + (on ? 0 : (x * 7 + y * 13) % 9); d[o + 1] = c[1] + (on ? 0 : (x * 5 + y * 3) % 7); d[o + 2] = c[2]; d[o + 3] = 255;
+      }
+    });
+    ctx.putImageData(img, 0, 0);
+  }
+  let paperQueued = false;
+  function showPaper() {
+    paperQueued = false;
+    const rows = paperRows.slice(-SHOW_ROWS);
+    paper.hidden = !rows.length;
+    if (!rows.length) return;
+    paper.height = rows.length;
+    drawRows(pctx, rows);
+    paper.classList.toggle('long', paperRows.length > SHOW_ROWS);
+  }
+  function print(row) {
+    paperRows.push(row);
+    if (!paperQueued) { paperQueued = true; requestAnimationFrame(showPaper); }
+  }
+  paper.onclick = e => {
+    e.stopPropagation();
+    if (!paperRows.length) return;
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = paperRows.length;
+    drawRows(c.getContext('2d'), paperRows);
+    const big = document.createElement('canvas'); // twice the size, square dots, as the printout looked
+    big.width = 512 + 32; big.height = paperRows.length * 2 + 32;
+    const b = big.getContext('2d');
+    b.fillStyle = 'rgb(200,203,210)'; b.fillRect(0, 0, big.width, big.height);
+    b.imageSmoothingEnabled = false; b.drawImage(c, 16, 16, 512, paperRows.length * 2);
+    big.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'zx-printer.png'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    paperRows.length = 0; showPaper();
+    status('Torn off: saved as a picture');
+  };
+  q('.printer81').onclick = () => status(paperRows.length ? 'Click the paper to tear it off' : 'ZX Printer: LPRINT, LLIST or COPY prints on it');
   // the recorder's keys
   q('.rec81').addEventListener('click', e => {
     const k = e.target.closest('.pk81');
@@ -210,5 +275,5 @@ const Desk81 = (() => {
       rect.classList.toggle('down', !(keys[row] & (1 << bit)));
     }
   }
-  return { show, hide, layout, sync, topShelf, el };
+  return { show, hide, layout, sync, topShelf, print, el };
 })();

@@ -32,6 +32,8 @@ class ZX81 {
     this.frames = 0;
     this.tape = null;
     this.onSave = null;             // (bytes) => void: a SAVE from BASIC (instant, through the ROM trap)
+    this.printer = true;            // the ZX Printer is plugged in
+    this.onPrint = null;            // (row) => void: a line of 256 dots (32 bytes, bit 7 first) printed
     this.reset();
   }
   get romLoaded() { return !!this.rom; }
@@ -44,6 +46,7 @@ class ZX81 {
     this.lineT = 0; this.rasterY = 0; this.sinceVsync = 0;
     this.draw.fill(Z81_PAPER);
     this.keyQueue.length = 0;
+    this.prMotor = false; this.prRow = null; this.prCol = 0;
   }
 
   // ---- memory: ROM 0-8K (and again at 8-16K), RAM from 16K, the upper 32K repeats the lower ----
@@ -64,6 +67,7 @@ class ZX81 {
 
   // ---- ports ----
   input(port) {
+    if (!(port & 4)) return this.printerIn();   // port FB: the ZX Printer
     if (port & 1) return 0xff;
     // keyboard: the high byte picks half-rows (active low), bits 0-4; bit 6: 1 = 50 Hz television (UK); bit 7: the tape (EAR)
     let v = 0x1f;
@@ -73,6 +77,7 @@ class ZX81 {
     return v | 0x60 | (this.ear ? 0x80 : 0);
   }
   output(port, v) {
+    if (!(port & 4)) this.printerOut(v);
     if (!(port & 1)) this.nmiOn = true;        // OUT (FE): the NMI generator on (SLOW mode)
     else if (!(port & 2)) this.nmiOn = false;  // OUT (FD): off
     if (this.vsync) this.endVsync();
@@ -88,6 +93,25 @@ class ZX81 {
     this.rasterY = 0;
   }
 
+  // ---- the ZX Printer (port FB). The ROM's COPY (0x0869) waits for the stylus at the start of a line (IN bit 7), then
+  // for each of 256 dots waits for the encoder (bit 0) and sends the dot (OUT bit 7: burn black), then one more OUT at
+  // the line's end. Bit 6 low: a printer is plugged in; OUT bit 2 stops the motor. Here the stylus is always ready, so
+  // a line prints as fast as the ROM sends it; each finished line of 256 dots goes onto the paper (onPrint) ----
+  printerIn() {
+    if (!this.printer) return 0xff;              // no printer: bit 6 high
+    // the ROM asking for the start of a line (its IN at 0x088A), or anyone once a line is done: the stylus is at the left edge
+    if (this.prMotor && (!this.prRow || this.cpu.pc === 0x088c)) { this.prRow = new Uint8Array(32); this.prCol = 0; return 0xbf; }
+    return this.prRow ? 0x3f : 0xbf;
+  }
+  printerOut(v) {
+    if (!this.printer) return;
+    this.prMotor = !(v & 4);
+    if (!this.prMotor) { this.prRow = null; return; }
+    if (!this.prRow) return;
+    if (this.prCol < 256 && (v & 0x80)) this.prRow[this.prCol >> 3] |= 0x80 >> (this.prCol & 7);
+    if (++this.prCol > 256) { const row = this.prRow; this.prRow = null; if (this.onPrint) this.onPrint(row); }
+  }
+
   hsync() {
     this.lineT -= ZX81_LINE_T;
     if (this.lineT < 0) this.lineT = 0;
@@ -99,7 +123,7 @@ class ZX81 {
   // 8 pixels of a character from the display file, at the beam's place
   drawChar(code) {
     const cpu = this.cpu;
-    let bits = this.read((cpu.i << 8) | ((code & 0x3f) << 3) | this.lcntr);
+    let bits = this.read((cpu.i << 8) | ((code & 0x3f) << 3) | ((this.lcntr - 1) & 7)); // the counter has already moved on at the line's start
     if (code & 0x80) bits ^= 0xff;
     const y = this.rasterY - ZX81_Y0, x = this.lineT * 2 - ZX81_X0;
     if (y < 0 || y >= ZX81_H || x < 0 || x > ZX81_W - 8) return;

@@ -45,5 +45,19 @@ zx.insertTape(ZX81Tape.fromP(saved.data, 'DEMO'));
 type(zx, 'J""\n');
 type(zx, 'R\n');
 check(screenText(zx).startsWith('HELLO WORLD'), 'LOAD "" brings it back and it runs');
+// the ZX Printer: LPRINT prints a line of 8 rows of dots; COPY prints the whole screen (22 lines)
+const rows = [];
+zx.onPrint = r => rows.push(r);
+zx.reset();
+for (let i = 0; i < 150; i++) zx.runFrame();
+rows.length = 0;
+zx.typeKeys([{ keys: [[1, 1], [0, 0]], wait: 30 }]); // LPRINT: SHIFT+S
+type(zx, '"ZX81"\n');
+const dots = rows.reduce((n, r) => n + r.reduce((m, b) => m + (b.toString(2).split('1').length - 1), 0), 0);
+check(rows.length === 8 && dots > 40, 'LPRINT "ZX81" prints 8 rows of dots (' + rows.length + ' rows, ' + dots + ' dots)');
+for (let i = 0; i < 100; i++) zx.runFrame();
+rows.length = 0;
+type(zx, 'Z\n'); // COPY
+check(rows.length === 22 * 8, 'COPY prints the screen: ' + rows.length + ' rows');
 console.log(fails ? fails + ' failed' : 'all passed');
 process.exit(fails ? 1 : 0);

@@ -331,7 +331,6 @@ retroLoop();
 const manual = document.getElementById('manual');
 const pagesBox = manual.querySelector('.pages');
 const chapters = [...manual.querySelectorAll('.page:not(.blank)')];
-const endBlank = pagesBox.lastElementChild; // the inside of the back cover
 const pageParts = n => n.matches('.pn, .rh'); // fixed parts of a page (number, running head), not part of the text
 // the text of each chapter, in order; tables and lists remember their rows so they can be split and put back
 for (const ch of chapters) {
@@ -342,8 +341,12 @@ for (const ch of chapters) {
     if (box) { n.box = box; n.items = [...box.children]; }
   }
 }
-const allPages = () => [...pagesBox.querySelectorAll('.page')];
-let pageNo = 0, shownPage = document.getElementById('ch-contents'), paginatedFor = '';
+// the pages of the booklet on show: the ZX81's (data-in="zx81") or the Spectrums'
+const inBook = p => (p.dataset.in === 'zx81') === (manual.dataset.book === 'zx81');
+const allPages = () => [...pagesBox.querySelectorAll('.page')].filter(inBook);
+const bookChapters = () => chapters.filter(inBook);
+let pageNo = 0, shownPage = document.getElementById(manual.dataset.book === 'zx81' ? 'ch-z81contents' : 'ch-contents'), paginatedFor = '';
+manualReady = true;
 const spreadSize = () => (innerWidth > innerHeight ? 2 : 1); // landscape: two pages side by side; portrait: one
 // the size of the open book: pages of one shape (11:14) as large as fit, up to 550 x 700; the text scales with them
 // down to 85%, below that a page holds less and the chapter takes more pages
@@ -369,10 +372,15 @@ function layoutBook() {
 // The manual on the desk is the computer's own: each machine has its booklet (the cover on the desk, the look of the
 // pages: room.css, [data-book]) and its text: a passage marked data-for="48 plus ..." is only in those machines'
 // booklets (tapes on the 48K, Spectrum+, 128 and +2; disks on the +3; cartridges on the Microdrive machine, "if1").
+// The ZX81 has a booklet of its own: its chapters (data-in="zx81") and tabs replace the Spectrum's.
+var manualReady; // set once the manual's code below has run
 function setManualBook(model) { // may run before the manual's code below has (the first showKeyboard)
   const book = document.getElementById('manual');
   if (book.dataset.book === model) return;
+  const was81 = book.dataset.book === 'zx81';
   book.dataset.book = model;
+  book.querySelectorAll('.page').forEach(p => { if ((p.dataset.in === 'zx81') !== (model === 'zx81')) p.hidden = true; });
+  if (manualReady && was81 !== (model === 'zx81')) { shownPage = document.getElementById(model === 'zx81' ? 'ch-z81contents' : 'ch-contents'); paginatedFor = ''; }
   document.getElementById('manualBook').dataset.book = model;
   book.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(model); });
   if (book.open) showPage(shownPage);
@@ -382,7 +390,8 @@ function setManualBook(model) { // may run before the manual's code below has (t
 function bookPages() {
   const all = allPages();
   if (spreadSize() === 1) return all.filter(p => !p.classList.contains('blank'));
-  return all.length % 2 ? all.filter(p => p !== endBlank) : all;
+  const end = all.filter(p => p.classList.contains('blank')).pop(); // the inside of the back cover
+  return all.length % 2 ? all.filter(p => p !== end) : all;
 }
 function paginate() {
   const key = layoutBook();
@@ -394,8 +403,8 @@ function paginate() {
     for (const n of ch.flow) { if (n.items) n.box.append(...n.items); ch.insertBefore(n, ch.querySelector(':scope > .pn')); }
   }
   // measure one page at a time, at the width it has in the book
-  allPages().forEach(p => { p.hidden = true; });
-  for (const ch of chapters) {
+  pagesBox.querySelectorAll('.page').forEach(p => { p.hidden = true; });
+  for (const ch of bookChapters()) {
     let page = ch;
     const show = p => { p.hidden = false; };
     const fits = () => page.scrollHeight <= page.clientHeight;
@@ -405,6 +414,7 @@ function paginate() {
       const p = document.createElement('article');
       p.className = 'page cont';
       p.dataset.ch = ch.dataset.ch;
+      if (ch.dataset.in) p.dataset.in = ch.dataset.in;
       // the running head, as in the 1982 booklet: "Chapter 6" at the top of every page after the first
       const num = (ch.querySelector('h1') || {}).textContent.match(/^(\d+)\./);
       p.innerHTML = (num ? '<div class="rh">Chapter ' + num[1] + '</div>' : '') + '<div class="pn"></div>';

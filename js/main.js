@@ -378,6 +378,7 @@ function showMachine() {
   if (typeof useShelf === 'function') useShelf(mediaKind());
   if (on81()) {
     Desk81.show();
+    if (typeof setManualBook === 'function') setManualBook('zx81');
     if (!zx81.romLoaded) status('No ZX81 ROM yet - open or drop roms/zx81.rom', true); else status(modelName());
     return;
   }
@@ -515,6 +516,7 @@ async function initROMs() {
     const bytes = await findROM(m);
     if (bytes) { zx.loadROM(bytes); saveROM(m, bytes); }
   }
+  if (Timeline.first) Timeline.open();
   const rom81 = await findROM('zx81');
   if (rom81) { zx81.loadROM(rom81); saveROM('zx81', rom81); }
   zx.reset();
@@ -671,6 +673,7 @@ function pressRec() {
   startAudio();
 }
 $('btnRec').onclick = pressRec;
+zx81.onPrint = row => Desk81.print(row); // the ZX Printer's paper on the desk
 // SAVE on the ZX81 (instant, through its ROM): the program goes onto the ZX81's tape rack as a .p file
 zx81.onSave = prog => {
   const title = prog.name || 'Program';
@@ -933,6 +936,7 @@ const SHORTCUTS = {
   F9: ['Tape SPEED: normal, fast, instant', () => { setSpeed((settings.speed + 1) % 3); status('Speed: ' + ['normal', 'fast', 'instant'][settings.speed]); }],
   F10: ['Joystick: Kempston, Sinclair, Cursor, unplugged', () => $('joystick').click()],
   F11: ['Full screen', () => fullScreen()],
+  F12: ['The timeline of Sinclair\'s computers', () => Timeline.open()],
   Pause: ['Pause (the POWER button)', () => $('btnPower').click()],
   NumpadAdd: ['Volume up', () => tvVolume(0.1)],
   NumpadSubtract: ['Volume down', () => tvVolume(-0.1)],
