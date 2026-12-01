@@ -62,7 +62,7 @@ async function fetchBytes(url, { signal, onProgress, firstWait = 30000, stallWai
   } catch (e) {
     if (signal && signal.aborted) { const c = new Error('Cancelled'); c.cancelled = true; throw c; }
     if (timedOut) throw new Error('No answer - ENTER tries again');
-    if (e instanceof TypeError) throw new Error('No connection - ENTER again');
+    if (e instanceof TypeError) throw new Error(navigator.onLine === false ? 'No connection - ENTER again' : 'Cannot reach the catalogue from here');
     throw e;
   } finally {
     clearTimeout(timer);
