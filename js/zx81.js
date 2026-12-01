@@ -12,7 +12,7 @@ if (typeof module !== 'undefined') global.Z80 = require('./z80.js').Z80;
 const ZX81_HZ = 3250000, ZX81_LINE_T = 207, ZX81_FRAME_T = 65000;
 const ZX81_W = 320, ZX81_H = 240;      // the picture handed to the page: 256 x 192 with a border, as the Spectrum's
 const ZX81_X0 = 110, ZX81_Y0 = 33;      // where the first pixel of that picture is: T-state within the line * 2, raster line
-const INK = 0xff101010, PAPER = 0xffe8e8e8, NOSIGNAL = 0xff8a8a8a;
+const Z81_INK = 0xff101010, Z81_PAPER = 0xffe8e8e8, Z81_NOSIGNAL = 0xff8a8a8a;
 
 class ZX81 {
   constructor(sampleRate) {
@@ -23,7 +23,7 @@ class ZX81 {
     this.keyQueue = [];
     this.cpu = new Z80(this);
     this.cpu.trap = cpu => this.trapHandler(cpu);
-    this.screen = new Uint32Array(ZX81_W * ZX81_H).fill(NOSIGNAL);
+    this.screen = new Uint32Array(ZX81_W * ZX81_H).fill(Z81_NOSIGNAL);
     this.draw = new Uint32Array(ZX81_W * ZX81_H);
     this.sampleRate = sampleRate || 44100;
     this.audio = new Float32Array(Math.ceil(this.sampleRate / 50) + 2);
@@ -42,7 +42,7 @@ class ZX81 {
     this.mem.fill(0, 0x4000);
     this.nmiOn = false; this.vsync = false; this.lcntr = 0;
     this.lineT = 0; this.rasterY = 0; this.sinceVsync = 0;
-    this.draw.fill(PAPER);
+    this.draw.fill(Z81_PAPER);
     this.keyQueue.length = 0;
   }
 
@@ -82,7 +82,7 @@ class ZX81 {
     this.lcntr = 0;
     if (this.rasterY > 100) {                  // a whole picture has been drawn: show it
       this.screen.set(this.draw);
-      this.draw.fill(PAPER);
+      this.draw.fill(Z81_PAPER);
       this.sinceVsync = 0;
     }
     this.rasterY = 0;
@@ -104,7 +104,7 @@ class ZX81 {
     const y = this.rasterY - ZX81_Y0, x = this.lineT * 2 - ZX81_X0;
     if (y < 0 || y >= ZX81_H || x < 0 || x > ZX81_W - 8) return;
     let o = y * ZX81_W + x;
-    for (let k = 0; k < 8; k++, bits <<= 1) this.draw[o++] = bits & 0x80 ? INK : PAPER;
+    for (let k = 0; k < 8; k++, bits <<= 1) this.draw[o++] = bits & 0x80 ? Z81_INK : Z81_PAPER;
   }
 
   // one step of the machine: an instruction, or a character of the display file
@@ -136,7 +136,7 @@ class ZX81 {
     while (cpu.tstates < ZX81_FRAME_T) this.step();
     cpu.tstates -= ZX81_FRAME_T;
     this.sinceVsync += ZX81_FRAME_T;
-    if (this.sinceVsync > 2 * ZX81_FRAME_T) this.screen.fill(NOSIGNAL); // FAST mode, or computing: no picture
+    if (this.sinceVsync > 2 * ZX81_FRAME_T) this.screen.fill(Z81_NOSIGNAL); // FAST mode, or computing: no picture
     this.frames++;
     const n = Math.round(this.sampleRate / 50);
     this.audio.fill(0, 0, n);

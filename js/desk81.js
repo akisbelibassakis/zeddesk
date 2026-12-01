@@ -1,0 +1,214 @@
+// The ZX81's desk: the shelf of boxed computers along the top, the black-and-white Monovision television, the ZX81 with
+// its 16K RAM pack, the ZX Printer and the manual behind it, the tape rack and a plain cassette recorder (turned on its
+// side) in a column at the left. Laid out for a PC, a phone held upright and a phone held sideways (the mock-ups the
+// owner chose). The television's picture (#crt, with the on-screen menus) and the tape rack (#rack) are the Spectrum
+// desk's own, moved here while the ZX81 is on the desk and put back after.
+'use strict';
+
+const Desk81 = (() => {
+  const A = window.Art81;
+  const el = document.createElement('div');
+  el.id = 'desk81';
+  el.hidden = true;
+  document.body.insertBefore(el, document.body.firstChild);
+  // the boxes on the shelf, in the order of the timeline, and the model each one brings to the desk
+  const SHELF = [['zx80', null, 'Sinclair ZX80 (1980): coming in version 2.0'], ['zx81', 'zx81', 'Sinclair ZX81 (1981)'],
+    ['spec48', '48', 'ZX Spectrum 48K (1982)'], ['md', 'if1', 'ZX Interface 1 and ZX Microdrive (1983)'],
+    ['ql', null, 'Sinclair QL (1984): coming in version 2.1'], ['plus', 'plus', 'ZX Spectrum+ (1984)'],
+    ['128', '128', 'ZX Spectrum 128 (1986)'], ['plus2', 'plus2', 'ZX Spectrum +2 (1986)'], ['plus3', 'plus3', 'ZX Spectrum +3 (1987)']];
+
+  el.innerHTML = `<div class="shelf81"><div class="boxes"></div><div class="plank"></div></div>
+    <div class="tv81">${A.tvBW('')}<div class="slot81"></div></div>
+    <div class="pack81" data-tip="16K RAM pack: click to take it out (1K)">${A.rampackTop().replace('<svg', '<svg preserveAspectRatio="none"')}</div>
+    <div class="zx81" data-tip="">${A.zx81svg()}</div>
+    <div class="printer81" data-tip="ZX Printer">${A.printerSvg([])}</div>
+    <div class="manual81" data-tip="ZX81 BASIC Programming (the manual)">${A.manual81(100).replace(/width="100"/, '')}</div>
+    <div class="rackwrap81"></div>
+    <div class="rec81"><div class="rot">${A.recorder()}</div></div>`;
+  const q = s => el.querySelector(s);
+  // the shelf's boxes: a click brings that computer to the desk (a Spectrum's box: the Spectrum desk, on its channel)
+  function fillShelf(boxes) {
+    for (const [b, m, tip] of SHELF) {
+      const d = document.createElement('button');
+      d.className = 'box81' + (m ? '' : ' later');
+      d.dataset.box = b; d.dataset.model = m || ''; d.dataset.tip = tip;
+      d.innerHTML = A.BOX[b]().replace('<svg', '<svg preserveAspectRatio="none"');
+      d.onclick = () => { if (m === model) return; if (!m) { status(tip.split(': ')[1] || tip); return; } setModel(m); };
+      boxes.appendChild(d);
+    }
+  }
+  const boxes = q('.shelf81 .boxes');
+  fillShelf(boxes);
+  // the same shelf above the Spectrum desks (css/desk81.css keeps the room below it)
+  const top = document.createElement('div');
+  top.id = 'shelfTop';
+  top.className = 'shelf81';
+  top.innerHTML = '<div class="boxes"></div><div class="plank"></div>';
+  document.body.insertBefore(top, document.body.firstChild);
+  fillShelf(top.querySelector('.boxes'));
+  // the box of the computer on the desk stands empty; the boxes sized from the shelf's height (real sizes, to scale)
+  function sizeShelf(shelf, sh) {
+    const k = (sh - 14) / 387;
+    for (const d of shelf.querySelectorAll('.box81')) {
+      const [mw, mh] = A.BOXMM[d.dataset.box];
+      d.style.width = mw * k + 'px'; d.style.height = mh * k + 'px';
+      d.classList.toggle('here', d.dataset.model === model);
+    }
+  }
+  function topShelf() { sizeShelf(top, top.offsetHeight || 70); }
+  addEventListener('resize', topShelf);
+
+  // ---- the keyboard: a press on a key presses it on the ZX81; SHIFT clicked on its own stays down for the next key ----
+  let shiftLatched = false;
+  const held = new Map(); // pointerId -> key name
+  q('.zx81 svg').addEventListener('pointerdown', e => {
+    const k = e.target.closest('.k81');
+    if (!k) return;
+    e.preventDefault();
+    const name = k.dataset.k;
+    if (name === 'CAPS') { shiftLatched = !shiftLatched; virtualKey('CAPS', shiftLatched); return; }
+    held.set(e.pointerId, name);
+    virtualKey(name, true);
+  });
+  const release = e => {
+    const name = held.get(e.pointerId);
+    if (!name) return;
+    held.delete(e.pointerId);
+    virtualKey(name, false);
+    if (shiftLatched) { shiftLatched = false; virtualKey('CAPS', false); }
+  };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+
+  // the RAM pack: out (1K) or in (16K); the computer starts again, as it would
+  q('.pack81').onclick = () => {
+    zx81.ramPack = !zx81.ramPack;
+    zx81.reset();
+    el.classList.toggle('nopack', !zx81.ramPack);
+    q('.pack81').dataset.tip = zx81.ramPack ? '16K RAM pack: click to take it out (1K)' : 'No RAM pack (1K): click to plug it in';
+    status(zx81.ramPack ? '16K RAM pack in' : 'RAM pack out: 1K');
+  };
+  q('.manual81').onclick = () => status('The ZX81 manual is coming');
+  q('.printer81').onclick = () => status('The ZX Printer is coming');
+  // the recorder's keys
+  q('.rec81').addEventListener('click', e => {
+    const k = e.target.closest('.pk81');
+    if (!k) return;
+    const t = zx81.tape;
+    switch (k.dataset.act) {
+      case 'stop': openFile(); break;
+      case 'rew': if (t) { t.rewind(); status('Rewound'); } break;
+      case 'ff': if (t && t.pos < t.progs.length) { t.pos++; status('Wound on'); } break;
+      case 'play': status(t ? 'LOAD "" loads the tape (J, then SHIFT+P twice, NEWLINE)' : 'No tape: STOP/EJECT opens one'); break;
+      case 'rec': status('SAVE "NAME" records onto the rack'); break;
+      default: break;
+    }
+  });
+
+  // ---- moving the television's picture and the rack here, and back ----
+  const crt = document.getElementById('crt'), rack = document.getElementById('rack');
+  const home = { crt: [crt.parentNode, crt.nextSibling], rack: [rack.parentNode, rack.nextSibling] };
+  function show() {
+    el.hidden = false;
+    document.body.classList.add('m81');
+    q('.slot81').appendChild(crt);
+    q('.rackwrap81').appendChild(rack);
+    layout();
+  }
+  function hide() {
+    el.hidden = true;
+    document.body.classList.remove('m81');
+    home.crt[0].insertBefore(crt, home.crt[1]);
+    home.rack[0].insertBefore(rack, home.rack[1]);
+    rack.style.removeProperty('--P');
+  }
+
+  // ---- layout: positions in pixels from the window's size ----
+  const put = (s, x, y, w, h) => { const e = q(s); e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.width = w + 'px'; if (h !== undefined) e.style.height = h + 'px'; else e.style.removeProperty('height'); };
+  function layoutShelf(sh) {
+    q('.shelf81').style.height = sh + 'px';
+    sizeShelf(q('.shelf81'), sh);
+  }
+  // the ZX81 (square drawing) at x, y, w wide, with its RAM pack standing in the back
+  function placeZX81(x, y, w) {
+    put('.zx81', x, y, w, w);
+    put('.pack81', x + w * .56, y - w * .4 * .42 + w * .006, w * .4, w * .4 * .42);
+  }
+  function placeTV(x, y, w) {
+    put('.tv81', x, y, w, w * 410 / 500);
+    const s = w / 500, slot = q('.slot81');
+    Object.assign(slot.style, { left: 32 * s + 'px', top: 40 * s + 'px', width: 368 * s + 'px', height: 278 * s + 'px' });
+    slot.style.setProperty('--cq', w * 1.4 / 100 + 'px');
+  }
+  function placeRack(x, y, w) {
+    put('.rackwrap81', x, y, w);
+    rack.style.setProperty('--P', w / 2.6 + 'px');
+  }
+  // the recorder lying on its side: w across, its length (340/240 of that) down
+  function placeRecorder(x, y, w) {
+    const len = w * 340 / 240;
+    put('.rec81', x, y, w, len);
+    Object.assign(q('.rec81 .rot').style, { left: (w - len) / 2 + 'px', top: (len - w) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' });
+  }
+  function placeFlat(s, x, y, w) { put(s, x, y, w); }
+  function layout() {
+    if (el.hidden) return;
+    const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;
+    el.className = portrait ? 'portrait' : phoneWide ? 'landscape' : 'pc';
+    if (!zx81.ramPack) el.classList.add('nopack');
+    if (!portrait && !phoneWide) {
+      const sh = 70; layoutShelf(sh);
+      const zw = Math.min(450, H - sh - 200, W * .34), k = zw / 450, zx = W - zw - 24, zy = H - zw - 8, cw = 150 * Math.min(1, W / 1400);
+      placeZX81(zx, zy, zw);
+      const tx = cw + 30, tw = Math.min(zx - tx - 20, (H - sh - 24) * 500 / 410);
+      placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
+      placeRack(14 + (cw - cw * .87) / 2, sh + 20, cw * .87);
+      placeRecorder(14, H - cw * 340 / 240 - 14, cw);
+      placeFlat('.manual81', zx + 14 * k, zy - 250 * k, 150 * k);
+      placeFlat('.printer81', zx + zw - 262 * k, zy - 262 * k, 250 * k);
+    } else if (portrait) {
+      const sh = 40; layoutShelf(sh);
+      const rowh = 54, kk = Math.min(1, (H - sh - 12 - rowh) / ((W - 8) * 410 / 500 + (W - 8) * 1.17));
+      const tw = (W - 8) * kk, th = tw * 410 / 500, zw = (W - 8) * kk, zy = H - zw - 4, zx = (W - zw) / 2;
+      placeTV((W - tw) / 2, sh + 4, tw);
+      placeZX81(zx, zy, zw);
+      // left of the RAM pack: the rack and the manual as tall as the gap; above the pack: the recorder and the printer
+      const gy = sh + 4 + th + 6, gh = zy - gy - 6, px = zx + zw * .56, ph = zw * .4 * .42;
+      placeRack(zx + 6, gy, gh * 120 / 190 * .87);
+      placeFlat('.manual81', zx + 16 + gh * 120 / 190, gy, gh * 301 / 400);
+      const rh2 = Math.max(20, zy - ph - gy - 8), f = Math.min(1, (zw * .42) / ((340 / 240 + 460 / 240) * rh2 + 8));
+      q('.rec81 .rot').style.transform = ''; put('.rec81', px, gy + rh2 * (1 - f), rh2 * f * 340 / 240, rh2 * f);
+      Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' });
+      placeFlat('.printer81', px + rh2 * f * 340 / 240 + 8, gy + rh2 * (1 - f), rh2 * f * 460 / 240);
+    } else {
+      const sh = 34; layoutShelf(sh);
+      const cw = Math.max(70, W * .11), zw = (H - sh - 8) / 1.26, zy = H - zw - 4;
+      const tw = Math.min(W - zw - cw - 24, (H - sh - 8) * 500 / 410), th = tw * 410 / 500;
+      placeTV(4, sh + 4 + (H - sh - 8 - th) / 2, tw);
+      placeZX81(W - zw - 4, zy, zw);
+      const items = [['rack', 120 / 190 * .87], ['rec', 340 / 240], ['.manual81', 301 / 400], ['.printer81', 460 / 240]];
+      const tot = items.reduce((t, [, r]) => t + cw / r, 0) + 6 * items.length, f = Math.min(1, (H - sh - 8) / tot);
+      let y = sh + 4;
+      const cx = tw + 10, w = cw * f;
+      for (const [s, r] of items) {
+        if (s === 'rack') placeRack(cx + (cw - w) / 2, y, w);
+        else if (s === 'rec') { q('.rec81 .rot').style.transform = ''; Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' }); put('.rec81', cx + (cw - w) / 2, y, w, w / r); }
+        else placeFlat(s, cx + (cw - w) / 2, y, w);
+        y += w / r + 6;
+      }
+    }
+  }
+  addEventListener('resize', layout);
+
+  // the keys light up while they are down (from the PC's keyboard too)
+  const KEYPOS = {};
+  for (const r of el.querySelectorAll('.k81')) KEYPOS[r.dataset.k] = r;
+  function sync(keys) {
+    if (el.hidden) return;
+    for (const [name, rect] of Object.entries(KEYPOS)) {
+      const [row, bit] = K[name];
+      rect.classList.toggle('down', !(keys[row] & (1 << bit)));
+    }
+  }
+  return { show, hide, layout, sync, topShelf, el };
+})();

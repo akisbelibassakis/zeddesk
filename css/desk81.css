@@ -1,0 +1,54 @@
+/* The ZX81's desk (js/desk81.js): everything placed in pixels by the script, on a wooden desk below the shelf. */
+body.m81 .room { display: none; }
+body.m81 { overflow: hidden; }
+#desk81 {
+  position: fixed; inset: 0; z-index: 5; overflow: hidden;
+  background: #6b4a32 repeating-linear-gradient(90deg, #6e4c33 0 90px, #664530 90px 92px);
+}
+#desk81[hidden] { display: none; }
+#desk81 > div { position: absolute; }
+#desk81 svg { display: block; width: 100%; height: auto; }
+/* the shelf: a wall above the desk, the boxes standing on a plank */
+.shelf81 { left: 0; right: 0; top: 0; background: #c9b89a; z-index: 1; }
+.shelf81 .boxes { position: absolute; left: 10px; bottom: 9px; display: flex; align-items: flex-end; gap: 5px; }
+.shelf81 .plank { position: absolute; left: 0; right: 0; bottom: 0; height: 9px; background: linear-gradient(#9a6a40, #6a4426); box-shadow: 0 6px 10px #0008; }
+.box81 { padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(2px 3px 3px #0007); transition: transform .15s; }
+.box81 svg { width: 100%; height: 100%; }
+.box81:hover { transform: translateY(-4px); }
+.box81.here { visibility: hidden; } /* its box is empty: the computer is on the desk */
+.box81.later { opacity: .55; }
+/* the television: the drawing, with the real picture (#crt) in the place of its screen */
+#desk81 .tv81 { z-index: 2; }
+#desk81 .slot81 { position: absolute; }
+#desk81 .slot81 .crt { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 7% / 9%; }
+/* the ZX81 and its RAM pack (behind it) */
+#desk81 .zx81 { z-index: 3; }
+#desk81 .k81 { fill: transparent; cursor: pointer; }
+#desk81 .k81.down { fill: rgba(0, 0, 0, .28); }
+#desk81 .pack81 { z-index: 2; cursor: pointer; }
+#desk81 .pack81 svg { height: 100%; }
+#desk81.nopack .pack81 { opacity: .25; } /* out: only its place shows */
+#desk81 .manual81, #desk81 .printer81 { z-index: 1; cursor: pointer; }
+/* the rack (#rack, from the Spectrum desk) and the recorder */
+#desk81 .rackwrap81 { z-index: 2; }
+#desk81 .rackwrap81 .rack { width: 100%; box-sizing: border-box; }
+#desk81 .rec81 { z-index: 2; }
+#desk81 .rec81 .rot { position: absolute; transform-origin: center; }
+#desk81 .pk81 { fill: transparent; cursor: pointer; }
+#desk81 .pk81:active { fill: rgba(0, 0, 0, .25); }
+#desk81 .slot81 .crt { filter: grayscale(1); } /* a black-and-white set: the menus come out grey too */
+
+/* the shelf above the Spectrum desks: the room's height (--vh100) is what is left below it */
+#shelfTop { position: fixed; height: var(--shelf); z-index: 4; }
+body.m81 #shelfTop { display: none; }
+:root { --shelf: 70px; }
+@media (orientation: portrait) { :root { --shelf: 40px; } }
+@media (orientation: landscape) and (max-height: 520px) { :root { --shelf: 30px; } }
+body:not(.m81) { padding-top: var(--shelf); }
+:root { --vh100: calc(100vh - var(--shelf)); }
+@supports (height: 100svh) { :root { --vh100: calc(100svh - var(--shelf)); } }
+html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
+@supports (height: 100svh) { html.upscale { --vh100: calc(100svh * var(--k) - var(--shelf)); } }
+/* phone held sideways: the room (room.css) came out about 24px taller than the screen, which cut off the keyboard;
+   it is now sized to fit below the shelf */
+@media (max-height: 520px) and (orientation: landscape) { :root { --H: calc(var(--vh100) - 50px); } }

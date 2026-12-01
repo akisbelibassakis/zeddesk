@@ -26,9 +26,16 @@ let audioCtx = null, nextAudioTime = 0, soundOn = true;
 // Microdrive, and takes cartridges only. rom: the ROM set it runs (spectrum.js)
 const MODELS = { 48: { name: 'ZX Spectrum 48K', hw: 48, rom: 48 }, plus: { name: 'ZX Spectrum+', hw: 48, rom: 48 },
   128: { name: 'ZX Spectrum 128K', hw: 128, rom: 128 }, plus2: { name: 'ZX Spectrum +2', hw: 128, rom: 'plus2' },
-  plus3: { name: 'ZX Spectrum +3', hw: 128, rom: 'plus3' }, if1: { name: 'ZX Spectrum + Microdrive', hw: 48, rom: 'if1' } };
+  plus3: { name: 'ZX Spectrum +3', hw: 128, rom: 'plus3' }, if1: { name: 'ZX Spectrum + Microdrive', hw: 48, rom: 'if1' },
+  zx81: { name: 'Sinclair ZX81', hw: 'zx81', rom: 'zx81' } };
 let model = savedModel();
-const zx = new Spectrum(44100, MODELS[model].rom);
+// the Spectrum (all six models) and the ZX81 (js/zx81.js), which has a desk of its own (js/desk81.js); M() is the one on the desk
+const on81 = () => model === 'zx81';
+const zx = new Spectrum(44100, on81() ? lastSpectrum() : MODELS[model].rom);
+const zx81 = new ZX81(44100);
+const M = () => on81() ? zx81 : zx;
+// the Spectrum model used last: a Spectrum's box on the ZX81's shelf brings it back
+function lastSpectrum() { try { const m = localStorage.getItem('zxSpecModel'); if (MODELS[m] && m !== 'zx81') return m; } catch (e) { /* storage unavailable */ } return '48'; }
 let paused = false, turbo = false, lastTime = 0, frameDebt = 0, lastName = '';
 // recorder and joystick settings, remembered in this browser
 const settings = Object.assign({ speed: 2, autoLoad: true, joy: false, volume: 0.7, colour: 0.5, picture: 'colour' }, (() => {
@@ -51,7 +58,7 @@ const MODEL_CHANNELS = ['48', 'plus', '128', 'plus2', 'plus3', 'if1']; // TV cha
 const onPlus3 = () => model === 'plus3';
 const onMicrodrive = () => model === 'if1';
 // what the computer on the desk loads from: tapes, the +3's disks, or Microdrive cartridges
-const mediaKind = () => onPlus3() ? 'disks' : onMicrodrive() ? 'carts' : 'tapes';
+const mediaKind = () => on81() ? 'tapes81' : onPlus3() ? 'disks' : onMicrodrive() ? 'carts' : 'tapes';
 const noTapes = () => mediaKind() !== 'tapes';
 
 // ---------- keyboard ----------
@@ -82,6 +89,18 @@ const COMBOS = {
   SEMI: ['SYM', 'O'], QUOTE: ['SYM', 'P'], DOT: ['SYM', 'M'], COMMA: ['SYM', 'N'],
 };
 for (const d of '0123456789') { keyMap['Digit' + d] = [K[d]]; keyMap['Numpad' + d] = [K[d]]; }
+// the ZX81's keys from a PC keyboard: SHIFT is the ZX81's SHIFT, its '.' is where the Spectrum has SYMBOL SHIFT; the
+// symbols are SHIFTed keys (RUBOUT = SHIFT+0, EDIT = SHIFT+1, the arrows SHIFT+5-8, BREAK = SHIFT+SPACE)
+const keyMap81 = {
+  ShiftLeft: [K.CAPS], ShiftRight: [K.CAPS], ControlLeft: [K.CAPS], ControlRight: [K.CAPS],
+  Enter: [K.ENTER], NumpadEnter: [K.ENTER], Space: [K.SPACE], Period: [K.SYM], NumpadDecimal: [K.SYM],
+  Backspace: [K.CAPS, K[0]], Escape: [K.CAPS, K.SPACE], Tab: [K.CAPS, K[1]], CapsLock: [K.CAPS, K[9]],
+  ArrowLeft: [K.CAPS, K[5]], ArrowDown: [K.CAPS, K[6]], ArrowUp: [K.CAPS, K[7]], ArrowRight: [K.CAPS, K[8]],
+  Comma: [K.CAPS, K.SYM], Semicolon: [K.CAPS, K.X], Quote: [K.CAPS, K.P], Minus: [K.CAPS, K.J], Equal: [K.CAPS, K.L],
+  Slash: [K.CAPS, K.V], NumpadAdd: [K.CAPS, K.K], NumpadSubtract: [K.CAPS, K.J], NumpadMultiply: [K.CAPS, K.B], NumpadDivide: [K.CAPS, K.V],
+};
+for (const c in keyMap) if (/^(Key|Digit|Numpad\d)/.test(c)) keyMap81[c] = keyMap[c];
+const keysFor = code => code.startsWith('vk:') || code.startsWith('joy:') ? keyMap[code] : on81() ? keyMap81[code] : keyMap[code];
 
 const kempstonMap = { ArrowRight: 1, ArrowLeft: 2, ArrowDown: 4, ArrowUp: 8, AltLeft: 16 }; // PC key -> joystick bit (right, left, down, up, fire)
 // Key events are applied in order, at most as fast as the ROM's 50 Hz keyboard scan can see them:
@@ -93,8 +112,9 @@ const MIN_HOLD_FRAMES = 3, GAP_FRAMES = 2;
 let shortReleaseFrame = -100;
 
 function applyMatrix() {
-  zx.keys.fill(0xff);
-  for (const p of pressed.values()) for (const [r, b] of p.keys) zx.setKey(r, b, true);
+  const m = M();
+  m.keys.fill(0xff);
+  for (const p of pressed.values()) for (const [r, b] of p.keys) m.setKey(r, b, true);
 }
 function processKeyEvents() {
   let changed = false;
@@ -102,15 +122,15 @@ function processKeyEvents() {
     const ev = keyEvents[0];
     if (ev.down) {
       if (!pressed.has(ev.code)) {
-        if (zx.frames < shortReleaseFrame + GAP_FRAMES) break;
-        pressed.set(ev.code, { keys: keyMap[ev.code], since: zx.frames });
+        if (M().frames < shortReleaseFrame + GAP_FRAMES) break;
+        pressed.set(ev.code, { keys: keysFor(ev.code), since: M().frames });
         changed = true;
       }
     } else {
       const p = pressed.get(ev.code);
       if (p) {
-        if (zx.frames < p.since + MIN_HOLD_FRAMES) { ev.blocked = true; break; }
-        if (ev.blocked) shortReleaseFrame = zx.frames;
+        if (M().frames < p.since + MIN_HOLD_FRAMES) { ev.blocked = true; break; }
+        if (ev.blocked) shortReleaseFrame = M().frames;
         pressed.delete(ev.code);
         changed = true;
       }
@@ -138,12 +158,12 @@ function onKey(e, down) {
     return;
   }
   if (typeof overlayKey === 'function' && overlayKey(e, down)) return; // the manual or a menu on the screen is open
-  if (settings.joy && kempstonMap[e.code] !== undefined) {
+  if (settings.joy && !on81() && kempstonMap[e.code] !== undefined) {
     setJoyBits(down ? joyBits | kempstonMap[e.code] : joyBits & ~kempstonMap[e.code]);
     e.preventDefault();
     return;
   }
-  if (!keyMap[e.code]) return;
+  if (!keysFor(e.code)) return;
   e.preventDefault();
   if (down && e.repeat) return; // the ROM does its own auto-repeat
   keyEvents.push({ code: e.code, down, blocked: false });
@@ -152,7 +172,7 @@ function onKey(e, down) {
 }
 window.addEventListener('keydown', e => onKey(e, true));
 window.addEventListener('keyup', e => onKey(e, false));
-window.addEventListener('blur', () => { pressed.clear(); keyEvents.length = 0; zx.keys.fill(0xff); zx.kempston = 0; joyBits = 0; });
+window.addEventListener('blur', () => { pressed.clear(); keyEvents.length = 0; zx.keys.fill(0xff); zx81.keys.fill(0xff); zx.kempston = 0; joyBits = 0; });
 
 // ---------- audio ----------
 function startAudio() {
@@ -191,7 +211,20 @@ function frame(now) {
   const dt = Math.min(now - lastTime, 100);
   lastTime = now;
   updateTapeStatus();
-  if (paused || frozen || !zx.romLoaded) return;
+  if (paused || frozen) return;
+  if (on81()) { // the ZX81: 50 pictures a second, made by the machine itself
+    if (!zx81.romLoaded) return;
+    frameDebt += dt * 50 / 1000;
+    let n = Math.min(Math.floor(frameDebt), turbo ? 40 : 4);
+    frameDebt -= n;
+    if (frameDebt > 4) frameDebt = 0;
+    while (n-- > 0) { processKeyEvents(); zx81.runFrame(); }
+    imageU32.set(zx81.screen);
+    ctx2d.putImageData(image, 0, 0);
+    Desk81.sync(zx81.keys);
+    return;
+  }
+  if (!zx.romLoaded) return;
   const FPS = zx.cpuHz / zx.frameT;
 
   const fast = turbo || (settings.speed >= 1 && ((zx.tape && zx.tape.playing) || zx.saving));
@@ -254,6 +287,13 @@ function autoLoad(tape, machine) {
   renderTapeBlocks();
   if (!zx.is128 && forModel === 128) status('This tape is for the 128K (channel 3 or 4)', true);
   else status(part >= 0 ? 'Loading: ' + tape.parts[part].name : in48 ? 'Loading in 48 BASIC' : 'Tape inserted');
+}
+
+// AUTO LOAD on the ZX81: reset and LOAD "" (J, SHIFT+P twice, NEWLINE); the ROM's LOAD takes the tape at once
+function autoLoad81() {
+  zx81.reset();
+  for (let i = 0; i < 150; i++) zx81.runFrame();
+  zx81.typeKeys([{ keys: [K.J] }, { keys: [K.CAPS, K.P] }, { keys: [K.CAPS, K.P] }, { keys: [K.ENTER] }]);
 }
 
 // AUTO LOAD for a disk (the +3): reset and pick Loader on the start-up menu, which boots the disk in drive A
@@ -320,18 +360,28 @@ $('microdrive').onclick = () => {
 // switch model: resets the machine and shows its case and keyboard
 function setModel(m) {
   model = MODELS[m] ? String(m) : '48';
-  if (zx.romSet !== MODELS[model].rom) zx.setMachine(MODELS[model].rom); else zx.reset();
+  pressed.clear(); keyEvents.length = 0; zx.keys.fill(0xff); zx81.keys.fill(0xff);
+  if (on81()) zx81.reset();
+  else if (zx.romSet !== MODELS[model].rom) zx.setMachine(MODELS[model].rom); else zx.reset();
   showMachine();
-  try { localStorage.setItem('zxModel', model); } catch (e) { /* storage unavailable */ }
+  try { localStorage.setItem('zxModel', model); if (!on81()) localStorage.setItem('zxSpecModel', model); } catch (e) { /* storage unavailable */ }
 }
 // after a ROM or snapshot changed the hardware: the model follows it (a Spectrum+ stays a Spectrum+ on 48K hardware)
 function followHardware() {
-  if (MODELS[model].rom === zx.romSet) return;
+  if (on81() || MODELS[model].rom === zx.romSet) return;
   model = typeof zx.romSet === 'string' ? zx.romSet : zx.machine === 128 ? '128' : '48';
   try { localStorage.setItem('zxModel', model); } catch (e) { /* storage unavailable */ }
 }
 function showMachine() {
   document.title = modelName();
+  Desk81.topShelf();
+  if (typeof useShelf === 'function') useShelf(mediaKind());
+  if (on81()) {
+    Desk81.show();
+    if (!zx81.romLoaded) status('No ZX81 ROM yet - open or drop roms/zx81.rom', true); else status(modelName());
+    return;
+  }
+  if (!Desk81.el.hidden) Desk81.hide();
   // the +3 takes disks: the tape comes out of the recorder (which leaves the desk) and the rack shows the disks
   if (noTapes() && zx.tape) { zx.tape = null; renderTapeBlocks(); }
   if (typeof useShelf === 'function') useShelf(mediaKind());
@@ -346,6 +396,19 @@ function showMachine() {
 function loadFile(name, bytes, opts = {}) {
   const ext = extOf(name);
   try {
+    if (bytes.length === 8192 && bytes[0] === 0xd3 && bytes[1] === 0xfd && bytes[2] === 0x01) { // the ZX81's ROM
+      zx81.loadROM(bytes); saveROM('zx81', bytes); setModel('zx81'); status('ROM loaded: ' + name);
+      return;
+    }
+    if (ext === 'p' || ext === '81' || ext === 'p81') { // a ZX81 program: onto the ZX81's desk
+      if (!on81()) setModel('zx81');
+      if (!zx81.romLoaded) { status('Load the ZX81 ROM first.', true); return false; }
+      zx81.insertTape(ext === 'p81' ? ZX81Tape.fromP81(bytes, name) : ZX81Tape.fromP(bytes, name));
+      if (settings.autoLoad) { autoLoad81(); status('Loading: ' + name.replace(/\.[^.]+$/, '')); } else status('Tape in: LOAD "" (J, SHIFT+P twice, NEWLINE)');
+      lastName = name; startAudio();
+      return true;
+    }
+    if (on81() && ['tap', 'tzx', 'sna', 'z80', 'mdr'].includes(ext)) setModel(lastSpectrum()); // a Spectrum file: back to the Spectrum
     if (ext === 'rom' || ([8192, 16384, 32768, 65536].includes(bytes.length) && !['tap', 'tzx', 'sna', 'z80', 'dsk', 'mdr'].includes(ext))) {
       const m = zx.loadROM(bytes);
       saveROM(m, bytes);
@@ -406,7 +469,7 @@ function readFile(file) {
   const fr = new FileReader();
   fr.onload = () => {
     const bytes = new Uint8Array(fr.result);
-    if (loadFile(file.name, bytes) && /\.(tap|tzx|sna|z80|dsk|mdr)$/i.test(file.name)) rackOffer({ name: file.name, bytes, source: 'file' });
+    if (loadFile(file.name, bytes) && /\.(tap|tzx|sna|z80|dsk|mdr|p|81|p81)$/i.test(file.name)) rackOffer({ name: file.name, bytes, source: 'file' });
   };
   fr.readAsArrayBuffer(file);
 }
@@ -429,7 +492,8 @@ const ROM_SOURCES = { 48: { key: 'zx48rom', script: 'ZX48_ROM', file: 'roms/48.r
   128: { key: 'zx128rom', script: 'ZX128_ROM', file: 'roms/128.rom' },
   plus2: { key: 'zxplus2rom', script: 'ZXPLUS2_ROM', file: 'roms/plus2.rom' },
   plus3: { key: 'zxplus3rom', script: 'ZXPLUS3_ROM', file: 'roms/plus3.rom' },
-  if1: { key: 'zxif1rom', script: 'ZXIF1_ROM', file: 'roms/if1.rom' } };
+  if1: { key: 'zxif1rom', script: 'ZXIF1_ROM', file: 'roms/if1.rom' },
+  zx81: { key: 'zx81rom', script: 'ZX81_ROM', file: 'roms/zx81.rom' } };
 const fromBase64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 function saveROM(m, bytes) {
   let s = '';
@@ -451,13 +515,15 @@ async function initROMs() {
     const bytes = await findROM(m);
     if (bytes) { zx.loadROM(bytes); saveROM(m, bytes); }
   }
+  const rom81 = await findROM('zx81');
+  if (rom81) { zx81.loadROM(rom81); saveROM('zx81', rom81); }
   zx.reset();
   showMachine();
 }
 initROMs();
 
 // ---------- controls: everything is a piece of hardware on the desk ----------
-function reset() { frozen && freeze(false); zx.reset(); renderTapeBlocks(); startAudio(); lastTitle = ''; } // a fresh start: what you SAVE now goes on My programs
+function reset() { frozen && freeze(false); if (on81()) zx81.reset(); else zx.reset(); renderTapeBlocks(); startAudio(); lastTitle = ''; } // a fresh start: what you SAVE now goes on My programs
 $('btnReset').onclick = reset;
 // the snapshot of the machine as it is: .SNA, or on the +3 .Z80 (an .SNA cannot hold its port 0x1FFD)
 const snapshotBytes = () => zx.isPlus3 ? zx.saveZ80() : zx.saveSNA();
@@ -605,6 +671,12 @@ function pressRec() {
   startAudio();
 }
 $('btnRec').onclick = pressRec;
+// SAVE on the ZX81 (instant, through its ROM): the program goes onto the ZX81's tape rack as a .p file
+zx81.onSave = prog => {
+  const title = prog.name || 'Program';
+  rackOffer({ title, name: title + '.p', bytes: prog.data.slice(), source: 'saved81' });
+  status('Saved: ' + title);
+};
 const headerName = b => b.length === 19 && b[0] === 0 ? String.fromCharCode(...b.subarray(2, 12)).trim() : '';
 zx.onSave = cpu => {
   if (frozen) return zx.holdHere(cpu);

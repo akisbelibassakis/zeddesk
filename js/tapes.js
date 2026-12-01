@@ -7,7 +7,7 @@
 
 const RACK_SIZE = 8, BANKS = 4, ALL_SLOTS = RACK_SIZE * BANKS; // the rack shows one bank (A-D) of 8 places at a time
 const BANK_NAMES = 'ABCD';
-const bankKey = kind => ({ disks: 'zxDiskBank', carts: 'zxCartBank' })[kind] || 'zxRackBank';
+const bankKey = kind => ({ disks: 'zxDiskBank', carts: 'zxCartBank', tapes81: 'zx81Bank' })[kind] || 'zxRackBank';
 const storedBank = kind => { try { return Math.min(BANKS - 1, +localStorage.getItem(bankKey(kind)) || 0); } catch (e) { return 0; } };
 let rackBank = storedBank('tapes');
 const slotName = i => BANK_NAMES[Math.floor(i / RACK_SIZE)] + (i % RACK_SIZE + 1);
@@ -20,21 +20,23 @@ function showBank(b) {
   renderRack();
 }
 const SPINE_COLOURS = ['#d70000', '#1f5fbf', '#e8b100', '#2c8a3a', '#7b2fa8', '#d45a00', '#0096a8', '#c2185b'];
-const SOURCES = { archive: 'downloaded', file: 'your file', multiface: 'Multiface save', library: 'from your library', backup: 'from a backup', recorded: 'recorded here', blank: 'a new disk' };
+const SOURCES = { archive: 'downloaded', file: 'your file', multiface: 'Multiface save', library: 'from your library', backup: 'from a backup', recorded: 'recorded here', blank: 'a new disk', saved81: 'saved here' };
 // the three racks: tapes (channels 1-4), disks (the +3) and Microdrive cartridges; `tapes` is the one on the desk now
-const KINDS = ['tapes', 'disks', 'carts'];
-const shelves = { tapes: new Array(ALL_SLOTS).fill(null), disks: new Array(ALL_SLOTS).fill(null), carts: new Array(ALL_SLOTS).fill(null) };
+// the ZX81's tapes (.p programs) are a fourth rack
+const KINDS = ['tapes', 'disks', 'carts', 'tapes81'];
+const shelves = { tapes: new Array(ALL_SLOTS).fill(null), disks: new Array(ALL_SLOTS).fill(null), carts: new Array(ALL_SLOTS).fill(null), tapes81: new Array(ALL_SLOTS).fill(null) };
 let shelfKind = 'tapes';
 let tapes = shelves.tapes;                    // { slot, title, name, bytes, source, added, played, machine, kind }
 let lastTitle = '';                           // what is playing: Multiface saves are named after it
 const isDiskItem = t => t && (t.kind === 'disks' || /\.dsk$/i.test(t.name));
 const isCartItem = t => t && (t.kind === 'carts' || /\.mdr$/i.test(t.name));
-const kindOfName = n => /\.dsk$/i.test(n) ? 'disks' : /\.mdr$/i.test(n) ? 'carts' : /\.(tap|tzx)$/i.test(n) ? 'tapes' : null;
+const kindOfName = n => /\.dsk$/i.test(n) ? 'disks' : /\.mdr$/i.test(n) ? 'carts' : /\.(tap|tzx)$/i.test(n) ? 'tapes' : /\.(p|81|p81)$/i.test(n) ? 'tapes81' : null;
 const shelfOf = t => isDiskItem(t) ? 'disks' : isCartItem(t) ? 'carts' : t.kind || 'tapes';
 // words for the rack on show
 const WORDS = { tapes: { one: 'tape', many: 'tapes', My: 'My Tapes', rack: 'rack', label: 'MY TAPES', tip: 'My tapes: load, remove, back up' },
   disks: { one: 'disk', many: 'disks', My: 'My Disks', rack: 'disk rack', label: 'MY DISKS', tip: 'My disks: load, remove, back up, a new blank disk' },
-  carts: { one: 'cartridge', many: 'cartridges', My: 'My Cartridges', rack: 'cartridge rack', label: 'CARTRIDGES', tip: 'My Microdrive cartridges: load, remove, back up, a new blank one' } };
+  carts: { one: 'cartridge', many: 'cartridges', My: 'My Cartridges', rack: 'cartridge rack', label: 'CARTRIDGES', tip: 'My Microdrive cartridges: load, remove, back up, a new blank one' },
+  tapes81: { one: 'tape', many: 'tapes', My: 'My ZX81 Tapes', rack: 'rack', label: 'ZX81 TAPES', tip: 'My ZX81 tapes: load, remove, back up' } };
 const W = () => WORDS[shelfKind];
 // the desk shows the tapes or (on the +3) the disks
 function useShelf(kind) {
@@ -52,12 +54,13 @@ function useShelf(kind) {
 let dbPromise = null;
 function db() {
   if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
-    const r = indexedDB.open('zx-spectrum', 3);
+    const r = indexedDB.open('zx-spectrum', 4);
     r.onupgradeneeded = () => {
       const names = r.result.objectStoreNames;
       if (!names.contains('tapes')) r.result.createObjectStore('tapes', { keyPath: 'slot' });
       if (!names.contains('disks')) r.result.createObjectStore('disks', { keyPath: 'slot' });
       if (!names.contains('carts')) r.result.createObjectStore('carts', { keyPath: 'slot' });
+      if (!names.contains('tapes81')) r.result.createObjectStore('tapes81', { keyPath: 'slot' });
     };
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => reject(r.error);
@@ -98,7 +101,7 @@ function renderRack() {
       b.onclick = () => playRackTape(i);
     } else {
       b.className = 'spine empty';
-      b.dataset.tip = 'Empty: find a ' + (shelfKind === 'tapes' ? 'game' : W().one) + ' (F2)';
+      b.dataset.tip = 'Empty: find a ' + (shelfKind === 'tapes' || shelfKind === 'tapes81' ? 'game' : W().one) + ' (F2)';
       b.onclick = () => openCatalogue();
     }
     rackSlots.appendChild(b);
