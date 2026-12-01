@@ -80,6 +80,7 @@ const Desk81 = (() => {
     const name = k.dataset.k;
     if (name === 'CAPS') { shiftLatched = !shiftLatched; virtualKey('CAPS', shiftLatched); return; }
     held.set(e.pointerId, name);
+    if (name === 'ENTER') setTimeout(() => { enterCheck81 = zx81.frames + 20; }, 0);
     virtualKey(name, true);
   });
   const release = e => {

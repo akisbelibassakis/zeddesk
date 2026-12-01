@@ -157,6 +157,7 @@ function onKey(e, down) {
     if (down && !e.repeat) SHORTCUTS[e.code][1]();
     return;
   }
+  if (!Timeline.el.hidden) return; // the timeline is open: the computers wait
   if (typeof overlayKey === 'function' && overlayKey(e, down)) return; // the manual or a menu on the screen is open
   if (settings.joy && !on81() && kempstonMap[e.code] !== undefined) {
     setJoyBits(down ? joyBits | kempstonMap[e.code] : joyBits & ~kempstonMap[e.code]);
@@ -165,6 +166,7 @@ function onKey(e, down) {
   }
   if (!keysFor(e.code)) return;
   e.preventDefault();
+  if (on81() && down && (e.code === 'Enter' || e.code === 'NumpadEnter')) enterCheck81 = zx81.frames + 20;
   if (down && e.repeat) return; // the ROM does its own auto-repeat
   keyEvents.push({ code: e.code, down, blocked: false });
   processKeyEvents();
@@ -219,6 +221,7 @@ function frame(now) {
     frameDebt -= n;
     if (frameDebt > 4) frameDebt = 0;
     while (n-- > 0) { processKeyEvents(); zx81.runFrame(); }
+    if (enterCheck81 && zx81.frames >= enterCheck81) { enterCheck81 = 0; lineRejected81(); }
     imageU32.set(zx81.screen);
     ctx2d.putImageData(image, 0, 0);
     Desk81.sync(zx81.keys);
@@ -287,6 +290,18 @@ function autoLoad(tape, machine) {
   renderTapeBlocks();
   if (!zx.is128 && forModel === 128) status('This tape is for the 128K (channel 3 or 4)', true);
   else status(part >= 0 ? 'Loading: ' + tape.parts[part].name : in48 ? 'Loading in 48 BASIC' : 'Tape inserted');
+}
+
+// NEW LINE on the ZX81 and the line is still there: the ROM turned it down (a syntax error, shown with an inverse S).
+// Usually it is a keyword typed letter by letter, which the ZX81 does not take: say so, once in a while.
+let enterCheck81 = 0, rejectHintAt = -1e9;
+function lineRejected81() {
+  const e = zx81.read(0x4014) | (zx81.read(0x4015) << 8);
+  let text = false;
+  for (let a = e; a < e + 200; a++) { const c = zx81.read(a); if (c === 0x76) break; if (c !== 0x7f) { text = true; break; } }
+  if (!text || zx81.frames < rejectHintAt + 50 * 30) return;
+  rejectHintAt = zx81.frames;
+  status('Keywords are one key: P = PRINT', true);
 }
 
 // AUTO LOAD on the ZX81: reset and LOAD "" (J, SHIFT+P twice, NEWLINE); the ROM's LOAD takes the tape at once

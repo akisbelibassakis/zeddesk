@@ -81,23 +81,88 @@ const Timeline = (() => {
     if (c) c.onclick = close;
   }
 
-  // the chosen box comes forward to the middle and opens; then the desk with that computer
+  // ---- unboxing: the box comes off the shelf to the middle and tips back as if laid on a table; its lid swings
+  // open on a white polystyrene tray holding the computer; the computer lifts out and flies to its place on the desk,
+  // as the desk appears behind it. A click or a key skips to the end. ----
+  const WALL = { zx80: '#dfe4ea', zx81: '#17181c', spec48: '#151515', md: '#141414', plus: '#121212', 128: '#c91b18', plus2: '#101010', plus3: '#101010' };
+  const machineEl = m => m === 'zx81' ? document.querySelector('#desk81 .zx81')
+    : document.getElementById(m === 'plus' || m === '128' ? 'spectrumPlus' : m === 'plus2' || m === 'plus3' ? 'spectrumPlus2' : 'spectrum48');
+  // a copy of the computer on the desk, at its size there, in a wrapper carrying the sizes its CSS needs
+  function copyOf(target) {
+    const wrap = document.createElement('div'), from = target.parentElement, cs = getComputedStyle(from);
+    wrap.className = target.closest('#desk81') ? 'umach z81' : 'umach ' + from.className;
+    for (const v of ['--p', '--q', '--P', '--W', '--cq']) { const x = cs.getPropertyValue(v); if (x) wrap.style.setProperty(v, x); }
+    const c = target.cloneNode(true);
+    c.removeAttribute('id'); c.hidden = false;
+    Object.assign(c.style, { position: 'static', left: '', top: '', margin: 0, width: target.offsetWidth + 'px', height: target.offsetHeight + 'px' });
+    wrap.style.width = target.offsetWidth + 'px'; wrap.style.height = target.offsetHeight + 'px';
+    wrap.appendChild(c);
+    return wrap;
+  }
+  let skip = null;
   function unbox(b) {
     const m = b.dataset.model;
     if (!m) { status(LATER[b.dataset.box]); return; }
+    if (el.classList.contains('opening')) return;
     setSeen();
-    const done = () => { el.hidden = true; el.classList.remove('opening'); if (m !== model) setModel(m); else showMachine(); };
-    if (reduceMotion.matches) { done(); return; }
-    const r = b.getBoundingClientRect(), s = Math.min(innerWidth * .6 / r.width, innerHeight * .6 / r.height);
-    b.style.transformOrigin = 'center';
-    b.style.transition = 'transform .55s ease-in-out, opacity .35s ease-in .55s';
-    b.style.zIndex = 5;
+    if (m !== model) setModel(m); else showMachine(); // the desk is ready behind the timeline
+    const target = machineEl(m);
+    if (reduceMotion.matches || !target || !target.offsetWidth) { el.hidden = true; return; }
     el.classList.add('opening');
-    requestAnimationFrame(() => {
-      b.style.transform = `translate(${innerWidth / 2 - r.left - r.width / 2}px, ${innerHeight / 2 - r.top - r.height / 2}px) scale(${s})`;
-      setTimeout(() => { b.style.opacity = 0; el.classList.add('fade'); }, 550);
-      setTimeout(() => { el.classList.remove('fade'); done(); }, 950);
-    });
+    const r = b.getBoundingClientRect(), k = b.dataset.box, W = innerWidth, H = innerHeight;
+    const bw = Math.min(W * .5, H * .62 * r.width / r.height, 560), bh = bw * r.height / r.width, depth = Math.min(bw, bh) * .22;
+    const st = document.createElement('div');
+    st.className = 'unbox';
+    st.innerHTML = `<div class="ubox" style="width:${bw}px;height:${bh}px;left:${(W - bw) / 2}px;top:${(H - bh) / 2}px;--d:${depth}px;--wall:${WALL[k] || '#151515'}">
+      <div class="ubase"><div class="utray"></div></div>
+      <div class="uwall n"></div><div class="uwall s"></div><div class="uwall w"></div><div class="uwall e"></div>
+      <div class="ulid"><div class="ufront">${A.BOX[k]().replace('<svg', '<svg preserveAspectRatio="none"')}</div><div class="uinside"></div></div></div>
+      <div class="ushadow"></div><div class="uhint">click to skip</div>`;
+    document.body.appendChild(st);
+    b.style.visibility = 'hidden';
+    const box = st.querySelector('.ubox'), lid = st.querySelector('.ulid'), tray = st.querySelector('.utray');
+    // the computer, shrunk to lie in the tray
+    const mach = copyOf(target), tw = bw * .84, th = bh * .8, f = Math.min(tw / target.offsetWidth, th / target.offsetHeight);
+    mach.style.transform = `translate(-50%, -50%) scale(${f})`;
+    tray.appendChild(mach);
+    const fromShelf = `translate(${r.left + r.width / 2 - W / 2}px, ${r.top + r.height / 2 - H / 2}px) scale(${r.width / bw})`;
+    const steps = [];
+    const run = (node, frames, opts) => { const a = node.animate(frames, Object.assign({ fill: 'forwards', easing: 'cubic-bezier(.45,0,.25,1)' }, opts)); steps.push(a); return a.finished; };
+    let flying = null;
+    const finish = () => {
+      if (!st.isConnected) return;
+      steps.forEach(a => { try { a.cancel(); } catch (e) { /* done */ } });
+      st.remove(); if (flying) flying.remove();
+      target.style.visibility = '';
+      b.style.visibility = '';
+      el.hidden = true; el.classList.remove('opening', 'fade');
+      removeEventListener('pointerdown', skip, true); removeEventListener('keydown', skip, true);
+    };
+    skip = e => { e.preventDefault(); e.stopPropagation(); finish(); };
+    setTimeout(() => { addEventListener('pointerdown', skip, true); addEventListener('keydown', skip, true); }, 50);
+    target.style.visibility = 'hidden';
+    el.classList.add('dim');
+    (async () => {
+      // 1. off the shelf, to the middle, tipping back onto the table
+      await run(box, [{ transform: fromShelf + ' rotateX(0deg)' }, { offset: .55, transform: 'translate(0,-4%) scale(1.04) rotateX(8deg)' }, { transform: 'translate(0,4%) scale(1) rotateX(52deg)' }], { duration: 1100 });
+      // 2. the lid swings open on its back edge
+      await run(lid, [{ transform: 'translateZ(var(--d)) rotateX(0deg)' }, { transform: 'translateZ(var(--d)) rotateX(-128deg)' }], { duration: 850, easing: 'cubic-bezier(.3,.1,.2,1)' });
+      // 3. the computer lifts out of the tray
+      await run(mach, [{ transform: `translate(-50%, -50%) scale(${f}) translateZ(0)` }, { transform: `translate(-50%, -50%) scale(${f * 1.06}) translateZ(${depth * 3}px)` }], { duration: 600 });
+      if (!st.isConnected) return;
+      // 4. it flies to its place on the desk; the box and the timeline fade away, the desk shows behind
+      const from = mach.getBoundingClientRect(), to = target.getBoundingClientRect();
+      flying = copyOf(target);
+      flying.classList.add('uflying');
+      Object.assign(flying.style, { left: to.left + 'px', top: to.top + 'px' });
+      document.body.appendChild(flying);
+      const sx = from.width / to.width, sy = from.height / to.height;
+      el.classList.add('fade');
+      run(st, [{ opacity: 1 }, { opacity: 0 }], { duration: 450 });
+      await run(flying, [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sx}, ${sy}) rotateX(40deg)`, transformOrigin: '0 0' },
+        { transform: 'translate(0,0) scale(1) rotateX(0deg)', transformOrigin: '0 0' }], { duration: 900, easing: 'cubic-bezier(.3,0,.15,1)' });
+      finish();
+    })().catch(finish);
   }
   function open() { build(); el.hidden = false; el.scrollTop = 0; }
   function close() { setSeen(); el.hidden = true; }
