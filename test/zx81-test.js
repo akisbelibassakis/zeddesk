@@ -1,0 +1,49 @@
+// ZX81 checks: boots, BASIC runs, SAVE and LOAD through the ROM traps: node test/zx81-test.js
+'use strict';
+const fs = require('fs'), path = require('path');
+const { ZX81, ZX81Tape } = require('../js/zx81.js');
+const KEYMAP = {};
+['\u0001ZXCV', 'ASDFG', 'QWERT', '12345', '09876', 'POIUY', '\nLKJH', ' .MNB'].forEach((r, ri) => [...r].forEach((c, b) => { KEYMAP[c] = [ri, b]; }));
+function type(zx, text) { // " is SHIFT+P; after NEWLINE the ROM lists the program, so wait a second
+  let after = 0;
+  for (const c of text) {
+    const w = after; after = c === '\n' ? 60 : 0;
+    zx.typeKeys([{ keys: c === '"' ? [[0, 0], KEYMAP.P] : [KEYMAP[c]], wait: w }]);
+  }
+  for (let i = 0; i < 2000 && zx.keyQueue.length; i++) zx.runFrame();
+  for (let i = 0; i < 60; i++) zx.runFrame();
+}
+// the screen as text: the display file, 24 lines of up to 32 characters
+const CH = ' ??????????"£$:?()><=+-*/;,.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function screenText(zx) {
+  let a = (zx.read(0x400c) | zx.read(0x400d) << 8) + 1, out = '', line = '';
+  for (let n = 0; n < 24 * 33 && out.split('\n').length <= 24; a++) {
+    const c = zx.read(a);
+    if (c === 0x76) { out += line.trimEnd() + '\n'; line = ''; continue; }
+    line += CH[c & 0x3f] || '?';
+  }
+  return out;
+}
+let fails = 0;
+const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails++; };
+const zx = new ZX81(44100);
+zx.loadROM(new Uint8Array(fs.readFileSync(path.join(__dirname, '..', 'roms', 'zx81.rom'))));
+for (let i = 0; i < 150; i++) zx.runFrame();
+check(zx.read(0x4028) === 55, 'boots for a 50 Hz television (MARGIN 55)');
+check(zx.screen.some(c => (c & 0xff) < 0x40), 'the K cursor is on the screen');
+type(zx, '10P"HELLO WORLD"\n20G10\nR\n');
+const t = screenText(zx);
+check(t.startsWith('HELLO WORLD\nHELLO WORLD'), 'BASIC: PRINT in a loop fills the screen');
+check(/5\/10/.test(t), 'report 5/10 (screen full)');
+let saved = null;
+zx.onSave = p => { saved = p; };
+type(zx, 'S"DEMO"\n');
+check(saved && saved.name === 'DEMO' && saved.data.length > 100, 'SAVE "DEMO" gives a program of ' + (saved ? saved.data.length : 0) + ' bytes');
+zx.reset();
+for (let i = 0; i < 150; i++) zx.runFrame();
+zx.insertTape(ZX81Tape.fromP(saved.data, 'DEMO'));
+type(zx, 'J""\n');
+type(zx, 'R\n');
+check(screenText(zx).startsWith('HELLO WORLD'), 'LOAD "" brings it back and it runs');
+console.log(fails ? fails + ' failed' : 'all passed');
+process.exit(fails ? 1 : 0);
