@@ -417,8 +417,9 @@ function paginate() {
       p.dataset.ch = ch.dataset.ch;
       if (ch.dataset.in) p.dataset.in = ch.dataset.in;
       // the running head, as in the 1982 booklet: "Chapter 6" at the top of every page after the first
-      const num = (ch.querySelector('h1') || {}).textContent.match(/^(\d+)\./);
-      p.innerHTML = (num ? '<div class="rh">Chapter ' + num[1] + '</div>' : '') + '<div class="pn"></div>';
+      // ("6. Title", or the ZX80's and ZX81's "Chapter 6 - Title"; the ZX80's book heads its pages with the title instead)
+      const num = ((ch.querySelector('h1') || {}).textContent || '').replace(/\s+/g, ' ').trim().match(/^(?:Chapter )?(\d+)\.? ?-? ?(.*)$/);
+      p.innerHTML = (num ? '<div class="rh" data-t="' + num[2].replace(/"/g, '&quot;') + '">Chapter ' + num[1] + '</div>' : '') + '<div class="pn"></div>';
       const last = text().pop(), keep = last && last.tagName === 'H2' && text().length > 1 ? last : null;
       page.hidden = true;
       page.after(p);
