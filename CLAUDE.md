@@ -1,0 +1,44 @@
+# Notes for Claude
+
+A browser emulator of Sinclair's computers in plain JavaScript (no build step). Run `node serve.js` → http://localhost:8048
+(`?machine=zx81`, `?machine=zx80`, `?timeline` to see the opening timeline again).
+
+## Rules from the owner
+- Work on branch **`v2`** (version 2.0). Never commit to `master`: GitHub Pages serves `master` (version 1.0) to people who
+  have installed it. **Ask the owner before merging `v2` into `master`.** Merge `master` into `v2` now and then.
+- Never remove or degrade a Spectrum feature.
+- Bump `CACHE` in `sw.js` and add new files to its list whenever files change or are added.
+- The owner (non-native English speaker) gives feedback on drawings from photos. Send few screenshots; batch work.
+
+## Layout
+- `js/z80.js` CPU · `js/spectrum.js` Spectrums · `js/zx81.js` ZX81 + ZX80 (class ZX80 extends ZX81) · `js/rom*.js` ROMs as base64
+- `js/main.js` machine switching, keys, frame loop, file loading · `js/retro.js` Spectrum room + the booklet (page flow)
+- `js/desk81.js` the ZX80/ZX81 desk · `js/art81.js` SVG drawings (machines, boxes, TV, recorder, manual covers)
+- `js/timeline.js` opening timeline: shelf of boxes to scale, 3D unboxing · `js/tapes.js` tape racks (IndexedDB v5)
+- `js/catalogue.js` ZXInfo/ZXDB search (F2) · `css/room.css`, `css/desk81.css`
+- Booklets in `index.html`: `<article class="page" data-in="zx81|zx80">`; figures from `tools/manual-figures81.js`
+- Tests: `node test/sanity.js`, `node test/tape-test.js`, `node test/zx81-test.js` (all must pass)
+
+## Decisions already made
+- ROMs shipped with credit (Nine Tiles / Amstrad permission). QL comes in 2.1, with the Minerva ROM.
+- Timeline shows only on the first visit (localStorage `zxTimelineSeen`), then straight to the last machine; F12 / shelf sign reopens it.
+- One box per model, to scale; Interface 1 + Microdrive boxes stacked (no gap).
+- ZX80/ZX81 desk: cream "Monovision 12" B&W TV; ZX81 has RAM pack (click to remove) and ZX Printer (paper tears off as PNG).
+- Each machine has its own booklet styled like its original manual (ZX81: Arial, "Chapter N - Title", Summary;
+  ZX80: Helvetica Light, CHAPTER + big numeral, running heads). Opening page = quick-start instructions.
+
+## Left for 2.0
+- README: ZX80/ZX81, ROM credits, new files, tests.
+- ZX80/ZX81 programs in the user's own libraries (folders and zips).
+- Real-speed tape loading with sound (NORMAL/FAST).
+- +2: "Spectrovision Colour 21" TV with remote (must not cover the joystick). +3: "Datavision RGB 14" monitor. (Mocked up, approved, not built.)
+- Unconfirmed proposals: ZX80/81 joystick in Cursor mode; RAM pack wobble option (off by default).
+- Then ask the owner about merging `v2` → `master`.
+
+## 2.1: the QL
+68008 core, Minerva ROM, Vision QL monitor (front view), two Microdrives on the right of the keyboard, keyboard visible
+with the rest of the machine draggable into view, cartridge rack.
+
+## Known limits
+- ZX80 titles in ZXDB are all under `/zxdb/` paths (post-2017) and can't be downloaded; the catalogue lists them only.
+- The claude.ai artifact copy can't reach the catalogue (its CSP blocks outside APIs).
