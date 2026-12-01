@@ -38,6 +38,8 @@ class ZX81 {
   }
   get romLoaded() { return !!this.rom; }
   loadROM(bytes) { this.rom = bytes.slice(0, 8192); this.reset(); return 'zx81'; }
+  get romMask() { return 0x1fff; }
+  get y0() { return ZX81_Y0; }
 
   reset() {
     this.cpu.reset();
@@ -52,7 +54,7 @@ class ZX81 {
   // ---- memory: ROM 0-8K (and again at 8-16K), RAM from 16K, the upper 32K repeats the lower ----
   read(a) {
     a &= 0x7fff;
-    if (a < 0x4000) return this.rom ? this.rom[a & 0x1fff] : 0xff;
+    if (a < 0x4000) return this.rom ? this.rom[a & this.romMask] : 0xff;
     if (this.ramTop === 0x4400) a = 0x4000 | (a & 0x3ff);
     return this.mem[a];
   }
@@ -125,7 +127,7 @@ class ZX81 {
     const cpu = this.cpu;
     let bits = this.read((cpu.i << 8) | ((code & 0x3f) << 3) | ((this.lcntr - 1) & 7)); // the counter has already moved on at the line's start
     if (code & 0x80) bits ^= 0xff;
-    const y = this.rasterY - ZX81_Y0, x = this.lineT * 2 - ZX81_X0;
+    const y = this.rasterY - this.y0, x = this.lineT * 2 - ZX81_X0;
     if (y < 0 || y >= ZX81_H || x < 0 || x > ZX81_W - 8) return;
     let o = y * ZX81_W + x;
     for (let k = 0; k < 8; k++, bits <<= 1) this.draw[o++] = bits & 0x80 ? Z81_INK : Z81_PAPER;
@@ -234,4 +236,43 @@ class ZX81Tape {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { ZX81, ZX81Tape, ZX81_W, ZX81_H, ZX81_CHARS };
+// The ZX80 (1980): the same picture-making (the CPU running the display file), but a 4K ROM, no NMI generator and no
+// SLOW mode: the ROM draws the picture only while it waits for a key, so the screen goes blank whenever a program runs
+// or a key is taken. LOAD and SAVE have no names: a tape holds one program, the memory from 0x4000 to E_LINE (.o files).
+class ZX80 extends ZX81 {
+  constructor(sampleRate) {
+    super(sampleRate);
+    this.name = 'Sinclair ZX80';
+    this.machine = 'zx80';
+    this.printer = false; // the ZX Printer needs the ZX81's ROM (or the ZX80's 8K ROM upgrade)
+  }
+  loadROM(bytes) { this.rom = bytes.slice(0, 4096); this.reset(); return 'zx80'; }
+  get romMask() { return 0x0fff; }
+  get y0() { return ZX81_Y0 - 12; } // the ZX80's picture starts higher up
+  output(port, v) { if (this.vsync) this.endVsync(); } // no NMI generator: any OUT just ends the vertical sync
+  input(port) {
+    const v = super.input(port);
+    if (!(port & 1)) { this.vsync = true; this.lcntr = 0; }
+    return v;
+  }
+  // LOAD (0x0206) and SAVE (0x01B6) both drop their return address and go back to the ROM's main loop at 0x0283
+  trapHandler(cpu) {
+    if (cpu.pc === 0x0206 && this.tape && this.fastLoad !== false) {
+      const prog = this.tape.next();
+      if (!prog) return false;
+      for (let i = 0; i < prog.data.length && 0x4000 + i < 0x8000; i++) this.write(0x4000 + i, prog.data[i]);
+      cpu.sp = (cpu.sp + 2) & 0xffff; cpu.pc = 0x0283;
+      return true;
+    }
+    if (cpu.pc === 0x01b6 && this.onSave) {
+      const eLine = this.read(0x400a) | (this.read(0x400b) << 8), data = new Uint8Array(Math.max(0, eLine - 0x4000));
+      for (let i = 0; i < data.length; i++) data[i] = this.read(0x4000 + i);
+      this.onSave({ name: '', data });
+      cpu.sp = (cpu.sp + 2) & 0xffff; cpu.pc = 0x0283;
+      return true;
+    }
+    return false;
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = { ZX81, ZX80, ZX81Tape, ZX81_W, ZX81_H, ZX81_CHARS };

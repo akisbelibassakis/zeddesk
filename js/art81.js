@@ -258,5 +258,93 @@ function recorder(){ // a plain portable mono cassette recorder, seen from the f
  <text x="246" y="224" font-size="7" fill="#9a9a9a">VOLUME</text><rect x="282" y="216" width="40" height="8" rx="2" fill="#0a0a0a"/><rect x="294" y="213" width="9" height="14" rx="1.5" fill="#999"/></svg>`;}
 function rack(w,h){return `<svg viewBox="0 0 120 190" width="${w}" xmlns="http://www.w3.org/2000/svg" font-family="Arial"><rect x="2" y="2" width="116" height="186" rx="3" fill="#1d1d1f" stroke="#0c0c0c" stroke-width="2"/><text x="60" y="13" font-size="7" font-weight="bold" fill="#ddd" text-anchor="middle">MY TAPES</text>${Array.from({length:8},(_,i)=>`<rect x="8" y="${18+i*19}" width="104" height="16" fill="#0f0f10" stroke="#333"/>`).join('')}${['A','B','C','D'].map((t,i)=>`<rect x="${8+i*26.5}" y="172" width="24" height="12" fill="${i?'#3a3a3c':'#e8b80c'}"/><text x="${20+i*26.5}" y="181" font-size="7" fill="${i?'#ccc':'#111'}" text-anchor="middle">${t}</text>`).join('')}</svg>`;}
 
-window.Art81 = { LOGO, BOX, BOXMM, zx81svg, rampackTop, rampackSvg, printerSvg, manual81, tvBW, recorder };
+// ZX80 seen from above, drawn on the proportions of a straight-down photo (units: that photo's pixels, case about 1320 x 1670).
+function zx80svg(){
+ const O='#f39a2b',Y='#f5c533',W='#f4f4f4';
+ const GF={Q:[0,1,0,1],W:[1,1,0,0],E:[0,0,0,1],R:[1,0,0,0],T:[.5,.5,.5,.5],A:[.5,.5,.5,.5],S:[0,1,1,0],D:[0,0,0,1],F:[0,1,0,1],G:[.5,.5,1,1]};
+ const rows=[{y:1195,x:135,keys:'1234567890'.split(''),top:['NOT','AND','THEN','TO','⇦','⇩','⇧','⇨','HOME','RUBOUT'],tc:O},
+  {y:1305,x:188,keys:'QWERTYUIOP'.split(''),top:['NEW','LOAD','SAVE','RUN','CONT','REM','IF','INPUT','PRINT',''],sym:['','','','','','"','$','(',')','*']},
+  {y:1415,x:215,keys:[...'ASDFGHJKL'.split(''),'NEW|LINE'],top:['LIST','STOP','DIM','FOR','GOTO','POKE','RAND','LET','','EDIT'],sym:['','','','','','**','−','+','=','']},
+  {y:1522,x:162,keys:['SHIFT',...'ZXCVBNM.'.split(''),'SPACE'],top:['','','CLEAR','CLS','GOSUB','RET','NEXT','','','BREAK'],sym:['',':',';','?','/','OR','<','>',',','£']}];
+ const arrow=(cx,cy,d)=>{const r={'⇦':180,'⇩':90,'⇧':-90,'⇨':0}[d];return `<path transform="translate(${cx} ${cy}) rotate(${r})" d="M-18 -6 H2 V-13 L18 0 L2 13 V6 H-18 Z" fill="none" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`;};
+ let s=`<svg viewBox="0 0 1390 1700" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif">
+ <defs><linearGradient id="z0lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f6f1"/><stop offset="1" stop-color="#f1efe8"/></linearGradient>
+ <linearGradient id="z0bev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2dfd6"/><stop offset="1" stop-color="#d3cfc4"/></linearGradient>
+ <linearGradient id="z0vs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcd9d1"/><stop offset="1" stop-color="#c9c5bb"/></linearGradient>
+ <linearGradient id="z0k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f78f5"/><stop offset="1" stop-color="#1f5ee0"/></linearGradient>
+ <filter id="z0s" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-opacity=".5"/></filter>
+ <filter id="z0l" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-opacity=".22"/></filter>
+ <filter id="z0b"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity=".3"/></filter></defs>
+ <!-- the base plate, with its ears at the back corners -->
+ <path d="M60 25 H95 V60 H1250 V25 H1310 Q1345 25 1345 60 V1660 Q1345 1690 1315 1690 H70 Q30 1690 30 1660 V60 Q30 25 60 25 Z" fill="#f4f2ea" stroke="#d8d4c6" stroke-width="3" filter="url(#z0s)"/>
+ ${[[55,130],[1322,138],[52,1022],[1335,1030]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="17" fill="#fbfaf6" stroke="#d4d0c2" stroke-width="2" filter="url(#z0b)"/>`).join('')}
+ <!-- the moulded lid: flat top, then the front slope that carries the INTEGRAL FUNCTIONS label -->
+ <g filter="url(#z0l)"><rect x="85" y="55" width="1215" height="1050" rx="14" fill="url(#z0lid)"/><path d="M85 975 H1300 V1091 Q1300 1105 1286 1105 H99 Q85 1105 85 1091 Z" fill="url(#z0bev)"/><path d="M85 975 H1300" stroke="#e2ded3" stroke-width="3"/></g>
+ <!-- the vent block: its flat top with six slots (standing a little proud of the lid's back edge), then its own smaller front slope -->
+ <path d="M375 450 H1005 L1030 580 H350 Z" fill="url(#z0vs)"/><path d="M350 580 H1030" stroke="#cfcabd" stroke-width="3"/>
+ <rect x="375" y="25" width="630" height="425" fill="#f8f7f3" stroke="#e4e0d6" stroke-width="2"/>
+ ${[0,1,2,3,4,5].map(i=>`<rect x="415" y="${55+i*30}" width="565" height="13" fill="#1d1e2a"/>`).join('')}
+ <!-- sinclair (wide, dark) and the upright ZX80, orange with a dark outline -->
+ <g fill="#272834"><!-- s --><path d="M161 731 H254 V744 H177 V752 H254 V786 H161 V773 H238 V765 H161 Z"/><!-- i --><rect x="260" y="733" width="16" height="54"/><rect x="260" y="716" width="16" height="12"/><!-- n --><path d="M281 733 H373 V789 H357 V746 H297 V789 H281 Z"/><!-- c --><path d="M379 735 H470 V748 H395 V777 H470 V790 H379 Z"/><!-- l --><rect x="476" y="718" width="16" height="73"/><!-- a --><path d="M497 737 H589 V792 H497 V758 H573 V750 H497 Z M513 771 V779 H573 V771 Z" fill-rule="evenodd"/><!-- i --><rect x="595" y="739" width="16" height="54"/><rect x="595" y="721" width="16" height="12"/><!-- r --><path d="M616 740 H707 V753 H632 V795 H616 Z"/></g>
+ <!-- each letter group outlined only on its outside: the X runs into the Z, the 8 is two rings --><g fill="#2a1812" stroke="#2a1812" stroke-width="6" stroke-linejoin="round"><path d="M165 812 H318 V828 H294 L191 900 H311 V916 H165 V894 L260 828 H165 Z"/><path d="M293 812 H323 L424 916 H394 Z"/><path d="M396 812 H426 L307 916 H277 Z"/></g><g fill="#f98f38"><path d="M165 812 H318 V828 H294 L191 900 H311 V916 H165 V894 L260 828 H165 Z"/><path d="M293 812 H323 L424 916 H394 Z"/><path d="M396 812 H426 L307 916 H277 Z"/></g><g fill="#2a1812" stroke="#2a1812" stroke-width="6" stroke-linejoin="round"><path fill-rule="evenodd" d="M466 817 H533 A25 25 0 0 1 558 842 V842 A25 25 0 0 1 533 867 H466 A25 25 0 0 1 441 842 V842 A25 25 0 0 1 466 817 Z M476 829 H523 A12 12 0 0 1 535 841 V849 A12 12 0 0 1 523 861 H476 A12 12 0 0 1 464 849 V841 A12 12 0 0 1 476 829 Z "/><path fill-rule="evenodd" d="M465.5 866 H535.5 A26.5 26.5 0 0 1 562 892.5 V892.5 A26.5 26.5 0 0 1 535.5 919 H465.5 A26.5 26.5 0 0 1 439 892.5 V892.5 A26.5 26.5 0 0 1 465.5 866 Z M478 872 H523 A13 13 0 0 1 536 885 V893 A13 13 0 0 1 523 906 H478 A13 13 0 0 1 465 893 V885 A13 13 0 0 1 478 872 Z "/></g><g fill="#f98f38"><path fill-rule="evenodd" d="M466 817 H533 A25 25 0 0 1 558 842 V842 A25 25 0 0 1 533 867 H466 A25 25 0 0 1 441 842 V842 A25 25 0 0 1 466 817 Z M476 829 H523 A12 12 0 0 1 535 841 V849 A12 12 0 0 1 523 861 H476 A12 12 0 0 1 464 849 V841 A12 12 0 0 1 476 829 Z "/><path fill-rule="evenodd" d="M465.5 866 H535.5 A26.5 26.5 0 0 1 562 892.5 V892.5 A26.5 26.5 0 0 1 535.5 919 H465.5 A26.5 26.5 0 0 1 439 892.5 V892.5 A26.5 26.5 0 0 1 465.5 866 Z M478 872 H523 A13 13 0 0 1 536 885 V893 A13 13 0 0 1 523 906 H478 A13 13 0 0 1 465 893 V885 A13 13 0 0 1 478 872 Z "/></g><g fill="#2a1812" stroke="#2a1812" stroke-width="6" stroke-linejoin="round"><path fill-rule="evenodd" d="M603 819 H664 A34 34 0 0 1 698 853 V888 A34 34 0 0 1 664 922 H603 A34 34 0 0 1 569 888 V853 A34 34 0 0 1 603 819 Z M619 836 H651 A18 18 0 0 1 669 854 V888 A18 18 0 0 1 651 906 H619 A18 18 0 0 1 601 888 V854 A18 18 0 0 1 619 836 Z "/></g><g fill="#f98f38"><path fill-rule="evenodd" d="M603 819 H664 A34 34 0 0 1 698 853 V888 A34 34 0 0 1 664 922 H603 A34 34 0 0 1 569 888 V853 A34 34 0 0 1 603 819 Z M619 836 H651 A18 18 0 0 1 669 854 V888 A18 18 0 0 1 651 906 H619 A18 18 0 0 1 601 888 V854 A18 18 0 0 1 619 836 Z "/></g>
+ <!-- INTEGRAL FUNCTIONS -->
+ <rect x="980" y="1013" width="272" height="88" fill="#101012"/><text x="1116" y="1040" font-size="17" fill="#e8e8e8" text-anchor="middle" letter-spacing="1">INTEGRAL FUNCTIONS</text>
+ ${[['CHR$','PEEK','USR'],['STR$','CODE','ABS'],['TL$','RND','']].map((r,j)=>r.map((t,i)=>`<text x="${995+i*98}" y="${1062+j*17}" font-size="18" fill="#ff6a2a" letter-spacing=".5">${t}</text>`).join('')).join('')}
+ <!-- the flat membrane keyboard -->
+ <rect x="95" y="1148" width="1212" height="500" fill="#121217"/>
+ ${[[125,1612],[1268,1616]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="#1e1e22" stroke="#2c2c31" stroke-width="3"/>`).join('')}`;
+ const hits=[];
+ rows.forEach((R,ri)=>R.keys.forEach((k,i)=>{const x=R.x+i*107,y=R.y,w=86,h=72;s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="url(#z0k)"/>`;
+  hits.push(`<rect class="k81" data-k="${k==='SHIFT'?'CAPS':k==='SPACE'?'SPACE':k==='NEW|LINE'?'ENTER':k==='.'?'SYM':k}" x="${x-8}" y="${y-30}" width="${w+16}" height="${h+36}" rx="12"/>`);
+  if(k==='SHIFT')s+=`<text x="${x+w/2}" y="${y+44}" font-size="20" fill="${W}" text-anchor="middle">SHIFT</text>`;
+  else if(k==='SPACE')s+=`<text x="${x+w/2}" y="${y+60}" font-size="19" fill="${W}" text-anchor="middle">SPACE</text><text x="${x+w/2+4}" y="${y+32}" font-size="24" fill="${W}" text-anchor="middle">£</text>`;
+  else if(k.includes('|'))s+=`<text x="${x+w/2}" y="${y+33}" font-size="19" fill="${W}" text-anchor="middle">NEW</text><text x="${x+w/2}" y="${y+56}" font-size="19" fill="${W}" text-anchor="middle">LINE</text>`;
+  else {s+=`<text x="${x+(ri==0?w/2:24)}" y="${y+ri==0?0:0}${''}" font-size="0"></text><text x="${ri==0?x+w/2:x+22}" y="${y+(ri==0?46:52)}" font-size="${ri==0?34:30}" fill="${W}" text-anchor="${ri==0?'middle':'start'}">${k}</text>`;
+   const sy=R.sym&&R.sym[i];if(sy)s+=`<text x="${x+w-14}" y="${y+(sy.length>1&&sy!='**'?28:34)}" font-size="${sy.length>1?19:28}" fill="${Y}" text-anchor="end">${sy}</text>`;
+   const g=GF[k];if(g){const gx=x+w-34,gy=y+12;s+=`<rect x="${gx}" y="${gy}" width="22" height="22" fill="${Y}"/>`+[[0,0],[11,0],[0,11],[11,11]].map(([a,b],j)=>g[j]===1?`<rect x="${gx+a}" y="${gy+b}" width="11" height="11" fill="#1d2a6a"/>`:g[j]===.5?`<rect x="${gx+a}" y="${gy+b}" width="11" height="11" fill="url(#z0ch)"/>`:'').join('');}}
+  const t=R.top[i];if(t){const cx=x+w/2;if('⇦⇩⇧⇨'.includes(t))s+=arrow(cx,y-17,t);else s+=`<text x="${cx}" y="${y-10}" font-size="${ri==0?20:19}" fill="${ri==0||t=='EDIT'?O:t=='BREAK'?'#2e6cf0':W}" text-anchor="middle">${t}</text>`;}}));
+ s=s.replace('</defs>','<pattern id="z0ch" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#f5c533"/><rect width="2" height="2" fill="#1d2a6a"/><rect x="2" y="2" width="2" height="2" fill="#1d2a6a"/></pattern></defs>');
+ return s+hits.join('')+`</svg>`;}
+
+// The ZX80 seen from an angle: a small 3D model (base plate, lid with its front slope, vent block with its slope),
+// its top faces covered with the flat drawing, viewed by an orthographic camera. Heights in the drawing's units.
+function zx80persp(fit){ // fit = [x, y, w, h] box to fill
+ const th=36*Math.PI/180, el=31*Math.PI/180, c=Math.cos(th), s=Math.sin(th), se=Math.sin(el), ce=Math.cos(el);
+ const Zb=34, Zl=175, Zs=80, Zv=265; // base top, lid top, lid front edge, vent block top
+ const P=(x,y,z)=>[x*c-y*s, (x*s+y*c)*se - z*ce];
+ // fit the model's bounding box into the box
+ const pts=[[30,25,0],[1345,25,0],[30,1690,0],[1345,1690,0],[375,25,Zv],[1005,25,Zv],[1345,1690,Zb],[30,25,Zv]].map(p=>P(...p));
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),bw=Math.max(...xs)-x0,bh=Math.max(...ys)-y0;
+ const k=Math.min(fit[2]/bw,fit[3]/bh),ox=fit[0]+(fit[2]-bw*k)/2-x0*k,oy=fit[1]+(fit[3]-bh*k)/2-y0*k;
+ const Q=(x,y,z)=>{const p=P(x,y,z);return [ox+p[0]*k, oy+p[1]*k];};
+ const poly=(pts,fill)=>`<path d="M${pts.map(p=>Q(...p).map(v=>v.toFixed(1)).join(' ')).join(' L')} Z" fill="${fill}"/>`;
+ // a face of the drawing lying on the plane z = z0 + m*(y - y0), clipped to a polygon given in drawing coordinates
+ let n=0;const tex=zx80svg().replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'').replace(/id="z0/g,'id="pz0').replace(/url\(#z0/g,'url(#pz0');
+ const face=(clip,z0,yz=0,m=0,shade=0)=>{const zc=z0-m*yz;const a=[c*k, s*se*k], b=[-s*k, (c*se - m*ce)*k], t=[ox, oy - zc*ce*k];const id='pc'+(n++);
+  return `<clipPath id="${id}"><path d="M${clip.map(p=>p.join(' ')).join(' L')} Z"/></clipPath><g transform="matrix(${a[0]} ${a[1]} ${b[0]} ${b[1]} ${t[0]} ${t[1]})"><g clip-path="url(#${id})">${n==1?tex:`<use href="#pz0tex"/>`}${shade?`<path d="M${clip.map(p=>p.join(' ')).join(' L')} Z" fill="#000" opacity="${shade}"/>`:''}</g></g>`;};
+ let o=`<defs><g id="pz0tex">${tex}</g></defs>`;
+ const T=(clip,z0,yz,m,shade)=>face(clip,z0,yz,m,shade).replace(n==1?'':'','');
+ // base plate: its sides, then its top (with the keyboard)
+ o+=poly([[1345,60,0],[1345,1690,0],[1345,1690,Zb],[1345,60,Zb]],'#c9c4b4')+poly([[30,1690,0],[1345,1690,0],[1345,1690,Zb],[30,1690,Zb]],'#d8d3c3');
+ o+=face([[30,25],[1345,25],[1345,1690],[30,1690]],Zb);
+ // lid: right side and front edge, top, front slope
+ o+=poly([[1300,55,Zb],[1300,55,Zl],[1300,975,Zl],[1300,1105,Zs],[1300,1105,Zb]],'#d2cdbd')+poly([[85,1105,Zb],[1300,1105,Zb],[1300,1105,Zs],[85,1105,Zs]],'#e3dfd2');
+ o+=face([[85,55],[1300,55],[1300,975],[85,975]],Zl);
+ o+=face([[85,975],[1300,975],[1300,1105],[85,1105]],Zl,975,(Zs-Zl)/130,.05);
+ // vent block: right side, top with the slots, its front slope
+ o+=poly([[1005,25,Zl],[1005,25,Zv],[1005,450,Zv],[1030,580,Zl]],'#d0cbbb');
+ o+=face([[375,25],[1005,25],[1005,450],[375,450]],Zv);
+ o+=face([[375,450],[1005,450],[1030,580],[350,580]],Zv,450,(Zl-Zv)/130,.07);
+ return o.replace(/<use href="#pz0tex"\/>/g,'<use href="#pz0tex"/>');}
+
+function manual80(w){ // the ZX80 Operating Manual's cover (landscape): steel-blue sky, the title in white, the ZX80 seen from an angle, sinclair and the name at the foot
+ return `<svg viewBox="0 0 1287 910" width="${w}" xmlns="http://www.w3.org/2000/svg" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">
+ <defs><linearGradient id="mcv" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#3f6f92"/><stop offset=".55" stop-color="#8fb3cf"/><stop offset="1" stop-color="#d9e6ef"/></linearGradient><filter id="msh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#1b3550" flood-opacity=".45"/></filter></defs>
+ <rect width="1287" height="910" fill="url(#mcv)"/>
+ <text x="70" y="108" font-size="78" fill="#f6f6f4" textLength="1080" lengthAdjust="spacingAndGlyphs">A Course in BASIC Programming</text>
+ <g filter="url(#msh)">${zx80persp([20,105,1250,800])}</g>
+ <g transform="translate(78 820) scale(1.42 .72)">${LOGO('#151515')}</g>
+ <text x="1170" y="808" font-size="40" fill="#151515" text-anchor="end">ZX80</text><text x="1170" y="850" font-size="40" fill="#151515" text-anchor="end">Operating</text><text x="1170" y="892" font-size="40" fill="#151515" text-anchor="end">Manual</text></svg>`;}
+
+window.Art81 = { LOGO, BOX, BOXMM, zx81svg, rampackTop, rampackSvg, printerSvg, manual81, tvBW, recorder, zx80svg, manual80 };
 })();

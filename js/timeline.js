@@ -8,7 +8,7 @@ const Timeline = (() => {
   const A = window.Art81;
   // [box, name, date, what it was, model on the desk (null: not yet)]
   const MACHINES = [
-    ['zx80', 'ZX80', 'February 1980', '£99.95 built · 1K · Z80', null],
+    ['zx80', 'ZX80', 'February 1980', '£99.95 built · 1K · Z80', 'zx80'],
     ['zx81', 'ZX81', 'March 1981', '£69.95 built · 1K · Z80', 'zx81'],
     ['spec48', 'ZX Spectrum', 'April 1982', '£175 · 48K · Z80A', '48'],
     ['md', 'Interface 1 + Microdrive', 'July 1983', '£49.95 each', 'if1'],
@@ -17,7 +17,7 @@ const Timeline = (() => {
     ['128', 'ZX Spectrum 128', 'February 1986', '£179.95 · 128K', '128'],
     ['plus2', 'ZX Spectrum +2', '1986, by Amstrad', '£149 · 128K · tape built in', 'plus2'],
     ['plus3', 'ZX Spectrum +3', '1987, by Amstrad', '£249 · 128K · 3" disk', 'plus3']];
-  const LATER = { zx80: 'Coming soon', ql: 'Coming in version 2.1' };
+  const LATER = { ql: 'Coming in version 2.1' };
   const EVENTS = ['1985: the Sinclair C5', 'April 1986: Amstrad buys Sinclair\'s computers'];
 
   const el = document.createElement('div');
@@ -85,7 +85,7 @@ const Timeline = (() => {
   // open on a white polystyrene tray holding the computer; the computer lifts out and flies to its place on the desk,
   // as the desk appears behind it. A click or a key skips to the end. ----
   const WALL = { zx80: '#dfe4ea', zx81: '#17181c', spec48: '#151515', md: '#141414', plus: '#121212', 128: '#c91b18', plus2: '#101010', plus3: '#101010' };
-  const machineEl = m => m === 'zx81' ? document.querySelector('#desk81 .zx81')
+  const machineEl = m => m === 'zx81' ? document.querySelector('#desk81 .zx81') : m === 'zx80' ? document.querySelector('#desk81 .zx80m')
     : document.getElementById(m === 'plus' || m === '128' ? 'spectrumPlus' : m === 'plus2' || m === 'plus3' ? 'spectrumPlus2' : 'spectrum48');
   // a copy of the computer on the desk, at its size there, in a wrapper carrying the sizes its CSS needs
   function copyOf(target) {

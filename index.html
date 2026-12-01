@@ -332,7 +332,7 @@
       <button class="pk" id="btnEject" data-tip="Stop / eject: open a tape or snapshot">&#9632; &#9167;<small>STOP/EJ</small></button>
       <button class="pk" id="btnTapePause" data-tip="Pause">&#10074;&#10074;<small>PAUSE</small></button>
     </div>
-    <input type="file" id="fileInput" multiple accept=".rom,.tap,.tzx,.sna,.z80,.dsk,.mdr,.p,.81,.p81,.zxtapes" hidden>
+    <input type="file" id="fileInput" multiple accept=".rom,.tap,.tzx,.sna,.z80,.dsk,.mdr,.p,.81,.p81,.o,.80,.zxtapes" hidden>
     <input type="file" id="libInput" hidden>
     <input type="file" id="backupInput" accept=".zxtapes" hidden>
   </div>
@@ -352,6 +352,11 @@
       <button data-ch="keys" style="--c:#4dae3e">3<span> Keyboard</span></button><button data-ch="games" style="--c:#28a7b8">4<span> Games</span></button>
       <button data-ch="saving" style="--c:#b84fc0">5<span> Saving</span></button><button data-ch="basic" style="--c:#e8812a">6<span> BASIC</span></button>
       <button data-ch="settings" style="--c:#3c8ed5">7<span> Settings</span></button><button data-ch="about" style="--c:#2b2b2b">8<span> About</span></button>
+    </div>
+    <div class="tabs tabs80">
+      <button data-ch="z80using" style="--c:#f39a2b;color:#111">1<span> The ZX80</span></button><button data-ch="z80desk" style="--c:#2f78f5">2<span> The desk</span></button>
+      <button data-ch="z80keys" style="--c:#1f5ee0">3<span> Keyboard</span></button><button data-ch="z80tape" style="--c:#f39a2b;color:#111">4<span> Tapes</span></button>
+      <button data-ch="z80basic" style="--c:#2f78f5">5<span> BASIC</span></button><button data-ch="z80about" style="--c:#272834">6<span> About</span></button>
     </div>
     <div class="tabs tabs81">
       <button data-ch="z81using" style="--c:#2b4f9e">1<span> The ZX81</span></button><button data-ch="z81desk" style="--c:#3e6fc4">2<span> The desk</span></button>
@@ -829,6 +834,104 @@
         <div class="pn">8</div>
       </article>
       <article class="page blank" data-in="zx81" aria-hidden="true"></article>
+      <!-- ===== the ZX80's own booklet (data-in="zx80") ===== -->
+      <article class="page quick" id="ch-z80quick" data-in="zx80">
+        <h1>Quick start</h1>
+        <ol>
+          <li><b>1</b><b>Unbox a computer.</b> The boxes on the shelf above the desk hold Sinclair's computers, from this ZX80 of 1980 to the Spectrum +3 of 1987. Click one and it comes out onto the desk; the ZX80's place on the shelf stays empty while it is out.</li>
+          <li><b>2</b><b>Type</b> on your keyboard or click the ZX80's keys. At the start of a line a key gives the word printed above it: <b>O</b> is PRINT, <b>R</b> is RUN, <b>W</b> is LOAD.</li>
+          <li><b>3</b><b>Watch the screen go blank</b> each time you press a key or a program runs: the ZX80 can either think or draw the picture, never both.</li>
+          <li><b>4</b><b>Programs:</b> drop a <b>.o</b> file on the page, or press <b>F2</b> for the software catalogue. Programs go onto the <b>ZX80 TAPES</b> rack; <b>SAVE</b> puts your own there too.</li>
+          <li><b>5</b><b>Stuck?</b> <b>Esc</b> is BREAK; <b>F8</b> starts the computer again; <b>F1</b> opens this booklet.</li>
+        </ol>
+        <p>The chapters tell the rest.</p>
+        <div class="pn">1</div>
+      </article>
+      <article class="page contents" id="ch-z80contents" data-in="zx80">
+        <h1>Contents</h1>
+        <ol class="toc">
+          <li><button data-ch="z80using"><span class="cn">CHAPTER 1</span> <span class="ct">The ZX80.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z80desk"><span class="cn">CHAPTER 2</span> <span class="ct">The desk.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z80keys"><span class="cn">CHAPTER 3</span> <span class="ct">The keyboard.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z80tape"><span class="cn">CHAPTER 4</span> <span class="ct">Programs on tape.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z80basic"><span class="cn">CHAPTER 5</span> <span class="ct">A start in BASIC.</span> <i>Page <b></b></i></button></li>
+          <li><button data-ch="z80about"><span class="cn">CHAPTER 6</span> <span class="ct">About.</span> <i>Page <b></b></i></button></li>
+        </ol>
+        <p class="tocnote">Click a chapter, a tab or the turned-up page corners; the arrow keys turn the pages and F1 closes the booklet.</p>
+        <div class="pn">1</div>
+      </article>
+      <article class="page" id="ch-z80using" data-in="zx80">
+        <h1>1. The ZX80</h1>
+        <p>The Sinclair ZX80 came out in February 1980: the first complete computer sold in Britain for under &pound;100 (&pound;99.95 built, &pound;79.95 as a kit). A white case with a blue keyboard, 1K of memory, a 4K BASIC in its ROM, and the family television for a screen.</p>
+        <figure class="tvfig"><svg viewBox="0 0 320 250" role="img" aria-label="The ZX80 after switching on: the K cursor at the bottom left"><path d="M34 18 Q160 6 286 18 Q306 20 308 40 Q316 125 308 210 Q306 230 286 232 Q160 244 34 232 Q14 230 12 210 Q4 125 12 40 Q14 20 34 18 Z"/><image href="manual/fig80-start.png" x="32" y="29" width="256" height="192"/></svg><figcaption>Figure 1. Switched on</figcaption></figure>
+        <p>Switched on, the screen is white with a <b>K</b> at the bottom: the cursor, waiting for a keyword.</p>
+        <h2>Why the screen goes blank</h2>
+        <p>The ZX80 makes its picture with its own processor, and the processor cannot do two things at once. While it waits for a key, it draws the screen; when you press a key, or a program runs, it stops drawing to think, and the television shows nothing. So the picture flickers as you type and vanishes while a program works, coming back when it stops. That is the ZX80 as it was. A year later the ZX81 learned to do both (its SLOW mode).</p>
+        <p>The ZX80's BASIC counts in whole numbers only, from -32768 to 32767: 7/2 is 3.</p>
+        <div class="pn">2</div>
+      </article>
+      <article class="page" id="ch-z80desk" data-in="zx80">
+        <h1>2. The desk</h1>
+        <p>Everything on the desk can be clicked. Hover over a thing for its name.</p>
+        <table>
+          <tr><td>The shelf</td><td>The boxes of Sinclair's computers, in the order they came out. Click one to unbox it; the sign at the end brings back the timeline (F12).</td></tr>
+          <tr><td>Television</td><td>The <b>Monovision 12</b>, a black-and-white portable. Double-click the picture to fill the screen.</td></tr>
+          <tr><td>ZX80</td><td>Click its keys, or type on your own keyboard (Chapter 3). <b>F8</b> starts it again.</td></tr>
+          <tr><td>Tape rack</td><td>Your ZX80 tapes: 32 places in four banks, <b>A</b> to <b>D</b>. Click a tape to load it, the label for the list.</td></tr>
+          <tr><td>Recorder</td><td><b>STOP/EJ</b> opens a program from your computer, <b>REW</b> winds the tape back.</td></tr>
+          <tr><td>The manual</td><td>The <i>ZX80 Operating Manual</i>'s cover: click it, or press F1, for this booklet.</td></tr>
+        </table>
+        <div class="pn">3</div>
+      </article>
+      <article class="page" id="ch-z80keys" data-in="zx80">
+        <h1>3. The keyboard</h1>
+        <p>At the start of a line the cursor is a <b>K</b>, and a key gives the keyword printed above it: <b>O</b> PRINT, <b>R</b> RUN, <b>F</b> FOR, <b>N</b> NEXT, <b>G</b> GOTO, <b>L</b> LET, <b>U</b> IF, <b>Q</b> NEW, <b>W</b> LOAD, <b>E</b> SAVE, <b>A</b> LIST. After it the cursor is an <b>L</b>, and keys give letters and numbers.</p>
+        <p>With <b>SHIFT</b> a key gives the sign printed on it: <b>SHIFT</b> + <b>K</b> is +, <b>SHIFT</b> + <b>Y</b> is the quote mark ", <b>SHIFT</b> + <b>4</b> is TO. The words over the top row also come with SHIFT: NOT, AND, THEN, TO, the arrows, HOME and RUBOUT. EDIT is SHIFT + NEW LINE. On the drawn keyboard a click on SHIFT holds it down for the next key.</p>
+        <h2>Your own keyboard</h2>
+        <table class="pckeys">
+          <tr><td>Letters, numbers, space</td><td>The same keys</td></tr>
+          <tr><td>Enter</td><td>NEW LINE</td></tr>
+          <tr><td>Shift (either)</td><td>SHIFT</td></tr>
+          <tr><td>Backspace</td><td>RUBOUT</td></tr>
+          <tr><td>Arrow keys</td><td>The cursor arrows (SHIFT + 5 to 8)</td></tr>
+          <tr><td>Esc</td><td>BREAK (SHIFT + SPACE)</td></tr>
+        </table>
+        <div class="pn">4</div>
+      </article>
+      <article class="page" id="ch-z80tape" data-in="zx80">
+        <h1>4. Programs on tape</h1>
+        <p>The ZX80 saved and loaded its programs on an ordinary cassette recorder. A tape holds one program, without a name.</p>
+        <p><b>LOAD</b> (the <b>W</b> key, then NEW LINE) loads the program on the tape; then <b>RUN</b> (<b>R</b>, NEW LINE). <b>SAVE</b> (the <b>E</b> key, NEW LINE) records the program in the computer onto a tape of its own on the rack, named after the time it was saved.</p>
+        <p>Your own files: <b>STOP/EJ</b> on the recorder (or <b>F3</b>) opens a <b>.o</b> file, and you can drop one anywhere on the page: it goes in and loads by itself.</p>
+        <h2>The catalogue</h2>
+        <p><b>F2</b> searches <b>ZXDB</b> for ZX80 programs. Few were made, and most were added to the archive after 2017: they are listed, but cannot be fetched from a web page yet. A program you have as a file loads as above.</p>
+        <div class="pn">5</div>
+      </article>
+      <article class="page" id="ch-z80basic" data-in="zx80">
+        <h1>5. A start in BASIC</h1>
+        <p>Type <b>PRINT 2+2</b>: <b>O</b> gives PRINT, then 2, <b>SHIFT</b> + <b>K</b> for +, and 2. Press NEW LINE: the screen goes blank for a moment, then shows 4, and at the bottom the report <b>0/-2</b>: all went well (0), in a command typed straight in (-2) (Figure 2).</p>
+        <figure class="tvfig"><svg viewBox="0 0 320 250" role="img" aria-label="The answer 4 at the top of the screen, report 0/-2 at the bottom"><path d="M34 18 Q160 6 286 18 Q306 20 308 40 Q316 125 308 210 Q306 230 286 232 Q160 244 34 232 Q14 230 12 210 Q4 125 12 40 Q14 20 34 18 Z"/><image href="manual/fig80-print.png" x="32" y="29" width="256" height="192"/></svg><figcaption>Figure 2. PRINT 2+2</figcaption></figure>
+        <h2>A program</h2>
+        <p>A line with a number at its front is kept, to be done later. Type these three lines, each ending with NEW LINE (TO is SHIFT + 4, the comma SHIFT + ., the * SHIFT + P):</p>
+        <pre class="fig">10 FOR N=1 TO 10
+20 PRINT N,N*N
+30 NEXT N</pre>
+        <p>Then <b>RUN</b> (<b>R</b>, NEW LINE). The screen stays blank while the program works, then shows the numbers 1 to 10 and their squares (Figure 3). The report <b>0/30</b> says it finished well, at line 30.</p>
+        <figure class="tvfig"><svg viewBox="0 0 320 250" role="img" aria-label="The numbers 1 to 10 and their squares in two columns"><path d="M34 18 Q160 6 286 18 Q306 20 308 40 Q316 125 308 210 Q306 230 286 232 Q160 244 34 232 Q14 230 12 210 Q4 125 12 40 Q14 20 34 18 Z"/><image href="manual/fig80-squares.png" x="32" y="29" width="256" height="192"/></svg><figcaption>Figure 3. FOR ... NEXT</figcaption></figure>
+        <p>The <i>ZX80 Operating Manual</i> goes on to strings, arrays, PEEK and POKE, and graphics made of the block characters on the keys; see Chapter 6.</p>
+        <div class="pn">6</div>
+      </article>
+      <article class="page" id="ch-z80about" data-in="zx80">
+        <h1>6. About</h1>
+        <p>This ZX80 is part of an emulator of Sinclair's computers, written in plain JavaScript, that runs in the browser. Its picture is made as the real one made it, by the processor running the screen's own memory; that is why it goes blank as the real one did. The other computers are in their boxes on the shelf.</p>
+        <p>The ZX80's 4K ROM was written by John Grant of Nine Tiles, who keep its copyright; it is distributed with Amstrad's permission for emulators.</p>
+        <p>The book that came with the ZX80, the <i>ZX80 Operating Manual</i>, subtitled <i>A Course in BASIC Programming</i>, was written by Hugo Davenport (Science of Cambridge, 1980); the cover on the desk is drawn after its second edition. This booklet is new, written for the emulator; the original is kept at the Internet Archive (archive.org/details/NH2021_zx80-operating-manual.pdf).</p>
+        <p>A fan project, not made, endorsed or supported by Sinclair Research, Amstrad or Sky; ZX80 and Sinclair are trademarks of their owners.</p>
+        <h2>The author</h2>
+        <p>The emulator is written by Akis Belibassakis; the story of how it came about is in the note at the end of the ZX Spectrum's manual. Source code: github.com/akisbelibassakis/zx-spectrum</p>
+        <div class="pn">7</div>
+      </article>
+      <article class="page blank" data-in="zx80" aria-hidden="true"></article>
     </div>
     <button class="turn prev" aria-label="Previous page"></button><button class="turn next" aria-label="Next page"></button>
   </dialog>
@@ -846,6 +949,7 @@
 <script src="js/spectrum.js"></script>
 <script src="js/zx81.js"></script>
 <script src="js/romzx81.js"></script>
+<script src="js/romzx80.js"></script>
 <script src="js/art81.js"></script>
 <script src="js/rom48.js"></script>
 <script src="js/rom128.js"></script>

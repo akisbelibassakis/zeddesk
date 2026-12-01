@@ -342,10 +342,10 @@ for (const ch of chapters) {
   }
 }
 // the pages of the booklet on show: the ZX81's (data-in="zx81") or the Spectrums'
-const inBook = p => (p.dataset.in === 'zx81') === (manual.dataset.book === 'zx81');
+const inBook = p => (p.dataset.in || '') === (['zx81', 'zx80'].includes(manual.dataset.book) ? manual.dataset.book : '');
 const allPages = () => [...pagesBox.querySelectorAll('.page')].filter(inBook);
 const bookChapters = () => chapters.filter(inBook);
-let pageNo = 0, shownPage = document.getElementById(manual.dataset.book === 'zx81' ? 'ch-z81contents' : 'ch-contents'), paginatedFor = '';
+let pageNo = 0, shownPage = document.getElementById(['zx81', 'zx80'].includes(manual.dataset.book) ? 'ch-z' + manual.dataset.book.slice(2) + 'contents' : 'ch-contents'), paginatedFor = '';
 manualReady = true;
 const spreadSize = () => (innerWidth > innerHeight ? 2 : 1); // landscape: two pages side by side; portrait: one
 // the size of the open book: pages of one shape (11:14) as large as fit, up to 550 x 700; the text scales with them
@@ -377,10 +377,11 @@ var manualReady; // set once the manual's code below has run
 function setManualBook(model) { // may run before the manual's code below has (the first showKeyboard)
   const book = document.getElementById('manual');
   if (book.dataset.book === model) return;
-  const was81 = book.dataset.book === 'zx81';
+  const own = m => (m === 'zx81' || m === 'zx80') ? m : ''; // the ZX81 and ZX80 have booklets of their own
+  const was = own(book.dataset.book);
   book.dataset.book = model;
-  book.querySelectorAll('.page').forEach(p => { if ((p.dataset.in === 'zx81') !== (model === 'zx81')) p.hidden = true; });
-  if (manualReady && was81 !== (model === 'zx81')) { shownPage = document.getElementById(model === 'zx81' ? 'ch-z81contents' : 'ch-contents'); paginatedFor = ''; }
+  book.querySelectorAll('.page').forEach(p => { if ((p.dataset.in || '') !== own(model)) p.hidden = true; });
+  if (manualReady && was !== own(model)) { shownPage = document.getElementById(own(model) ? 'ch-z' + model.slice(2) + 'contents' : 'ch-contents'); paginatedFor = ''; }
   document.getElementById('manualBook').dataset.book = model;
   book.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(model); });
   if (book.open) showPage(shownPage);

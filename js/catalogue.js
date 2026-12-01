@@ -12,12 +12,13 @@ const deskMedia = () => typeof mediaKind === 'function' ? mediaKind() : 'tapes';
 const diskMachine = () => deskMedia() === 'disks';
 // ZX81 programs: .p/.81/.p81, or a zip in the archive's zx81 folder (whose names often do not say)
 const zx81Path = path => /\.(p|81|p81)(\.zip)?$/i.test(path) || /^\/pub\/sinclair\/zx81\/.*\.zip$/i.test(path);
-const wanted = path => deskMedia() === 'tapes81' ? zx81Path(path) : (/\.dsk(\.zip)?$/i.test(path) ? 'disks' : /\.mdr(\.zip)?$/i.test(path) ? 'carts' : 'tapes') === deskMedia();
-const medium = n => ({ disks: ['disk', 'disks'], carts: ['cartridge', 'cartridges'], tapes: ['tape', 'tapes'], tapes81: ['tape', 'tapes'] })[deskMedia()][n === 1 ? 0 : 1];
+const zx80Path = path => /\.(o|80)(\.zip)?$/i.test(path) || /^\/pub\/sinclair\/zx80\/.*\.zip$/i.test(path);
+const wanted = path => deskMedia() === 'tapes80' ? zx80Path(path) : deskMedia() === 'tapes81' ? zx81Path(path) : (/\.dsk(\.zip)?$/i.test(path) ? 'disks' : /\.mdr(\.zip)?$/i.test(path) ? 'carts' : 'tapes') === deskMedia();
+const medium = n => ({ disks: ['disk', 'disks'], carts: ['cartridge', 'cartridges'], tapes: ['tape', 'tapes'], tapes81: ['tape', 'tapes'], tapes80: ['tape', 'tapes'] })[deskMedia()][n === 1 ? 0 : 1];
 // a game in your libraries the computer on the desk can take: a file of its kind, or a zip holding one (library.js
 // g.media). A zip not looked inside yet counts on the tape machines (most are tapes) but not on the +3 or the
 // Microdrive machine, until it has been looked at
-const deskLetter = () => ({ tapes: 't', disks: 'd', carts: 'c', tapes81: 'z' })[deskMedia()];
+const deskLetter = () => ({ tapes: 't', disks: 'd', carts: 'c', tapes81: 'z', tapes80: 'y' })[deskMedia()];
 const deskFits = g => {
   if (!/\.zip$/i.test(g.file)) return mediaOf(g.file) === deskLetter();
   if (g.media !== undefined) return g.media.includes(deskLetter());
@@ -71,13 +72,13 @@ async function fetchBytes(url, { signal, onProgress, firstWait = 30000, stallWai
 }
 
 async function searchZXDB(text, signal) {
-  const url = ZXINFO + encodeURIComponent(text) + '?mode=compact&size=30&contenttype=SOFTWARE&machinetype=' + (deskMedia() === 'tapes81' ? 'ZX81' : 'ZXSPECTRUM');
+  const url = ZXINFO + encodeURIComponent(text) + '?mode=compact&size=30&contenttype=SOFTWARE&machinetype=' + (deskMedia() === 'tapes80' ? 'ZX80' : deskMedia() === 'tapes81' ? 'ZX81' : 'ZXSPECTRUM');
   const data = JSON.parse(new TextDecoder().decode(await fetchBytes(url, { signal, firstWait: 20000 })));
   return data.hits.hits.map(h => {
     const s = h._source;
     const files = [];
     for (const rel of s.releases || []) for (const f of rel.files || []) {
-      if ((LOADABLE.test(f.path) || zx81Path(f.path)) && wanted(f.path) && !files.some(x => x.path === f.path)) files.push({ path: f.path, format: f.format, size: f.size, url: mirrorUrl(f.path) });
+      if ((LOADABLE.test(f.path) || zx81Path(f.path) || zx80Path(f.path)) && wanted(f.path) && !files.some(x => x.path === f.path)) files.push({ path: f.path, format: f.format, size: f.size, url: mirrorUrl(f.path) });
     }
     return {
       id: h._id, title: s.title, year: s.originalYearOfRelease, machine: s.machineType,
@@ -137,9 +138,9 @@ async function downloadGame(file, signal, onProgress) {
 }
 // the game in a zip (a download, or a zip in your library): one tape or snapshot, or several tapes as one in parts
 async function gameFromZip(buf, zipFile) {
-  if (deskMedia() === 'tapes81') { // a ZX81 program: its first .p (or .81, .p81)
-    const progs = zipEntries(buf).filter(e => /\.(p|81|p81)$/i.test(e.name) && !/(^|\/)(__MACOSX|\.)/.test(e.name)).sort((a, b) => naturally(baseName(a.name), baseName(b.name)));
-    if (!progs.length) throw new Error('No ZX81 program in the zip');
+  if (/^tapes8/.test(deskMedia())) { // a ZX81 program: its first .p (or .81, .p81); a ZX80's, its first .o
+    const progs = zipEntries(buf).filter(e => (deskMedia() === 'tapes80' ? /\.(o|80)$/i : /\.(p|81|p81)$/i).test(e.name) && !/(^|\/)(__MACOSX|\.)/.test(e.name)).sort((a, b) => naturally(baseName(a.name), baseName(b.name)));
+    if (!progs.length) throw new Error('No ' + (deskMedia() === 'tapes80' ? 'ZX80' : 'ZX81') + ' program in the zip');
     return { name: progs[0].name.split('/').pop(), bytes: await unzipEntry(buf, progs[0]) };
   }
   const all = zipEntries(buf).filter(e => /\.(tap|tzx|z80|sna|dsk|mdr)$/i.test(e.name) && !/(^|\/)(__MACOSX|\.)/.test(e.name));
