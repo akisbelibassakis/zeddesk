@@ -13,11 +13,12 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 ## Layout
 - `js/z80.js` CPU · `js/spectrum.js` Spectrums · `js/zx81.js` ZX81 + ZX80 (class ZX80 extends ZX81) · `js/rom*.js` ROMs as base64
 - `js/main.js` machine switching, keys, frame loop, file loading · `js/retro.js` Spectrum room + the booklet (page flow)
+- `js/desk48.js` the 48K desk (PC real scale, phones, magnifying glass) · `js/printer.js` the ZX Printer's paper (shared by both desks)
 - `js/desk81.js` the ZX80/ZX81 desk · `js/art81.js` SVG drawings (machines, boxes, TV, recorder, manual covers)
 - `js/timeline.js` opening timeline: shelf of boxes to scale, 3D unboxing · `js/tapes.js` tape racks (IndexedDB v5)
 - `js/catalogue.js` ZXInfo/ZXDB search (F2) · `css/room.css`, `css/desk81.css`
 - Booklets in `index.html`: `<article class="page" data-in="zx81|zx80">`; figures from `tools/manual-figures81.js`
-- Tests: `node test/sanity.js`, `node test/tape-test.js`, `node test/zx81-test.js` (all must pass)
+- Tests: `node test/sanity.js`, `node test/tape-test.js`, `node test/zx81-test.js`, `node test/printer-test.js` (all must pass)
 
 ## Decisions already made
 - ROMs shipped with credit (Nine Tiles / Amstrad permission). QL comes in 2.1, with the Minerva ROM.
@@ -36,6 +37,13 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - ZX80/ZX81 desk: cream "Monovision 12" B&W TV; ZX81 has RAM pack (click to remove) and ZX Printer (paper tears off as PNG).
 - Each machine has its own booklet styled like its original manual (ZX81: Arial, "Chapter N - Title", Summary;
   ZX80: Helvetica Light, CHAPTER + big numeral, running heads). Opening page = quick-start instructions.
+
+- 48K desk (desk48.js, only model '48'; the other Spectrums keep room.css's grid): PC = everything real size (TV 380 mm, 48K 233 under the TV,
+  rack 110, manual 150, Datacorder 201, ZX Printer case 160, Multiface 98, joystick ~108; the last two are estimates from photos), no 80%;
+  left column rack over manual; right Datacorder over Multiface; beside the 48K the printer then the joystick; glass left of the 48K. The ZX Printer
+  works on the 48K (port FB in spectrum.js, `zx.printer`). Phones: upright = TV, two rows of gadgets, keyboard (rows `ROW1`/`ROW2`);
+  sideways = big TV left, 48K bottom right, gadgets above it. Up close: PC and phones show only the TV screen in its frame (.bezel) and the keyboard (.kbd),
+  to scale on PC (the whole TV + 48K would not get bigger); hint `zxFullHint48`. The Datacorder has a speaker grille that shakes with the tape sound.
 
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests.

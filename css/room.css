@@ -647,10 +647,10 @@ html.if1 .room { grid-template-areas: "mf tv joy" "man desk desk"; }
 /* ================= the 48K's desk (js/desk48.js): every part placed in pixels by the script ================= */
 body.d48 { overflow: hidden; }
 body.d48 .room {
-  position: fixed; left: 0; top: var(--shelf); width: var(--vw100); height: var(--vh100); margin: 0; padding: 0; display: block; overflow: hidden;
+  position: fixed; left: 0; top: 0; width: var(--vw100); height: calc(var(--vh100) + var(--shelf)); margin: 0; padding: 0; display: block; overflow: hidden;
   background: #6b4a32 repeating-linear-gradient(90deg, #6e4c33 0 90px, #664530 90px 92px);
 }
-html.upscale body.d48 .room { top: var(--shelf); left: 0; }
+html.upscale body.d48 .room { top: 0; left: 0; }
 body.d48 .room > *, body.d48 .room .gear > * { position: absolute; margin: 0; }
 body.d48 .room > dialog, body.d48 .room > .dymo { position: fixed; }
 body.d48 .room .tv { margin: 0; }
@@ -663,3 +663,21 @@ body.d48 .printer81 svg { display: block; width: 100%; height: auto; }
 body.d48 .note { left: 8px; right: 8px; bottom: 8px; z-index: 10; }
 .printer81.p48 { display: none; }
 body.d48 .printer81.p48 { display: block; }
+/* the magnifying glass: up close, the rest of the desk slides off the screen (the rack and the manual to the left, the
+   Datacorder and the Multiface to the right, the printer and the joystick down, the shelf up), then the television and
+   the 48K grow; going back, the other way round */
+.glass48 { display: none; position: absolute; z-index: 6; padding: 0; border: 0; background: none; cursor: zoom-in; }
+body.d48 .glass48 { display: block; }
+.room.zoomed .glass48 { cursor: zoom-out; }
+.glass48:hover svg { filter: brightness(1.15); }
+.room.zoomed :is(#rack, .manualbook) { translate: -110vw 0; }
+.room.zoomed :is(.recwrap, .multiface) { translate: 110vw 0; }
+.room.zoomed :is(.printer81, .joystick) { translate: 0 110vh; }
+body.d48z #shelfTop { translate: 0 -110%; }
+body.d48 #shelfTop { transition: translate .45s ease-out .55s; }
+body.d48z #shelfTop { transition: translate .45s ease-in; }
+.room.anim :is(#rack, .manualbook, .recwrap, .multiface, .printer81, .joystick) { transition: translate .45s ease-in; }
+.room.anim:not(.zoomed) :is(#rack, .manualbook, .recwrap, .multiface, .printer81, .joystick) { transition: translate .45s ease-out .55s; }
+.room.anim .glass48 { visibility: hidden; }
+.hint48 { position: absolute; left: 50%; top: 78%; width: 70%; transform: translateX(-50%); image-rendering: pixelated; opacity: 0; transition: opacity .4s; z-index: 5; pointer-events: none; }
+.hint48.on { opacity: 1; }

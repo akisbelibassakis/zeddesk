@@ -31,44 +31,224 @@ const Desk48 = (() => {
     glass: () => {},
   };
   const EL = { tv, spec, rack, man, rec, mf, joy, prn };
-  const ratio = k => { SZ[k](1000); return EL[k].offsetHeight / 1000; }; // height / width
+  const ratio = (k, w = 1000) => { SZ[k](w); return EL[k].offsetHeight / w; }; // height / width, at a width (small things have paddings in pixels)
   const put = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
   // the case (desk) of the 48K has the reset button at its left: place the desk so that the computer itself is at x, y
   const putSpec = (x, y) => put(desk, x - spec.offsetLeft, y - spec.offsetTop);
 
-  // ---- the glass: the magnifying glass lies on the desk (the up-close view, js/desk48.js, is added later) ----
+  // ---- the magnifying glass: lies on the desk; a click brings the television and the 48K up close ----
+  const glass = document.createElement('button');
+  glass.className = 'glass48';
+  glass.innerHTML = `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="mgl48" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#cfe3ef" stop-opacity=".35"/><stop offset="1" stop-color="#8fb0c4" stop-opacity=".45"/></radialGradient></defs>
+    <g filter="drop-shadow(3px 6px 5px rgba(0,0,0,.6))"><rect x="70" y="66" width="16" height="52" rx="6" fill="#1b1b1d" transform="rotate(-45 78 92)"/><circle cx="48" cy="48" r="38" fill="url(#mgl48)" stroke="#2a2a2c" stroke-width="8"/><circle cx="48" cy="48" r="34" fill="none" stroke="#9a9a9f" stroke-width="1.5"/><path d="M28 34 Q36 22 50 20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/></g></svg>`;
+  room.appendChild(glass);
+  EL.glass = glass; SZ.glass = w => { glass.style.width = glass.style.height = w + 'px'; };
+  const ratioOf = (k, w) => k === 'glass' ? 1 : ratio(k, w);
+
   const MM = { tv: 380, spec: 233, rack: 110, man: 150, rec: 201, mf: 98, joy: 129, prn: 184 }; // joy: its box; prn: the drawing (the case is 160)
-  const PRN_CASE_L = 12, PRN_CASE_W = 160;                 // mm: the case in the printer's drawing
+  const PRN_CASE_L = 12, PRN_CASE_W = 160, PRN_FOOT = 18 / 234;   // the case in the printer's drawing (mm), and the drawing's part below the case
+  let zoomed = false, animT = 0;
 
   // PC: all to one scale; the 48K under the television, the rack at the top left over the manual at the bottom left, the
   // Datacorder at the top right with the Multiface One under it, and beside the 48K the ZX Printer then the joystick
-  function pc(W, H) {
+  function pc(W, H, T) {
     const R = {}; for (const k of Object.keys(MM)) R[k] = ratio(k);
-    const G = 8, GL = 16, GR = 16, COLL = 150, ext = 421.5;
+    const G = 8, GL = 16, GR = 16, COLL = 150, h = H - T;
     const tvh = MM.tv * R.tv, sh = MM.spec * R.spec, left = COLL + GL + MM.tv / 2, right = Math.max(MM.tv / 2 + GR + MM.rec, MM.spec / 2 + G + PRN_CASE_W + G + MM.joy - 6);
-    const s = Math.min((W - 24) / (left + right), (H - 16) / (tvh + G + sh), (H - 16) / ((MM.rack * R.rack) + 10 + (MM.man * R.man)), 3.1 * (window.zxK || 1));
+    const s = Math.min((W - 24) / (left + right), (h - 16) / (tvh + G + sh), (h - 16) / ((MM.rack * R.rack) + 10 + (MM.man * R.man)), 3.1);
     const cx = (W - (left + right) * s) / 2 + left * s;
-    const top = Math.max(8, (H - (tvh + G + sh) * s) / 2), by = top + (tvh + G) * s, sb = by + sh * s;
+    const top = T + Math.max(8, (h - (tvh + G + sh) * s) / 2), by = top + (tvh + G) * s, sb = by + sh * s;
     for (const k of Object.keys(MM)) SZ[k](MM[k] * s);
-    SZ.glass(s);
     put(tv, cx - MM.tv * s / 2, top);
     putSpec(cx - MM.spec * s / 2, by);
     const x0 = cx - left * s;
     put(rack, x0 + (COLL - MM.rack) / 2 * s, top);
-    put(man, x0 + (COLL - MM.man) / 2 * s, H - 8 - man.offsetHeight);
+    put(man, x0 + (COLL - MM.man) / 2 * s, T + h - 8 - man.offsetHeight);
     const rx = cx + (MM.tv / 2 + GR) * s;
     put(rec, rx, top);
     put(mf, rx, top + rec.offsetHeight + 8 * s);
     const px = cx + (MM.spec / 2 + G) * s;
-    put(prn, px - PRN_CASE_L * s, sb - prn.offsetHeight * (1 - 18 / 234));
+    put(prn, px - PRN_CASE_L * s, sb - prn.offsetHeight * (1 - PRN_FOOT));
     put(joy, px + (PRN_CASE_W + G) * s, sb - joy.offsetHeight);
-    return { s, cx, by, sb, px };
+    const gs = Math.max(60, Math.min(170, 58 * s));
+    SZ.glass(gs);
+    if (zoomed) put(glass, 18, T + h - gs - 14);
+    else put(glass, cx - MM.spec / 2 * s - 8 * s - gs - 8, sb - gs);
+  }
+  // rows of things of one height: each is as wide as its own drawing makes it at that height
+  const ROW1 = ['man', 'rack', 'rec'], ROW2 = ['prn', 'mf', 'joy', 'glass'], GAP = 6;
+  const rowF = (items, R) => items.reduce((a, k) => a + 1 / R[k], 0);
+  // each thing is made the width at which its own height is h (small things have paddings in pixels, so a few tries), then
+  // the row is centred in w; if it comes out too wide, h is made smaller
+  function fitItem(k, h, R) {
+    let w = h / R[k];
+    for (let i = 0; i < 4; i++) { SZ[k](w); w *= h / (EL[k].offsetHeight || h); }
+    SZ[k](w);
+    return w;
+  }
+  function placeRow(items, R, x, y, h, w) {
+    let ws;
+    for (let t = 0; t < 4; t++) {
+      ws = items.map(k => fitItem(k, h, R));
+      const tot = ws.reduce((a, b) => a + b, 0) + GAP * (items.length - 1);
+      if (tot <= w + .5) { x += (w - tot) / 2; break; }
+      h *= w / tot;
+    }
+    items.forEach((k, i) => { put(EL[k], x, y + (h - EL[k].offsetHeight) / 2); x += ws[i] + GAP; });
+  }
+  const allR = () => { const R = {}; for (const k of [...ROW1, ...ROW2, 'tv', 'spec']) R[k] = ratioOf(k); return R; };
+  // the gadgets' heights depend a little on their widths (paddings in pixels): measure each again at about the width it gets
+  function refine(R, w1, w2) {
+    for (let i = 0; i < 2; i++) {
+      const h1 = (w1 - GAP * (ROW1.length - 1)) / rowF(ROW1, R), h2 = (w2 - GAP * (ROW2.length - 1)) / rowF(ROW2, R);
+      for (const k of ROW1) R[k] = ratioOf(k, h1 / R[k]);
+      for (const k of ROW2) R[k] = ratioOf(k, h2 / R[k]);
+    }
+    return R;
   }
 
+  // phone, upright: the television over two rows of gadgets over the keyboard, all across the width
+  function port(W, H, T) {
+    const tw0 = W - 8, h = H - T, R = refine(allR(), tw0, tw0);
+    const tvh0 = tw0 * R.tv, mh0 = tw0 * R.spec, h10 = (tw0 - 2 * GAP) / rowF(ROW1, R), h20 = (tw0 - 3 * GAP) / rowF(ROW2, R);
+    const f = Math.min(1, (h - 8 - 3 * GAP) / (tvh0 + mh0 + h10 + h20)), tw = tw0 * f, x0 = (W - tw) / 2;
+    const tvh = tw * R.tv, mh = tw * R.spec, h1 = h10 * f, h2 = h20 * f;
+    SZ.tv(tw); SZ.spec(tw);
+    put(tv, x0, T + 4);
+    putSpec(x0, T + h - 4 - mh);
+    const y0 = T + 4 + tvh, gap = T + h - 4 - mh - y0, ry = y0 + (gap - h1 - h2 - GAP) / 2;
+    placeRow(ROW1, R, x0, ry, h1, tw);
+    placeRow(ROW2, R, x0, ry + h1 + GAP, h2, tw);
+  }
+  // phone, sideways: the television big at the left, the 48K at the right, the gadgets in two rows above the 48K
+  function land(W, H, T) {
+    const R0 = allR(), h = H - T;
+    const tw = Math.min((h - 8) / R0.tv, W * .64 - 20), mw = Math.min(W - tw - 16, Math.max(W * .36, 280)), R = refine(R0, mw, mw), mh = mw * R.spec;
+    SZ.tv(tw); SZ.spec(mw);
+    const tvh = tw * R.tv, x0 = W - mw - 4;
+    put(tv, 4, T + 4 + (h - 8 - tvh) / 2);
+    putSpec(x0, T + h - 4 - mh);
+    const room = h - 8 - mh - GAP;
+    let h1 = (mw - 2 * GAP) / rowF(ROW1, R), h2 = (mw - 3 * GAP) / rowF(ROW2, R);
+    const k = Math.min(1, (room - GAP) / (h1 + h2)); h1 *= k; h2 *= k;
+    const y0 = T + 4 + (room - h1 - h2 - GAP) / 2;
+    placeRow(ROW1, R, x0, y0, h1, mw);
+    placeRow(ROW2, R, x0, y0 + h1 + GAP, h2, mw);
+  }
+
+  // phone, up close: only the television's screen in its frame (the bezel) and only the 48K's keyboard (.kbd), the rest
+  // clipped away; the glass between them (upright) or above the keyboard (sideways)
+  const FR = () => tv.querySelector('.bezel'), KB = () => spec.querySelector('.kbd');
+  const relRect = (el, box) => { const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return { l: a.left - b.left, t: a.top - b.top, r: b.right - a.right, b: b.bottom - a.bottom, w: a.width, h: a.height }; };
+  let clips = null;
+  function applyClips() {
+    if (!clips) { tv.style.clipPath = spec.style.clipPath = ''; return; }
+    const f = relRect(FR(), tv), k = relRect(KB(), spec), ins = r => `inset(${r.t}px ${r.r}px ${r.b}px ${r.l}px round 8px)`;
+    tv.style.clipPath = ins(f); spec.style.clipPath = ins(k);
+  }
+  function phoneZoom(W, H, T, portrait) {
+    const h = H - T;
+    SZ.tv(1000); SZ.spec(1000);
+    const f1 = relRect(FR(), tv), k1 = relRect(KB(), spec);          // at 1000 px wide
+    const fr = f1.w / f1.h, kr = k1.w / k1.h;
+    let fw, fh, kw, kh, fx, fy, kx, ky, mag, mx, my;
+    if (portrait) {
+      fw = W - 8; fh = fw / fr; kw = 1.12 * (W - 4); kh = kw / kr; mag = Math.min(64, W * .16);
+      const g = Math.max(4, (h - fh - kh - mag) / 4);
+      fx = 4; fy = T + g; kx = (W - kw) / 2; ky = T + h - g - kh; mx = (W - mag) / 2; my = fy + fh + g;
+    } else {
+      mag = Math.min(56, h * .16);
+      const room = W - 36;
+      fw = Math.min((h - 16) * fr, room * .52); fh = fw / fr;
+      kw = Math.min(room - fw, (h - 24 - mag) * kr); kh = kw / kr;
+      const g = (W - fw - kw) / 3;
+      fx = g; fy = T + (h - fh) / 2; kx = W - g - kw; ky = T + (h - kh - mag - 8) / 2 + mag + 8; mx = kx + kw / 2 - mag / 2; my = ky - mag - 8;
+    }
+    // the television at the width that gives its frame fw, the computer at the one that gives its keyboard kw
+    const tw = 1000 * fw / f1.w, sw = 1000 * kw / k1.w;
+    SZ.tv(tw); SZ.spec(sw);
+    put(tv, fx - f1.l * tw / 1000, fy - f1.t * tw / 1000);
+    putSpec(kx - k1.l * sw / 1000, ky - k1.t * sw / 1000);
+    SZ.glass(mag); put(glass, mx, my);
+    clips = true;
+  }
+
+  // PC, up close: the television's screen in its frame and the 48K's keyboard, one over the other, still to the same
+  // scale as each other (the whole television with the 48K under it would come out no bigger than on the desk), as big
+  // as the window allows
+  function pcZoom(W, H, T) {
+    const h = H - T;
+    SZ.tv(1000); SZ.spec(1000);
+    const f1 = relRect(FR(), tv), k1 = relRect(KB(), spec), G = 10;
+    const fw = f1.w / 1000 * MM.tv, fh = f1.h / 1000 * MM.tv, kw = k1.w / 1000 * MM.spec, kh = k1.h / 1000 * MM.spec;
+    const s = Math.min((h - 24) / (fh + G + kh), (W - 40) / Math.max(fw, kw));
+    const tw = MM.tv * s, sw = MM.spec * s, top = T + (h - (fh + G + kh) * s) / 2;
+    SZ.tv(tw); SZ.spec(sw);
+    put(tv, (W - fw * s) / 2 - f1.l * tw / 1000, top - f1.t * tw / 1000);
+    putSpec((W - kw * s) / 2 - k1.l * sw / 1000, top + (fh + G) * s - k1.t * sw / 1000);
+    const gs = Math.max(60, Math.min(170, 58 * s));
+    SZ.glass(gs); put(glass, 18, T + h - gs - 14);
+    clips = true;
+  }
+
+  const phoneKind = () => {
+    const W = room.clientWidth, H = room.clientHeight;
+    return H <= 520 && W > H ? 'land' : W <= 700 ? 'port' : 'pc';
+  };
+  const shelfPx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shelf')) || 0;
   function layout() {
     if (!on) return;
-    const W = room.clientWidth, H = room.clientHeight;
-    pc(W, H);
+    const W = room.clientWidth, H = room.clientHeight, T = shelfPx(), kind = phoneKind();
+    clips = null;
+    room.classList.toggle('zoomed', zoomed); document.body.classList.toggle('d48z', zoomed);
+    room.dataset.kind = kind;
+    glass.dataset.tip = zoomed ? 'Back to the desk' : 'Look closer'; glass.setAttribute('aria-label', glass.dataset.tip);
+    if (kind === 'pc') (zoomed ? pcZoom : pc)(W, H, T);
+    else if (zoomed) phoneZoom(W, H, T, kind === 'port');
+    else if (kind === 'port') port(W, H, T);
+    else land(W, H, T);
+    if (!animT) applyClips();
+  }
+  // the rest of the desk slides away, then the television and the 48K come closer (and back the other way); FLIP: the
+  // new layout is made at once, then the two are drawn where they were and let go to their new places
+  glass.onclick = () => {
+    const els = [tv, desk], before = els.map(e => e.getBoundingClientRect());
+    const wasClipped = !!clips;
+    zoomed = !zoomed;
+    clearTimeout(animT);
+    tv.style.clipPath = spec.style.clipPath = '';
+    layout();
+    const delay = zoomed ? '.4s' : '0s';
+    els.forEach((e, i) => {
+      const a = e.getBoundingClientRect(), b = before[i], sc = b.width / a.width;
+      e.style.transition = 'none'; e.style.transformOrigin = '0 0';
+      e.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${sc})`;
+    });
+    room.offsetWidth; // let the browser take the starting place
+    room.classList.add('anim');
+    els.forEach(e => { e.style.transition = `transform .6s ease-in-out ${delay}`; e.style.transform = ''; });
+    animT = setTimeout(() => {
+      animT = 0; room.classList.remove('anim');
+      els.forEach(e => { e.style.transition = ''; e.style.transformOrigin = ''; });
+      applyClips();
+    }, 1300);
+    if (zoomed) fullHint();
+  };
+  // the first time up close, the hint appears on the television's picture in the Spectrum's own letters, inverse (white on
+  // black, like a Dymo strip): drawn from the ROM's character set (at 0x3D00)
+  function fullHint() {
+    try { if (localStorage.getItem('zxFullHint48')) return; localStorage.setItem('zxFullHint48', '1'); } catch (e) { return; }
+    const text = 'DOUBLE CLICK FOR FULL SCREEN', c = document.createElement('canvas');
+    c.width = text.length * 8; c.height = 8; c.className = 'hint48';
+    const x = c.getContext('2d'), img = x.createImageData(c.width, 8);
+    [...text].forEach((ch, i) => { for (let r = 0; r < 8; r++) { const bits = zx.read(0x3c00 + ch.charCodeAt(0) * 8 + r);
+      for (let b = 0; b < 8; b++) { const o = (r * c.width + i * 8 + b) * 4, v = bits & (0x80 >> b) ? 255 : 0;
+        img.data[o] = img.data[o + 1] = img.data[o + 2] = v; img.data[o + 3] = 255; } } });
+    x.putImageData(img, 0, 0);
+    const crt = document.getElementById('crt');
+    crt.appendChild(c);
+    setTimeout(() => c.classList.add('on'), 1100);
+    setTimeout(() => { c.classList.remove('on'); setTimeout(() => c.remove(), 600); }, 6500);
   }
   function setOn(v) {
     if (v === on) return;
@@ -76,10 +256,10 @@ const Desk48 = (() => {
     document.body.classList.toggle('d48', v);
     if (v) layout();
     else { // give the room's own CSS back everything this script set
-      for (const e of [tv, desk, mf, man, rack, joy, rec, prn]) e.removeAttribute('style');
-      prn.hidden = true;
+      zoomed = false; clearTimeout(animT); animT = 0; clips = null;
+      room.classList.remove('zoomed', 'anim'); document.body.classList.remove('d48z');
+      for (const e of [tv, desk, mf, man, rack, joy, rec, prn, glass]) e.removeAttribute('style');
     }
-    if (v) prn.hidden = false;
   }
   addEventListener('resize', layout);
   new ResizeObserver(() => { if (on) requestAnimationFrame(layout); }).observe(rack);
