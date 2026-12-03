@@ -73,10 +73,12 @@ const Desk48 = (() => {
     putGroup(cx - MM.spec * s / 2, by);
     const x0 = cx - left * s;
     put(rack, x0 + (COLL - MM.rack) / 2 * s, top);
-    put(man, x0 + (COLL - MM.man) / 2 * s, T + h - 8 - man.offsetHeight);
+    put(man, x0 + (COLL - MM.man) / 2 * s, sb - man.offsetHeight);   // on the line of the computer's bottom, as the printer and the joystick
     const rx = cx + (MM.tv / 2 + GR) * s;
     if (shown('rec')) put(rec, rx, top);
-    put(mf, rx, top + (shown('rec') ? rec.offsetHeight + 8 * s : 0));
+    // the Multiface halfway between the Datacorder and the joystick (the printer and the joystick stand on the computer's line)
+    const mfY = shown('rec') ? Math.max(top + rec.offsetHeight + 8 * s, (top + rec.offsetHeight + sb - joy.offsetHeight - mf.offsetHeight) / 2) : top;
+    put(mf, rx, mfY);
     const px = cx + (MM.spec / 2 + G) * s;
     put(prn, px - PRN_CASE_L * s, sb - prn.offsetHeight * (1 - PRN_FOOT));
     put(joy, px + (PRN_CASE_W + G) * s, sb - joy.offsetHeight);
@@ -131,20 +133,31 @@ const Desk48 = (() => {
     placeRow(ROW1, R, x0, ry, h1, tw);
     placeRow(ROW2, R, x0, ry + h1 + GAP, h2, tw);
   }
+  // the things split into two rows of one height each, as tall as they can be: every way of dividing them is tried (the
+  // order within a row stays the one of the list); the printer, the Multiface and the joystick come out bigger than
+  // when each kind had a row of its own
+  function bestRows(items, R, w, room) {
+    let best = null;
+    for (let m = 1; m < (1 << items.length) - 1; m++) {
+      const a = items.filter((_, i) => m >> i & 1), b = items.filter((_, i) => !(m >> i & 1));
+      const ha = (w - GAP * (a.length - 1)) / rowF(a, R), hb = (w - GAP * (b.length - 1)) / rowF(b, R), h = Math.min(ha, hb, (room - GAP) / 2), slack = Math.abs(ha - hb);
+      if (!best || h > best.h + .5 || (Math.abs(h - best.h) <= .5 && slack < best.slack)) best = { a, b, h, slack };
+    }
+    return best;
+  }
   // phone, sideways: the television big at the left, the 48K at the right, the gadgets in two rows above the 48K
   function land(W, H, T) {
-    const R0 = allR(), h = H - T;
-    const tw = Math.min((h - 8) / R0.tv, W * .64 - 20), mw = Math.min(W - tw - 16, Math.max(W * (plus ? .44 : .36), 280)), R = refine(R0, mw, mw), mh = mw * R.spec;
+    const R = allR(), h = H - T, items = [...ROW1, ...ROW2];
+    const tw = Math.min((h - 8) / R.tv, W * .64 - 20), mw = Math.min(W - tw - 16, Math.max(W * (plus ? .44 : .36), 280));
     SZ.tv(tw); SZ.spec(mw);
-    const tvh = tw * R.tv, x0 = W - mw - 4;
+    const mh = mw * R.spec, tvh = tw * R.tv, x0 = W - mw - 4, room = h - 8 - mh - GAP;
+    let part = bestRows(items, R, mw, room);
+    for (let i = 0; i < 2; i++) { for (const k of items) R[k] = ratioOf(k, part.h / R[k]); part = bestRows(items, R, mw, room); }   // paddings in pixels: measure again at the width each gets
     put(tv, 4, T + 4 + (h - 8 - tvh) / 2);
     putGroup(x0, T + h - 4 - mh);
-    const room = h - 8 - mh - GAP;
-    let h1 = (mw - 2 * GAP) / rowF(ROW1, R), h2 = (mw - 3 * GAP) / rowF(ROW2, R);
-    const k = Math.min(1, (room - GAP) / (h1 + h2)); h1 *= k; h2 *= k;
-    const y0 = T + 4 + (room - h1 - h2 - GAP) / 2;
-    placeRow(ROW1, R, x0, y0, h1, mw);
-    placeRow(ROW2, R, x0, y0 + h1 + GAP, h2, mw);
+    const y0 = T + 4 + (room - 2 * part.h - GAP) / 2;
+    placeRow(part.a, R, x0, y0, part.h, mw);
+    placeRow(part.b, R, x0, y0 + part.h + GAP, part.h, mw);
   }
 
   // phone, up close: only the television's screen in its frame (the bezel) and only the 48K's keyboard (.kbd), the rest
