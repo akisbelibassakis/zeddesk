@@ -231,29 +231,31 @@ const Desk81 = (() => {
     rack.style.setProperty('--P', w / 2.6 + 'px');
   }
   function placeFlat(s, x, y, w) { put(s, x, y, w); }
-  // PC, the ZX80's desk: everything to one scale, as in life. At the left: the tape rack (a little wider than a cassette)
-  // and the recorder on its side (its cassette door, 186 of its 340 units, as wide as the rack) side by side, the manual
-  // under them; then the television and the machine. The scale is the biggest at which it all fits the window.
+  // PC: everything to one scale, as in life, the biggest at which it all fits the window. The rack is a little wider
+  // than a cassette; the recorder's cassette door (186 of its 340 units) is as wide as the rack
   const RACK_MM = 110, MAN_MM = { '.manual81': 150, '.manual80': 210 }, REC_LEN = .95 * 340 / 186, REC_W = REC_LEN * 240 / 340;
-  function pcDesk(manual, machMM, tall, W, H, sh) {
-    placeRack(0, 0, 100); const rackR = q('.rackwrap81').offsetHeight / 100;   // height / width of the rack
-    placeFlat(manual, 0, 0, 100); const manR = q(manual).offsetHeight / 100;   // and of the manual
-    // the rack and the recorder side by side at the top, the manual under them
-    const manMM = MAN_MM[manual], GAP = 8, colMM = Math.max(RACK_MM + GAP + RACK_MM * REC_W, manMM);
-    const colHMM = Math.max(RACK_MM * rackR, RACK_MM * REC_LEN) + manMM * manR;
-    // the rack, the recorder and the manual at 80% of the scale of the television and the machine (the owner's rule:
-    // at true scale they would leave the computer too small to use)
-    const C = .8;
-    const s = Math.min((W - 88) / (colMM * C + TV_MM + machMM), (H - sh - 54) / (colHMM * C), (H - sh - 20) / (machMM * tall), (H - sh - 24) / (TV_MM * 410 / 500));
-    const c = s * C, cw = colMM * c, rw = RACK_MM * c, mw = manMM * c, manH = mw * manR, len = rw * REC_LEN, recW = rw * REC_W;
-    const pairW = rw + GAP * c + recW, px = 14 + (cw - pairW) / 2;
-    placeRack(px, sh + 16, rw);
-    put('.rec81', px + rw + GAP * c, sh + 16, recW, len);
-    Object.assign(q('.rec81 .rot').style, { left: (recW - len) / 2 + 'px', top: (len - recW) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' });
-    placeFlat(manual, 14 + (cw - mw) / 2, H - manH - 14, mw);
-    const zw = machMM * s, tw = TV_MM * s, zx = W - zw - 24, tx = cw + 30;
-    placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
-    return { zw, zx };
+  // PC, the ZX80's desk (the best of every arrangement tried, the manual kept at the bottom left as on every desk):
+  // the manual alone at the bottom left; the recorder lying flat under the television; the rack on its side behind
+  // the ZX80. To one scale, the rack, the recorder and the manual at 80%
+  function pcDesk80(W, H, sh, ar) {
+    placeRack(0, 0, 100); const rackR = q('.rackwrap81').offsetHeight / 100;
+    placeFlat('.manual80', 0, 0, 100); const manR = q('.manual80').offsetHeight / 100;
+    const C = .8, M = ZX80_DRAWN_MM, man = MAN_MM['.manual80'], recL = RACK_MM * REC_LEN, recH = recL * 240 / 340, tvH = TV_MM * 410 / 500;
+    const colMM = man * C, rackL = RACK_MM * rackR * C, rackT = RACK_MM * C;   // the rack on its side: rackL across, rackT deep
+    const s = Math.min((W - 100) / (colMM + Math.max(TV_MM, recL * C) + M), (H - sh - 40) / (tvH + recH * C), (H - sh - 30) / (M * ar + rackT), (H - sh - 30) / (man * manR * C));
+    const c = s * C, cw = colMM * s, mw = man * c;
+    placeFlat('.manual80', 14, H - mw * manR - 14, mw);
+    const zw = M * s, zx = W - zw - 24, zy = H - zw * ar - 8;
+    placeZX81(zx, zy, zw);
+    const g = RACK_MM * c, rl = g * rackR;   // the rack on its side, centred behind the ZX80
+    put('.rackwrap81', zx + (zw - rl) / 2, zy - g - 10, g);
+    Object.assign(q('.rackwrap81').style, { transform: 'translate(' + (rl - g) / 2 + 'px,' + (g - rl) / 2 + 'px) rotate(-90deg)' });
+    rack.style.setProperty('--P', g / 2.6 + 'px');
+    const tx = cw + 30, tw = TV_MM * s, th = tvH * s, lw = recL * c, lh = recH * c;
+    const top = sh + Math.max(8, (H - sh - th - lh - 12) / 2), tvx = tx + (zx - tx - 20 - tw) / 2;
+    placeTV(tvx, top, tw);
+    flatRecorder(); put('.rec81', tvx + (tw - lw) / 2, top + th + 12, lw, lh);
+    placeZoom(zx, zy, zw * ar);
   }
   // the ZX81's PC desk: the column holds the rack (top) and the manual (bottom); the ZX Printer, at its real size (about 160 mm wide, from a
   // photo of one beside a ZX81; the case is 400 of the drawing's 460 units), stands under the television; the recorder lies flat behind the
@@ -382,9 +384,7 @@ const Desk81 = (() => {
     if (!portrait && !phoneWide) {
       const sh = 70; layoutShelf(sh);
       if (zoomed) { pcZoom(W, H, sh); return; }
-      const { zw, zx } = pcDesk('.manual80', ZX80_DRAWN_MM, ar, W, H, sh);
-      placeZX81(zx, H - zw * ar - 8, zw);
-      placeZoom(zx, H - zw * ar - 8, zw * ar);
+      pcDesk80(W, H, sh, ar);
     } else if (portrait) {
       const sh = 40; layoutShelf(sh);
       const rowh = 54, kk = Math.min(1, (H - sh - 12 - rowh) / ((W - 8) * 410 / 500 + (W - 8) * ar));
