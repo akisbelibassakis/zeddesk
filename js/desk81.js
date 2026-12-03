@@ -203,6 +203,9 @@ const Desk81 = (() => {
     put(is80() ? '.zx80m' : '.zx81', x, y, w, w * AR());
     put('.pack81', x + w * .56, y - w * .4 * .42 + w * .006, w * .4, w * .4 * .42);
   }
+  // real sizes, for the PC desk: a 12-inch portable is about 320 mm wide (its 12-inch tube shows about 235 x 178 mm, the
+  // opening in the drawing); the ZX81 is 167 mm wide, the ZX80 218 mm, and each fills about 95% of its drawing's width
+  const TV_MM = 320, ZX81_DRAWN_MM = 167 / (1528 / 1600), ZX80_DRAWN_MM = 218 / (1320 / 1390);
   function placeTV(x, y, w) {
     put('.tv81', x, y, w, w * 410 / 500);
     const s = w / 500, slot = q('.slot81');
@@ -241,10 +244,12 @@ const Desk81 = (() => {
     if (is80()) return layout80(W, H, portrait, phoneWide);
     if (!portrait && !phoneWide) {
       const sh = 70; layoutShelf(sh);
-      // the ZX81 as big as leaves room for the printer and the RAM pack behind it
-      const zw = Math.min(560, (H - sh - 20) / 1.585, W * .4), k = zw / 450, zx = W - zw - 24, zy = H - zw - 8;
+      // the television and the ZX81 to the same scale as in life; the ZX81 as big as that and the room for the printer
+      // and the RAM pack behind it allow
+      const cw = pcColumn('.manual81', H, sh), tx = cw + 30, r = TV_MM / ZX81_DRAWN_MM;
+      const zw = Math.min((W - tx - 44) / (1 + r), (H - sh - 20) / 1.585, (H - sh - 24) * 500 / 410 / r), k = zw / 450, zx = W - zw - 24, zy = H - zw - 8;
       placeZX81(zx, zy, zw);
-      const cw = pcColumn('.manual81', H, sh), tx = cw + 30, tw = Math.min(zx - tx - 20, (H - sh - 24) * 500 / 410);
+      const tw = zw * r;
       placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
       placeFlat('.printer81', zx + zw - 262 * k, zy - 262 * k, 250 * k);
     } else if (portrait) {
@@ -285,9 +290,10 @@ const Desk81 = (() => {
     const ar = AR(), rot = (sel, x, y, w, len) => { put(sel, x, y, w, len); Object.assign(q(sel + ' .rot').style, { left: (w - len) / 2 + 'px', top: (len - w) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' }); };
     if (!portrait && !phoneWide) {
       const sh = 70; layoutShelf(sh);
-      const zw = Math.min(620, (H - sh - 16) / ar, W * .42), zx = W - zw - 24, zy = H - zw * ar - 8;
+      const cw = pcColumn('.manual80', H, sh), tx = cw + 30, r = TV_MM / ZX80_DRAWN_MM; // to scale, as the ZX81's desk
+      const zw = Math.min((W - tx - 44) / (1 + r), (H - sh - 16) / ar, (H - sh - 24) * 500 / 410 / r), zx = W - zw - 24, zy = H - zw * ar - 8;
       placeZX81(zx, zy, zw);
-      const cw = pcColumn('.manual80', H, sh), tx = cw + 30, tw = Math.min(zx - tx - 20, (H - sh - 24) * 500 / 410);
+      const tw = zw * r;
       placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
     } else if (portrait) {
       const sh = 40; layoutShelf(sh);
