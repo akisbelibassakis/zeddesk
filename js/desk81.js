@@ -284,7 +284,7 @@ const Desk81 = (() => {
     const midTop = sh + Math.max(8, (H - sh - (th + ph + paperRoom * .3 * s)) / 2), tvx = tx + (zx - tx - 20 - tw) / 2;
     placeTV(tvx, midTop, tw);
     placeFlat('.printer81', tvx + (tw - pw) / 2, midTop + th + paperRoom * .3 * s, pw);
-    placeZoom(zx, zy);
+    placeZoom(zx, zy, zw);
   }
   const flatRecorder = () => { q('.rec81 .rot').style.transform = ''; Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' }); };
   // ---- the zoom: the machine brought up close, big enough to type on, beside the television; the rest put away ----
@@ -298,10 +298,14 @@ const Desk81 = (() => {
     el.classList.add('anim'); clearTimeout(animT); animT = setTimeout(() => { animT = 0; el.classList.remove('anim'); }, 1300);
     layout();
   };
-  function placeZoom(zx, zy) {
-    Object.assign(zoomBtn.style, { left: zx - 46 + 'px', top: zy + 'px' });
-    zoomBtn.textContent = zoomed ? '\u2212' : '+';
-    zoomBtn.dataset.tip = zoomed ? 'Back to the desk' : 'Bring the computer up close';
+  // the button is a magnifying glass lying on the desk, left of the computer's front; up close it lies in the corner
+  zoomBtn.innerHTML = `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="mgl81" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#cfe3ef" stop-opacity=".35"/><stop offset="1" stop-color="#8fb0c4" stop-opacity=".45"/></radialGradient></defs>
+    <g filter="drop-shadow(3px 6px 5px rgba(0,0,0,.6))"><rect x="70" y="66" width="16" height="52" rx="6" fill="#1b1b1d" transform="rotate(-45 78 92)"/><circle cx="48" cy="48" r="38" fill="url(#mgl81)" stroke="#2a2a2c" stroke-width="8"/><circle cx="48" cy="48" r="34" fill="none" stroke="#9a9a9f" stroke-width="1.5"/><path d="M28 34 Q36 22 50 20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/></g></svg>`;
+  const MAG = 145;
+  function placeZoom(zx, zy, zh) {
+    const W = innerWidth, H = innerHeight;
+    Object.assign(zoomBtn.style, zoomed ? { left: '18px', top: H - MAG - 14 + 'px' } : { left: zx - MAG - 24 + 'px', top: zy + zh - MAG - 6 + 'px' });
+    zoomBtn.dataset.tip = zoomed ? 'Back to the desk' : 'Look closer';
     zoomBtn.setAttribute('aria-label', zoomBtn.dataset.tip);
   }
   // up close: the television and the machine alone, still to the same scale as each other, as big as the window allows
@@ -311,7 +315,7 @@ const Desk81 = (() => {
     const zw = M * s, tw = TV_MM * s, x0 = (W - (tw + 40 + zw)) / 2, zx = x0 + tw + 40, zy = H - zw * ar - 12;
     placeZX81(zx, zy, zw);
     placeTV(x0, Math.max(14, zy + zw * ar - tw * 410 / 500), tw);   // standing on the same desk line as the computer
-    placeZoom(zx, zy);
+    placeZoom(zx, zy, zw * ar);
   }
   function layout() {
     if (el.hidden) return;
@@ -369,7 +373,7 @@ const Desk81 = (() => {
       if (zoomed) { pcZoom(W, H, sh); return; }
       const { zw, zx } = pcDesk('.manual80', ZX80_DRAWN_MM, ar, W, H, sh);
       placeZX81(zx, H - zw * ar - 8, zw);
-      placeZoom(zx, H - zw * ar - 8);
+      placeZoom(zx, H - zw * ar - 8, zw * ar);
     } else if (portrait) {
       const sh = 40; layoutShelf(sh);
       const rowh = 54, kk = Math.min(1, (H - sh - 12 - rowh) / ((W - 8) * 410 / 500 + (W - 8) * ar));
