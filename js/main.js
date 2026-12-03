@@ -403,8 +403,8 @@ function showMachine() {
     return;
   }
   if (!Desk81.el.hidden) Desk81.hide();
-  zx.printer = model === '48'; // the 48K's desk has the ZX Printer
-  Desk48.setOn(model === '48');
+  zx.printer = model === '48' || model === 'plus'; // the 48K's and the Spectrum+'s desks have the ZX Printer
+  Desk48.setOn(model === '48' || model === 'plus', model);
   // the +3 takes disks: the tape comes out of the recorder (which leaves the desk) and the rack shows the disks
   if (noTapes() && zx.tape) { zx.tape = null; renderTapeBlocks(); }
   if (typeof useShelf === 'function') useShelf(mediaKind());
