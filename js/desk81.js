@@ -227,11 +227,14 @@ const Desk81 = (() => {
     // the rack and the recorder side by side at the top, the manual under them
     const manMM = MAN_MM[manual], GAP = 8, colMM = Math.max(RACK_MM + GAP + RACK_MM * REC_W, manMM);
     const colHMM = Math.max(RACK_MM * rackR, RACK_MM * REC_LEN) + manMM * manR;
-    const s = Math.min((W - 88) / (colMM + TV_MM + machMM), (H - sh - 54) / colHMM, (H - sh - 20) / (machMM * tall), (H - sh - 24) / (TV_MM * 410 / 500));
-    const cw = colMM * s, rw = RACK_MM * s, mw = manMM * s, manH = mw * manR, len = rw * REC_LEN, recW = rw * REC_W;
-    const pairW = rw + GAP * s + recW, px = 14 + (cw - pairW) / 2;
+    // the rack, the recorder and the manual at 80% of the scale of the television and the machine (the owner's rule:
+    // at true scale they would leave the computer too small to use)
+    const C = .8;
+    const s = Math.min((W - 88) / (colMM * C + TV_MM + machMM), (H - sh - 54) / (colHMM * C), (H - sh - 20) / (machMM * tall), (H - sh - 24) / (TV_MM * 410 / 500));
+    const c = s * C, cw = colMM * c, rw = RACK_MM * c, mw = manMM * c, manH = mw * manR, len = rw * REC_LEN, recW = rw * REC_W;
+    const pairW = rw + GAP * c + recW, px = 14 + (cw - pairW) / 2;
     placeRack(px, sh + 16, rw);
-    put('.rec81', px + rw + GAP * s, sh + 16, recW, len);
+    put('.rec81', px + rw + GAP * c, sh + 16, recW, len);
     Object.assign(q('.rec81 .rot').style, { left: (recW - len) / 2 + 'px', top: (len - recW) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' });
     placeFlat(manual, 14 + (cw - mw) / 2, H - manH - 14, mw);
     const zw = machMM * s, tw = TV_MM * s, zx = W - zw - 24, tx = cw + 30;
