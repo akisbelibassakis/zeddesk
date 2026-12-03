@@ -23,6 +23,8 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - ROMs shipped with credit (Nine Tiles / Amstrad permission). QL comes in 2.1, with the Minerva ROM.
 - Timeline shows only on the first visit (localStorage `zxTimelineSeen`), then straight to the last machine; F12 / shelf sign reopens it.
 - One box per model, to scale; Interface 1 + Microdrive boxes stacked (no gap).
+- ZX80/ZX81 desk on a PC: everything to one real scale (`pcDesk` in desk81.js: TV 320 mm, ZX81 167, ZX80 218, rack 110,
+  manuals 150/210); rack and recorder (on its side) side by side at top left, manual under them. Phones keep big TV/keyboard.
 - ZX80/ZX81 desk: cream "Monovision 12" B&W TV; ZX81 has RAM pack (click to remove) and ZX Printer (paper tears off as PNG).
 - Each machine has its own booklet styled like its original manual (ZX81: Arial, "Chapter N - Title", Summary;
   ZX80: Helvetica Light, CHAPTER + big numeral, running heads). Opening page = quick-start instructions.
