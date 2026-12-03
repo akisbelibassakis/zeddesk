@@ -187,3 +187,9 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 .book:is([data-book="zx80"], [data-book="zx81"]) .toc i { float: right; font-style: normal; font-size: 0; }
 .book:is([data-book="zx80"], [data-book="zx81"]) .toc i b { font-size: 13.5px; font-weight: inherit; }
 .book[data-book="zx80"] .toc i b { font-size: 14px; }
+/* the zoom button beside the computer (PC): up close, the rack, the recorder, the manual and the printer are put away */
+#desk81 .zoom81 { display: none; position: absolute; z-index: 4; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #e8e2d2;
+  background: rgba(30,22,16,.75); color: #f4efe2; font: bold 22px/1 Arial, sans-serif; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+#desk81 .zoom81:hover { background: rgba(60,44,32,.9); }
+#desk81.pc .zoom81 { display: block; }
+#desk81.zoomed :is(.rackwrap81, .rec81, .manual81, .manual80, .printer81) { display: none !important; }

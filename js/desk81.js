@@ -217,7 +217,7 @@ const Desk81 = (() => {
     rack.style.setProperty('--P', w / 2.6 + 'px');
   }
   function placeFlat(s, x, y, w) { put(s, x, y, w); }
-  // PC: everything on the desk to one scale, as in life. At the left: the tape rack (a little wider than a cassette)
+  // PC, the ZX80's desk: everything to one scale, as in life. At the left: the tape rack (a little wider than a cassette)
   // and the recorder on its side (its cassette door, 186 of its 340 units, as wide as the rack) side by side, the manual
   // under them; then the television and the machine. The scale is the biggest at which it all fits the window.
   const RACK_MM = 110, MAN_MM = { '.manual81': 150, '.manual80': 210 }, REC_LEN = .95 * 340 / 186, REC_W = REC_LEN * 240 / 340;
@@ -241,21 +241,64 @@ const Desk81 = (() => {
     placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
     return { zw, zx };
   }
+  // the ZX81's PC desk: the column holds the rack (top) and the manual (bottom); behind the ZX81 the printer stands beside
+  // the RAM pack and the recorder lies flat behind them. To one scale, the rack, the recorder and the manual at 80%
+  function pcDesk81(W, H, sh) {
+    placeRack(0, 0, 100); const rackR = q('.rackwrap81').offsetHeight / 100;
+    placeFlat('.manual81', 0, 0, 100); const manR = q('.manual81').offsetHeight / 100;
+    placeFlat('.printer81', 0, 0, 100); const prR = q('.printer81').offsetHeight / 100;
+    const C = .8, M = ZX81_DRAWN_MM, man = MAN_MM['.manual81'], recL = RACK_MM * REC_LEN, recH = recL * 240 / 340;
+    const prW = M * .52, packH = M * .4 * .42;
+    const stackMM = M + Math.max(packH, prW * prR) + recH * C + 4;
+    const colMM = Math.max(RACK_MM, man) * C, colHMM = (RACK_MM * rackR + man * manR) * C;
+    const s = Math.min((W - 88) / (colMM + TV_MM + M), (H - sh - 40) / colHMM, (H - sh - 16) / stackMM, (H - sh - 24) / (TV_MM * 410 / 500));
+    const c = s * C, cw = colMM * s, rw = RACK_MM * c, mw = man * c;
+    placeRack(14 + (cw - rw) / 2, sh + 16, rw);
+    placeFlat('.manual81', 14 + (cw - mw) / 2, H - mw * manR - 14, mw);
+    const zw = M * s, zx = W - zw - 24, zy = H - zw - 8;
+    placeZX81(zx, zy, zw);
+    const pw = prW * s, ph = pw * prR; placeFlat('.printer81', zx + zw * .02, zy - ph + zw * .02, pw);
+    const top = zy - Math.max(packH * s, ph) - 2, lw = recL * c, lh = recH * c;
+    flatRecorder(); put('.rec81', zx + (zw - lw) / 2, top - lh, lw, lh);
+    const tx = cw + 30, tw = TV_MM * s;
+    placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
+    placeZoom(zx, zy);
+  }
+  const flatRecorder = () => { q('.rec81 .rot').style.transform = ''; Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' }); };
+  // ---- the zoom: the machine brought up close, big enough to type on, beside the television; the rest put away ----
+  let zoomed = false;
+  const zoomBtn = document.createElement('button');
+  zoomBtn.className = 'zoom81';
+  el.appendChild(zoomBtn);
+  zoomBtn.onclick = () => { zoomed = !zoomed; layout(); };
+  function placeZoom(zx, zy) {
+    Object.assign(zoomBtn.style, { left: zx - 46 + 'px', top: zy + 'px' });
+    zoomBtn.textContent = zoomed ? '\u2212' : '+';
+    zoomBtn.dataset.tip = zoomed ? 'Back to the desk' : 'Bring the computer up close';
+    zoomBtn.setAttribute('aria-label', zoomBtn.dataset.tip);
+  }
+  function pcZoom(W, H, sh) {
+    const ar = AR(), tall = is80() ? ar : 1 + .4 * .42;  // the ZX81 with its RAM pack behind it
+    const zw = Math.min((H - sh - 24) / tall, W * .55), zx = W - zw - 24, zy = H - zw * ar - 8;
+    placeZX81(zx, zy, zw);
+    const tw = Math.min(zx - 60, (H - sh - 24) * 500 / 410);
+    placeTV(20 + (zx - 60 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2), tw);
+    placeZoom(zx, zy);
+  }
   function layout() {
     if (el.hidden) return;
     const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;
     el.className = portrait ? 'portrait' : phoneWide ? 'landscape' : 'pc';
     if (!zx81.ramPack) el.classList.add('nopack');
     el.classList.toggle('m80', is80());
+    el.classList.toggle('zoomed', zoomed && !portrait && !phoneWide);
     if (is80()) return layout80(W, H, portrait, phoneWide);
     if (!portrait && !phoneWide) {
       const sh = 70; layoutShelf(sh);
       // the television and the ZX81 to the same scale as in life; the ZX81 as big as that and the room for the printer
       // and the RAM pack behind it allow
       // the ZX81 with the printer and the RAM pack behind it: 1.585 times as tall as wide
-      const { zw, zx } = pcDesk('.manual81', ZX81_DRAWN_MM, 1.585, W, H, sh), k = zw / 450, zy = H - zw - 8;
-      placeZX81(zx, zy, zw);
-      placeFlat('.printer81', zx + zw - 262 * k, zy - 262 * k, 250 * k);
+      if (zoomed) pcZoom(W, H, sh); else pcDesk81(W, H, sh);
     } else if (portrait) {
       const sh = 40; layoutShelf(sh);
       const rowh = 54, kk = Math.min(1, (H - sh - 12 - rowh) / ((W - 8) * 410 / 500 + (W - 8) * 1.17));
@@ -294,8 +337,10 @@ const Desk81 = (() => {
     const ar = AR(), rot = (sel, x, y, w, len) => { put(sel, x, y, w, len); Object.assign(q(sel + ' .rot').style, { left: (w - len) / 2 + 'px', top: (len - w) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' }); };
     if (!portrait && !phoneWide) {
       const sh = 70; layoutShelf(sh);
+      if (zoomed) { pcZoom(W, H, sh); return; }
       const { zw, zx } = pcDesk('.manual80', ZX80_DRAWN_MM, ar, W, H, sh);
       placeZX81(zx, H - zw * ar - 8, zw);
+      placeZoom(zx, H - zw * ar - 8);
     } else if (portrait) {
       const sh = 40; layoutShelf(sh);
       const rowh = 54, kk = Math.min(1, (H - sh - 12 - rowh) / ((W - 8) * 410 / 500 + (W - 8) * ar));
