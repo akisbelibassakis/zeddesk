@@ -375,7 +375,7 @@ const Desk81 = (() => {
   }
   function placePhoneMag(portrait) {
     const t = q('.tv81'), tw = parseFloat(t.style.width), tl = parseFloat(t.style.left), tt = parseFloat(t.style.top), th = tw * 410 / 500;
-    let m = zoomed ? zoomMag : portrait && phoneMag;
+    let m = zoomed ? zoomMag : phoneMag;
     if (!m && !zoomed && !portrait && innerHeight - (tt + th) >= 44) { const size = Math.min(70, innerHeight - tt - th - 6); m = { x: tl + 8, y: tt + th + 3, size }; }
     if (!m) { const size = Math.max(40, tw * .13); m = { x: Math.max(6, tl + tw * .1), y: tt + th * .87 - size / 2, size }; }
     Object.assign(zoomBtn.style, { width: m.size + 'px', height: m.size + 'px', left: m.x + 'px', top: m.y + 'px' });
@@ -385,6 +385,7 @@ const Desk81 = (() => {
   function layout() {
     if (el.hidden) return;
     for (const e of el.querySelectorAll('.tv81, .zx81, .zx80m')) e.style.clipPath = '';
+    phoneMag = null;
     layoutDesk();
     const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;
     if (portrait || phoneWide) { if (zoomed) phoneZoom(W, H, portrait, portrait ? 40 : 34); placePhoneMag(portrait); }
@@ -423,20 +424,22 @@ const Desk81 = (() => {
       phoneMag = { x: px + h2 * (340 + 460) / 240 + 16, y: y2 + h2 * .1, size: h2 * .8 };
     } else {
       const sh = 34; layoutShelf(sh);
-      const cw = Math.max(70, W * .11), zw = (H - sh - 8) / 1.26, zy = H - zw - 4;
-      const tw = Math.min(W - zw - cw - 24, (H - sh - 8) * 500 / 410), th = tw * 410 / 500;
+      // the TV at the left, the ZX81 at the right (the printer behind it beside the RAM pack); between them two columns:
+      // the rack over the manual, and the recorder with the magnifying glass under it
+      const tall = 1 + PACK_W * .42, zw = (H - sh - 8) / tall, zy = H - zw - 4, zx = W - zw - 4;
+      const tw = Math.min(W - zw - 200, (H - sh - 8) * 500 / 410), th = tw * 410 / 500;
       placeTV(4, sh + 4 + (H - sh - 8 - th) / 2, tw);
-      placeZX81(W - zw - 4, zy, zw);
-      const items = [['rack', 120 / 190 * .87], ['rec', 340 / 240], ['.manual81', 301 / 400], ['.printer81', 460 / 240]];
-      const tot = items.reduce((t, [, r]) => t + cw / r, 0) + 6 * items.length, f = Math.min(1, (H - sh - 8) / tot);
-      let y = sh + 4;
-      const cx = tw + 10, w = cw * f;
-      for (const [s, r] of items) {
-        if (s === 'rack') placeRack(cx + (cw - w) / 2, y, w);
-        else if (s === 'rec') { q('.rec81 .rot').style.transform = ''; Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' }); put('.rec81', cx + (cw - w) / 2, y, w, w / r); }
-        else placeFlat(s, cx + (cw - w) / 2, y, w);
-        y += w / r + 6;
-      }
+      placeZX81(zx, zy, zw);
+      const x0 = tw + 12, cw = (zx - 8 - x0 - 8) / 2;
+      placeRack(0, 0, 100); const rr = q('.rackwrap81').offsetHeight / 100;
+      placeFlat('.manual81', 0, 0, 100); const mr = q('.manual81').offsetHeight / 100;
+      const room = H - sh - 8 - 8, f = Math.min(1, room / (cw * (rr + mr))), w = cw * f;
+      placeRack(x0 + (cw - w) / 2, sh + 4, w);
+      placeFlat('.manual81', x0 + (cw - w) / 2, H - 4 - w * mr, w);
+      const lh = cw * 240 / 340; flatRecorder(); put('.rec81', x0 + cw + 8, sh + 4, cw, lh);
+      const mag = Math.min(cw * .8, 70); phoneMag = { x: x0 + cw + 8 + (cw - mag) / 2, y: sh + 4 + lh + 14, size: mag };
+      placeFlat('.printer81', 0, 0, 100); const pr = q('.printer81').offsetHeight / 100;
+      const pw = Math.min(zw * PACK_X - 4, (zy - sh - 2) / pr); placeFlat('.printer81', zx + 2, zy - pw * pr + zw * .02, pw);
     }
   }
   // the ZX80's desk: no RAM pack or printer; the landscape manual stands behind the computer (PC), or beside the
@@ -467,20 +470,23 @@ const Desk81 = (() => {
       phoneMag = { x, y: gy + (gh - g) / 2 + g * .1, size: g * .8 };
     } else {
       const sh = 34; layoutShelf(sh);
-      const cw = Math.max(80, W * .12), zh = H - sh - 8, zw = zh / ar, zy = sh + 4;
-      const tw = Math.min(W - zw - cw - 24, (H - sh - 8) * 500 / 410), th = tw * 410 / 500;
+      // the TV at the left, the ZX80 at the right; between them the rack and the recorder on its side side by side, the
+      // magnifying glass under the recorder, and the manual across the bottom (as big as the space allows)
+      const zh = H - sh - 8, zw = zh / ar, zx = W - zw - 4;
+      const tw = Math.min(W - zw - 200, (H - sh - 8) * 500 / 410), th = tw * 410 / 500;
       placeTV(4, sh + 4 + (H - sh - 8 - th) / 2, tw);
-      placeZX81(W - zw - 4, zy, zw);
-      const items = [['rack', 120 / 190 * .87], ['rec', 340 / 240], ['.manual80', 1287 / 910]];
-      const tot = items.reduce((t, [, r]) => t + cw / r, 0) + 6 * items.length, f = Math.min(1, (H - sh - 8) / tot);
-      let y = sh + 4;
-      const cx = tw + 10, w = cw * f;
-      for (const [sel, r] of items) {
-        if (sel === 'rack') placeRack(cx + (cw - w) / 2, y, w);
-        else if (sel === 'rec') { q('.rec81 .rot').style.transform = ''; Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' }); put('.rec81', cx + (cw - w) / 2, y, w, w / r); }
-        else placeFlat(sel, cx + (cw - w) / 2, y, w);
-        y += w / r + 6;
-      }
+      placeZX81(zx, sh + 4, zw);
+      const x0 = tw + 12, rw2 = zx - 8 - x0, cw = (rw2 - 8) / 2;
+      placeRack(0, 0, 100); const rr = q('.rackwrap81').offsetHeight / 100;
+      placeFlat('.manual80', 0, 0, 100); const mr = q('.manual80').offsetHeight / 100;
+      const room = H - sh - 8, manW = Math.min(rw2, room * .48 / mr), manH = manW * mr, top = room - manH - 8;
+      placeFlat('.manual80', x0 + (rw2 - manW) / 2, H - 4 - manH, manW);
+      const w = Math.min(cw, top / rr); placeRack(x0 + (cw - w) / 2, sh + 4, w);
+      const rw = Math.min(cw, top * 240 / 340), len = rw * 340 / 240, rx = x0 + cw + 8 + (cw - rw) / 2;
+      put('.rec81', rx, sh + 4, rw, len);
+      Object.assign(q('.rec81 .rot').style, { left: (rw - len) / 2 + 'px', top: (len - rw) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' });
+      const free = top - len - 8, mag = Math.min(cw * .8, 70, free);
+      phoneMag = mag >= 36 ? { x: x0 + cw + 8 + (cw - mag) / 2, y: sh + 4 + len + 8 + (free - mag) / 2, size: mag } : null;
     }
   }
   addEventListener('resize', layout);
