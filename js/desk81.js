@@ -241,25 +241,29 @@ const Desk81 = (() => {
     placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
     return { zw, zx };
   }
-  // the ZX81's PC desk: the column holds the rack (top) and the manual (bottom); behind the ZX81 the printer stands beside
-  // the RAM pack and the recorder lies flat behind them. To one scale, the rack, the recorder and the manual at 80%
+  // the ZX81's PC desk: the column holds the rack (top), the ZX Printer at its real size (about 140 mm wide: its paper is
+  // 100 mm; the case is 400 of the drawing's 460 units) and the manual (bottom); the recorder lies flat behind the
+  // ZX81 and its RAM pack. To one scale, the rack, the recorder and the manual at 80%
+  const PRINTER_DRAWN_MM = 140 * 460 / 400;
   function pcDesk81(W, H, sh) {
     placeRack(0, 0, 100); const rackR = q('.rackwrap81').offsetHeight / 100;
     placeFlat('.manual81', 0, 0, 100); const manR = q('.manual81').offsetHeight / 100;
     placeFlat('.printer81', 0, 0, 100); const prR = q('.printer81').offsetHeight / 100;
-    const C = .8, M = ZX81_DRAWN_MM, man = MAN_MM['.manual81'], recL = RACK_MM * REC_LEN, recH = recL * 240 / 340;
-    const prW = M * .52, packH = M * .4 * .42;
-    const stackMM = M + Math.max(packH, prW * prR) + recH * C + 4;
-    const colMM = Math.max(RACK_MM, man) * C, colHMM = (RACK_MM * rackR + man * manR) * C;
-    const s = Math.min((W - 88) / (colMM + TV_MM + M), (H - sh - 40) / colHMM, (H - sh - 16) / stackMM, (H - sh - 24) / (TV_MM * 410 / 500));
-    const c = s * C, cw = colMM * s, rw = RACK_MM * c, mw = man * c;
+    const C = .8, M = ZX81_DRAWN_MM, P = PRINTER_DRAWN_MM, man = MAN_MM['.manual81'], recL = RACK_MM * REC_LEN, recH = recL * 240 / 340;
+    const packH = M * .4 * .42, paperRoom = P * .22;   // room above the printer for its paper
+    const stackMM = M + packH + recH * C + 4;
+    const colMM = Math.max(RACK_MM * C, man * C, P), colHMM = (RACK_MM * rackR + man * manR) * C + P * prR + paperRoom;
+    const s = Math.min((W - 88) / (colMM + TV_MM + M), (H - sh - 50) / colHMM, (H - sh - 16) / stackMM, (H - sh - 24) / (TV_MM * 410 / 500));
+    const c = s * C, cw = colMM * s, rw = RACK_MM * c, mw = man * c, manH = mw * manR;
     placeRack(14 + (cw - rw) / 2, sh + 16, rw);
-    placeFlat('.manual81', 14 + (cw - mw) / 2, H - mw * manR - 14, mw);
+    const rackB = sh + 16 + rw * rackR;
+    placeFlat('.manual81', 14 + (cw - mw) / 2, H - manH - 14, mw);
+    const pw = P * s, ph = pw * prR, gap = H - 14 - manH - rackB;   // the printer in the middle of the gap, its paper above it
+    placeFlat('.printer81', 14 + (cw - pw) / 2, rackB + paperRoom * s + (gap - ph - paperRoom * s) / 2, pw);
     const zw = M * s, zx = W - zw - 24, zy = H - zw - 8;
     placeZX81(zx, zy, zw);
-    const pw = prW * s, ph = pw * prR; placeFlat('.printer81', zx + zw * .02, zy - ph + zw * .02, pw);
-    const top = zy - Math.max(packH * s, ph) - 2, lw = recL * c, lh = recH * c;
-    flatRecorder(); put('.rec81', zx + (zw - lw) / 2, top - lh, lw, lh);
+    const lw = recL * c, lh = recH * c;
+    flatRecorder(); put('.rec81', zx + (zw - lw) / 2, zy - packH * s - 4 - lh, lw, lh);
     const tx = cw + 30, tw = TV_MM * s;
     placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
     placeZoom(zx, zy);

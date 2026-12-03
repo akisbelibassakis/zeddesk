@@ -24,8 +24,8 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - Timeline shows only on the first visit (localStorage `zxTimelineSeen`), then straight to the last machine; F12 / shelf sign reopens it.
 - One box per model, to scale; Interface 1 + Microdrive boxes stacked (no gap).
 - ZX80/ZX81 desk on a PC: everything to one real scale (`pcDesk` in desk81.js: TV 320 mm, ZX81 167, ZX80 218, rack 110,
-  manuals 150/210; rack, recorder and manual drawn at 80% of that scale); ZX80: rack and recorder (on its side) side by side at top left, manual under them. ZX81: rack + manual in the column,
-  printer beside the RAM pack, recorder flat behind them. A zoom button (PC) brings the machine up close. Phones keep big TV/keyboard.
+  manuals 150/210; rack, recorder and manual drawn at 80% of that scale); ZX80: rack and recorder (on its side) side by side at top left, manual under them. ZX81: column = rack, ZX Printer at
+  real size (~140 mm, est.), manual; recorder flat behind the machine. A zoom button (PC) brings the machine up close. Phones keep big TV/keyboard.
 - ZX80/ZX81 desk: cream "Monovision 12" B&W TV; ZX81 has RAM pack (click to remove) and ZX Printer (paper tears off as PNG).
 - Each machine has its own booklet styled like its original manual (ZX81: Arial, "Chapter N - Title", Summary;
   ZX80: Helvetica Light, CHAPTER + big numeral, running heads). Opening page = quick-start instructions.
