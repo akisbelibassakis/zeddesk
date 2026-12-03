@@ -199,9 +199,12 @@ const Desk81 = (() => {
   }
   // the ZX81 (square drawing) at x, y, w wide, with its RAM pack standing in the back
   const is80 = () => model === 'zx80', AR = () => (is80() ? 1700 / 1390 : 1); // the machine drawing's height / width
+  // the 16K RAM pack: about 90 mm wide (from a photo of one in a ZX81: about half the ZX81's 167 mm), its right side
+  // near the ZX81's right edge
+  const PACK_W = .52, PACK_X = .44;
   function placeZX81(x, y, w) {
     put(is80() ? '.zx80m' : '.zx81', x, y, w, w * AR());
-    put('.pack81', x + w * .56, y - w * .4 * .42 + w * .006, w * .4, w * .4 * .42);
+    put('.pack81', x + w * PACK_X, y - w * PACK_W * .42 + w * .006, w * PACK_W, w * PACK_W * .42);
   }
   // real sizes, for the PC desk: a 12-inch portable is about 320 mm wide (its 12-inch tube shows about 235 x 178 mm, the
   // opening in the drawing); the ZX81 is 167 mm wide, the ZX80 218 mm, and each fills about 95% of its drawing's width
@@ -241,16 +244,16 @@ const Desk81 = (() => {
     placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
     return { zw, zx };
   }
-  // the ZX81's PC desk: the column holds the rack (top), the ZX Printer at its real size (about 140 mm wide: its paper is
-  // 100 mm; the case is 400 of the drawing's 460 units) and the manual (bottom); the recorder lies flat behind the
+  // the ZX81's PC desk: the column holds the rack (top), the ZX Printer at its real size (about 160 mm wide, from a
+  // photo of one beside a ZX81; the case is 400 of the drawing's 460 units) and the manual (bottom); the recorder lies flat behind the
   // ZX81 and its RAM pack. To one scale, the rack, the recorder and the manual at 80%
-  const PRINTER_DRAWN_MM = 140 * 460 / 400;
+  const PRINTER_DRAWN_MM = 160 * 460 / 400;
   function pcDesk81(W, H, sh) {
     placeRack(0, 0, 100); const rackR = q('.rackwrap81').offsetHeight / 100;
     placeFlat('.manual81', 0, 0, 100); const manR = q('.manual81').offsetHeight / 100;
     placeFlat('.printer81', 0, 0, 100); const prR = q('.printer81').offsetHeight / 100;
     const C = .8, M = ZX81_DRAWN_MM, P = PRINTER_DRAWN_MM, man = MAN_MM['.manual81'], recL = RACK_MM * REC_LEN, recH = recL * 240 / 340;
-    const packH = M * .4 * .42, paperRoom = P * .22;   // room above the printer for its paper
+    const packH = M * PACK_W * .42, paperRoom = P * .22;   // room above the printer for its paper
     const stackMM = M + packH + recH * C + 4;
     const colMM = Math.max(RACK_MM * C, man * C, P), colHMM = (RACK_MM * rackR + man * manR) * C + P * prR + paperRoom;
     const s = Math.min((W - 88) / (colMM + TV_MM + M), (H - sh - 50) / colHMM, (H - sh - 16) / stackMM, (H - sh - 24) / (TV_MM * 410 / 500));
@@ -282,7 +285,7 @@ const Desk81 = (() => {
     zoomBtn.setAttribute('aria-label', zoomBtn.dataset.tip);
   }
   function pcZoom(W, H, sh) {
-    const ar = AR(), tall = is80() ? ar : 1 + .4 * .42;  // the ZX81 with its RAM pack behind it
+    const ar = AR(), tall = is80() ? ar : 1 + PACK_W * .42;  // the ZX81 with its RAM pack behind it
     const zw = Math.min((H - sh - 24) / tall, W * .55), zx = W - zw - 24, zy = H - zw * ar - 8;
     placeZX81(zx, zy, zw);
     const tw = Math.min(zx - 60, (H - sh - 24) * 500 / 410);
@@ -310,10 +313,10 @@ const Desk81 = (() => {
       placeTV((W - tw) / 2, sh + 4, tw);
       placeZX81(zx, zy, zw);
       // left of the RAM pack: the rack and the manual as tall as the gap; above the pack: the recorder and the printer
-      const gy = sh + 4 + th + 6, gh = zy - gy - 6, px = zx + zw * .56, ph = zw * .4 * .42;
+      const gy = sh + 4 + th + 6, gh = zy - gy - 6, px = zx + zw * PACK_X, ph = zw * PACK_W * .42;
       placeRack(zx + 6, gy, gh * 120 / 190 * .87);
       placeFlat('.manual81', zx + 16 + gh * 120 / 190, gy, gh * 301 / 400);
-      const rh2 = Math.max(20, zy - ph - gy - 8), f = Math.min(1, (zw * .42) / ((340 / 240 + 460 / 240) * rh2 + 8));
+      const rh2 = Math.max(20, zy - ph - gy - 8), f = Math.min(1, (zw * (PACK_W + .02)) / ((340 / 240 + 460 / 240) * rh2 + 8));
       q('.rec81 .rot').style.transform = ''; put('.rec81', px, gy + rh2 * (1 - f), rh2 * f * 340 / 240, rh2 * f);
       Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' });
       placeFlat('.printer81', px + rh2 * f * 340 / 240 + 8, gy + rh2 * (1 - f), rh2 * f * 460 / 240);
