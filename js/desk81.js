@@ -213,13 +213,25 @@ const Desk81 = (() => {
     put('.rackwrap81', x, y, w);
     rack.style.setProperty('--P', w / 2.6 + 'px');
   }
-  // the recorder lying on its side: w across, its length (340/240 of that) down
-  function placeRecorder(x, y, w) {
-    const len = w * 340 / 240;
-    put('.rec81', x, y, w, len);
-    Object.assign(q('.rec81 .rot').style, { left: (w - len) / 2 + 'px', top: (len - w) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' });
-  }
   function placeFlat(s, x, y, w) { put(s, x, y, w); }
+  // PC: the column at the left, top to bottom: the tape rack, the recorder (flat, as it stands), the manual
+  function pcColumn(manual, H, sh) {
+    let cw = 160 * Math.min(1, innerWidth / 1400);
+    for (let i = 0; i < 2; i++) {
+      const rw = cw * .87;
+      placeRack(14 + (cw - rw) / 2, sh + 16, rw);
+      const rackH = q('.rackwrap81').offsetHeight;
+      placeFlat(manual, 14, 0, cw);
+      const manH = q(manual).offsetHeight, recH = cw * 240 / 340, need = rackH + recH + manH + 16 + 14 + 24;
+      if (need > H - sh && i === 0) { cw *= (H - sh) / need; continue; }
+      q(manual).style.top = H - manH - 14 + 'px';
+      const top = sh + 16 + rackH, gap = H - 14 - manH - top;
+      q('.rec81 .rot').style.transform = ''; Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' });
+      put('.rec81', 14, top + (gap - recH) / 2, cw, recH);
+      break;
+    }
+    return cw;
+  }
   function layout() {
     if (el.hidden) return;
     const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;
@@ -229,13 +241,11 @@ const Desk81 = (() => {
     if (is80()) return layout80(W, H, portrait, phoneWide);
     if (!portrait && !phoneWide) {
       const sh = 70; layoutShelf(sh);
-      const zw = Math.min(450, H - sh - 200, W * .34), k = zw / 450, zx = W - zw - 24, zy = H - zw - 8, cw = 150 * Math.min(1, W / 1400);
+      // the ZX81 as big as leaves room for the printer and the RAM pack behind it
+      const zw = Math.min(560, (H - sh - 20) / 1.585, W * .4), k = zw / 450, zx = W - zw - 24, zy = H - zw - 8;
       placeZX81(zx, zy, zw);
-      const tx = cw + 30, tw = Math.min(zx - tx - 20, (H - sh - 24) * 500 / 410);
+      const cw = pcColumn('.manual81', H, sh), tx = cw + 30, tw = Math.min(zx - tx - 20, (H - sh - 24) * 500 / 410);
       placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
-      placeRack(14 + (cw - cw * .87) / 2, sh + 20, cw * .87);
-      placeRecorder(14, H - cw * 340 / 240 - 14, cw);
-      placeFlat('.manual81', zx + 14 * k, zy - 250 * k, 150 * k);
       placeFlat('.printer81', zx + zw - 262 * k, zy - 262 * k, 250 * k);
     } else if (portrait) {
       const sh = 40; layoutShelf(sh);
@@ -275,14 +285,10 @@ const Desk81 = (() => {
     const ar = AR(), rot = (sel, x, y, w, len) => { put(sel, x, y, w, len); Object.assign(q(sel + ' .rot').style, { left: (w - len) / 2 + 'px', top: (len - w) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' }); };
     if (!portrait && !phoneWide) {
       const sh = 70; layoutShelf(sh);
-      const zw = Math.min(450, (H - sh - 120) / ar, W * .32), zx = W - zw - 24, zy = H - zw * ar - 8, cw = 150 * Math.min(1, W / 1400);
+      const zw = Math.min(620, (H - sh - 16) / ar, W * .42), zx = W - zw - 24, zy = H - zw * ar - 8;
       placeZX81(zx, zy, zw);
-      const tx = cw + 30, tw = Math.min(zx - tx - 20, (H - sh - 24) * 500 / 410);
+      const cw = pcColumn('.manual80', H, sh), tx = cw + 30, tw = Math.min(zx - tx - 20, (H - sh - 24) * 500 / 410);
       placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
-      placeRack(14 + (cw - cw * .87) / 2, sh + 20, cw * .87);
-      placeRecorder(14, H - cw * 340 / 240 - 14, cw);
-      const mw = Math.min(zw - 30, (zy - sh - 24) * 1287 / 910);
-      placeFlat('.manual80', zx + (zw - mw) / 2, sh + 12, mw);
     } else if (portrait) {
       const sh = 40; layoutShelf(sh);
       const rowh = 54, kk = Math.min(1, (H - sh - 12 - rowh) / ((W - 8) * 410 / 500 + (W - 8) * ar));
