@@ -38,7 +38,7 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - Each machine has its own booklet styled like its original manual (ZX81: Arial, "Chapter N - Title", Summary;
   ZX80: Helvetica Light, CHAPTER + big numeral, running heads). Opening page = quick-start instructions.
 
-- 48K desk (desk48.js, only model '48'; the other Spectrums keep room.css's grid): PC = everything real size (TV 380 mm, 48K 233 under the TV,
+- 48K, Spectrum+ (318 mm) and Microdrive ('if1': 48K + Interface 1 + Microdrive laid out as one group, no Datacorder) desk (desk48.js, models '48', 'plus', 'if1'; the other Spectrums keep room.css's grid): PC = everything real size (TV 380 mm, 48K 233 under the TV,
   rack 110, manual 150, Datacorder 201, ZX Printer case 160, Multiface 98, joystick ~108; the last two are estimates from photos), no 80%;
   left column rack over manual; right Datacorder over Multiface; beside the 48K the printer then the joystick; glass left of the 48K. The ZX Printer
   works on the 48K (port FB in spectrum.js, `zx.printer`). Phones: upright = TV, two rows of gadgets, keyboard (rows `ROW1`/`ROW2`);

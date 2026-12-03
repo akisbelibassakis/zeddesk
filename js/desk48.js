@@ -17,15 +17,19 @@ const Desk48 = (() => {
   prn.innerHTML = Art81.printerSvg([]).replace('<svg', '<svg preserveAspectRatio="none"').replace(/id="(\w+)"/g, 'id="$1-p48"').replace(/url\(#(\w+)\)/g, 'url(#$1-p48)');
   room.appendChild(prn);
   const printer = Printer.attach(prn);
-  let on = false, plus = false;   // plus: the Spectrum+ is on the desk (318 mm wide), else the 48K (233 mm)
+  // kind: the 48K (233 mm wide), the Spectrum+ (318 mm) or the 48K on the Interface 1 with its Microdrive beside it ('if1': the
+  // whole group, desk, is laid out as one thing; gf = its width in widths of the computer)
+  let on = false, plus = false, if1 = false, gf = 1;
 
   // ---- each thing is made a width in pixels; its height comes from its own drawing ----
   const SZ = {
     tv: w => { tv.style.setProperty('--W', w + 'px'); tv.style.setProperty('--tvw', w + 'px'); },
-    spec: w => { // the 48K is 11.3 key pitches wide, the Spectrum+ 17 (of its own, q)
+    // the computer's own width (the 48K is 11.3 key pitches wide, the Spectrum+ 17 of its own, q), and the whole group's
+    specCase: w => {
       if (plus) desk.style.setProperty('--q', w / 17 + 'px');
-      else { const p = w / 11.3; desk.style.setProperty('--p', p + 'px'); desk.style.setProperty('--q', p * 7.06 / 7.3 + 'px'); }
+      else { const p = w / 11.3; desk.style.setProperty('--p', p + 'px'); desk.style.setProperty('--P', p + 'px'); desk.style.setProperty('--q', p * 7.06 / 7.3 + 'px'); }
     },
+    spec: w => SZ.specCase(w / gf),
     rack: w => rack.style.setProperty('--P', w / 2.6 + 'px'),
     man: w => man.style.setProperty('--mh', w / .706 + 'px'),
     rec: w => { rec.style.fontSize = w / 330 + 'px'; },
@@ -38,7 +42,9 @@ const Desk48 = (() => {
   const ratio = (k, w = 1000) => { SZ[k](w); return EL[k].offsetHeight / w; }; // height / width, at a width (small things have paddings in pixels)
   const put = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
   // the case (desk) of the 48K has the reset button at its left: place the desk so that the computer itself is at x, y
-  const putSpec = (x, y) => put(desk, x - spec.offsetLeft, y - spec.offsetTop);
+  const putSpec = (x, y) => put(desk, x - spec.offsetLeft, y - spec.offsetTop);      // the computer itself at x, y
+  const putGroup = (x, y) => if1 ? put(desk, x, y) : putSpec(x, y);                // the computer with what stands beside it
+  const shown = k => getComputedStyle(EL[k]).display !== 'none';
 
   // ---- the magnifying glass: lies on the desk; a click brings the television and the 48K up close ----
   const glass = document.createElement('button');
@@ -58,29 +64,30 @@ const Desk48 = (() => {
   function pc(W, H, T) {
     const R = {}; for (const k of Object.keys(MM)) R[k] = ratio(k);
     const G = 8, GL = 16, GR = 16, COLL = 150, h = H - T;
-    const tvh = MM.tv * R.tv, sh = MM.spec * R.spec, left = COLL + GL + MM.tv / 2, right = Math.max(MM.tv / 2 + GR + MM.rec, MM.spec / 2 + G + PRN_CASE_W + G + MM.joy - 6);
+    const tvh = MM.tv * R.tv, sh = MM.spec * R.spec, left = COLL + GL + MM.tv / 2, right = Math.max(MM.tv / 2 + GR + (shown('rec') ? MM.rec : MM.mf), MM.spec / 2 + G + PRN_CASE_W + G + MM.joy - 6);
     const s = Math.min((W - 24) / (left + right), (h - 16) / (tvh + G + sh), (h - 16) / ((MM.rack * R.rack) + 10 + (MM.man * R.man)), 3.1);
     const cx = (W - (left + right) * s) / 2 + left * s;
     const top = T + Math.max(8, (h - (tvh + G + sh) * s) / 2), by = top + (tvh + G) * s, sb = by + sh * s;
     for (const k of Object.keys(MM)) SZ[k](MM[k] * s);
     put(tv, cx - MM.tv * s / 2, top);
-    putSpec(cx - MM.spec * s / 2, by);
+    putGroup(cx - MM.spec * s / 2, by);
     const x0 = cx - left * s;
     put(rack, x0 + (COLL - MM.rack) / 2 * s, top);
     put(man, x0 + (COLL - MM.man) / 2 * s, T + h - 8 - man.offsetHeight);
     const rx = cx + (MM.tv / 2 + GR) * s;
-    put(rec, rx, top);
-    put(mf, rx, top + rec.offsetHeight + 8 * s);
+    if (shown('rec')) put(rec, rx, top);
+    put(mf, rx, top + (shown('rec') ? rec.offsetHeight + 8 * s : 0));
     const px = cx + (MM.spec / 2 + G) * s;
     put(prn, px - PRN_CASE_L * s, sb - prn.offsetHeight * (1 - PRN_FOOT));
     put(joy, px + (PRN_CASE_W + G) * s, sb - joy.offsetHeight);
     // the glass lies left of the computer, in the gap before the manual (the Spectrum+ is wider, the gap smaller)
     const gap = (cx - MM.spec / 2 * s) - (x0 + COLL * s) - 24, gs = Math.max(44, Math.min(170, 58 * s, gap));
-    SZ.glass(gs);
-    put(glass, cx - MM.spec / 2 * s - gs - 12, sb - gs);
+    if (shown('rec')) { SZ.glass(gs); put(glass, cx - MM.spec / 2 * s - gs - 12, sb - gs); }
+    else { const g2 = Math.min(170, 58 * s); SZ.glass(g2); put(glass, rx + 12, top + mf.offsetHeight + 24 * s); }   // no Datacorder: under the Multiface
   }
   // rows of things of one height: each is as wide as its own drawing makes it at that height
-  const ROW1 = ['man', 'rack', 'rec'], ROW2 = ['prn', 'mf', 'joy', 'glass'], GAP = 6;
+  const ROWS1 = ['man', 'rack', 'rec'], ROW2 = ['prn', 'mf', 'joy', 'glass'], GAP = 6;
+  let ROW1 = ROWS1;      // without the Datacorder when it is not on the desk (the Microdrive machine has none)
   const rowF = (items, R) => items.reduce((a, k) => a + 1 / R[k], 0);
   // each thing is made the width at which its own height is h (small things have paddings in pixels, so a few tries), then
   // the row is centred in w; if it comes out too wide, h is made smaller
@@ -100,7 +107,7 @@ const Desk48 = (() => {
     }
     items.forEach((k, i) => { put(EL[k], x, y + (h - EL[k].offsetHeight) / 2); x += ws[i] + GAP; });
   }
-  const allR = () => { const R = {}; for (const k of [...ROW1, ...ROW2, 'tv', 'spec']) R[k] = ratioOf(k); return R; };
+  const allR = () => { ROW1 = ROWS1.filter(shown); const R = {}; for (const k of [...ROW1, ...ROW2, 'tv', 'spec']) R[k] = ratioOf(k); return R; };
   // the gadgets' heights depend a little on their widths (paddings in pixels): measure each again at about the width it gets
   function refine(R, w1, w2) {
     for (let i = 0; i < 2; i++) {
@@ -119,7 +126,7 @@ const Desk48 = (() => {
     const tvh = tw * R.tv, mh = tw * R.spec, h1 = h10 * f, h2 = h20 * f;
     SZ.tv(tw); SZ.spec(tw);
     put(tv, x0, T + 4);
-    putSpec(x0, T + h - 4 - mh);
+    putGroup(x0, T + h - 4 - mh);
     const y0 = T + 4 + tvh, gap = T + h - 4 - mh - y0, ry = y0 + (gap - h1 - h2 - GAP) / 2;
     placeRow(ROW1, R, x0, ry, h1, tw);
     placeRow(ROW2, R, x0, ry + h1 + GAP, h2, tw);
@@ -131,7 +138,7 @@ const Desk48 = (() => {
     SZ.tv(tw); SZ.spec(mw);
     const tvh = tw * R.tv, x0 = W - mw - 4;
     put(tv, 4, T + 4 + (h - 8 - tvh) / 2);
-    putSpec(x0, T + h - 4 - mh);
+    putGroup(x0, T + h - 4 - mh);
     const room = h - 8 - mh - GAP;
     let h1 = (mw - 2 * GAP) / rowF(ROW1, R), h2 = (mw - 3 * GAP) / rowF(ROW2, R);
     const k = Math.min(1, (room - GAP) / (h1 + h2)); h1 *= k; h2 *= k;
@@ -152,7 +159,7 @@ const Desk48 = (() => {
   }
   function phoneZoom(W, H, T, portrait) {
     const h = H - T;
-    SZ.tv(1000); SZ.spec(1000);
+    SZ.tv(1000); SZ.specCase(1000);
     const f1 = relRect(FR(), tv), k1 = relRect(KB(), spec);          // at 1000 px wide
     const fr = f1.w / f1.h, kr = k1.w / k1.h;
     let fw, fh, kw, kh, fx, fy, kx, ky, mag, mx, my;
@@ -170,7 +177,7 @@ const Desk48 = (() => {
     }
     // the television at the width that gives its frame fw, the computer at the one that gives its keyboard kw
     const tw = 1000 * fw / f1.w, sw = 1000 * kw / k1.w;
-    SZ.tv(tw); SZ.spec(sw);
+    SZ.tv(tw); SZ.specCase(sw);
     put(tv, fx - f1.l * tw / 1000, fy - f1.t * tw / 1000);
     putSpec(kx - k1.l * sw / 1000, ky - k1.t * sw / 1000);
     SZ.glass(mag); put(glass, mx, my);
@@ -185,7 +192,7 @@ const Desk48 = (() => {
     SZ.tv(MM.tv * s); SZ.spec(MM.spec * s);
     const top = (H - (tvh + G + sh) * s) / 2;
     put(tv, (W - MM.tv * s) / 2, top);
-    putSpec((W - MM.spec * s) / 2, top + (tvh + G) * s);
+    putGroup((W - MM.spec * s) / 2, top + (tvh + G) * s);
     const gs = Math.max(60, Math.min(170, 58 * s));
     SZ.glass(gs); put(glass, 18, H - gs - 14);
   }
@@ -197,10 +204,14 @@ const Desk48 = (() => {
   const shelfPx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shelf')) || 0;
   function layout() {
     if (!on) return;
+    // the Microdrive machine: the computer, the Interface 1's Microdrive and its cable are one group, so many computer widths wide
+    gf = 1; MM.spec = plus ? 318 : 233;
+    if (if1) { document.body.classList.add('d48'); SZ.specCase(1000); gf = desk.offsetWidth / 1000; MM.spec *= gf; }
     const W = room.clientWidth, H = room.clientHeight, T = shelfPx(), kind = phoneKind();
     clips = null;
     room.classList.toggle('zoomed', zoomed); document.body.classList.toggle('d48z', zoomed);
     room.dataset.kind = kind;
+    room.classList.toggle('clipz', zoomed && kind !== 'pc');   // up close on a phone the Microdrive is put away before the keyboard is placed
     glass.dataset.tip = zoomed ? 'Back to the desk' : 'Look closer'; glass.setAttribute('aria-label', glass.dataset.tip);
     if (kind === 'pc') (zoomed ? pcZoom : pc)(W, H, T);
     else if (zoomed) phoneZoom(W, H, T, kind === 'port');
@@ -249,19 +260,25 @@ const Desk48 = (() => {
     setTimeout(() => c.classList.add('on'), 1100);
     setTimeout(() => { c.classList.remove('on'); setTimeout(() => c.remove(), 600); }, 6500);
   }
-  // v: the 48K or the Spectrum+ is on the desk (m: 'plus' for the Spectrum+)
+  // v: the 48K, the Spectrum+ or the Microdrive machine is on the desk (m: 'plus', 'if1', else the 48K)
   function setOn(v, m) {
-    const p = m === 'plus';
-    if (v === on && (!v || p === plus)) return;
-    if (v && on) { zoomed = false; room.classList.remove('zoomed'); document.body.classList.remove('d48z'); for (const e of [tv, desk, mf, man, rack, joy, rec, prn, glass]) e.removeAttribute('style'); }
+    const p = m === 'plus', i = m === 'if1';
+    if (v === on && (!v || (p === plus && i === if1))) return;
+    const all = [tv, desk, mf, man, rack, joy, rec, prn, glass, $('#spectrum48'), $('#spectrumPlus')];
+    if (v && on) { zoomed = false; room.classList.remove('zoomed', 'clipz'); document.body.classList.remove('d48z'); for (const e of all) e.removeAttribute('style'); }
     on = v;
-    if (v) { plus = p; spec = $(plus ? '#spectrumPlus' : '#spectrum48'); EL.spec = spec; MM.spec = plus ? 318 : 233; }
+    if (v) {
+      plus = p; if1 = i; spec = $(plus ? '#spectrumPlus' : '#spectrum48'); MM.spec = plus ? 318 : 233;
+      for (const e of all) e.removeAttribute('style');
+      document.body.classList.add('d48');
+      EL.spec = if1 ? desk : spec;
+    }
     document.body.classList.toggle('d48', v);
     if (v) layout();
     else { // give the room's own CSS back everything this script set
       zoomed = false; clearTimeout(animT); animT = 0; clips = null;
-      room.classList.remove('zoomed', 'anim'); document.body.classList.remove('d48z');
-      for (const e of [tv, desk, mf, man, rack, joy, rec, prn, glass, $('#spectrum48'), $('#spectrumPlus')]) e.removeAttribute('style');
+      room.classList.remove('zoomed', 'anim', 'clipz'); document.body.classList.remove('d48z');
+      for (const e of all) e.removeAttribute('style');
     }
   }
   addEventListener('resize', layout);

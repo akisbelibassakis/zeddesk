@@ -681,3 +681,6 @@ body.d48z #shelfTop { transition: translate .45s ease-in; }
 .room.anim .glass48 { visibility: hidden; }
 .hint48 { position: absolute; left: 50%; top: 78%; width: 70%; transform: translateX(-50%); image-rendering: pixelated; opacity: 0; transition: opacity .4s; z-index: 5; pointer-events: none; }
 .hint48.on { opacity: 1; }
+/* up close on a phone only the keyboard shows: the Microdrive and its cable are put away */
+.room.clipz .microdrive, .room.clipz .mdcable { display: none; }
+body.d48 .microdrive { align-self: flex-start; }

@@ -403,12 +403,12 @@ function showMachine() {
     return;
   }
   if (!Desk81.el.hidden) Desk81.hide();
-  zx.printer = model === '48' || model === 'plus'; // the 48K's and the Spectrum+'s desks have the ZX Printer
-  Desk48.setOn(model === '48' || model === 'plus', model);
+  zx.printer = model === '48' || model === 'plus' || model === 'if1'; // these desks have the ZX Printer
   // the +3 takes disks: the tape comes out of the recorder (which leaves the desk) and the rack shows the disks
   if (noTapes() && zx.tape) { zx.tape = null; renderTapeBlocks(); }
   if (typeof useShelf === 'function') useShelf(mediaKind());
   if (typeof showKeyboard === 'function') showKeyboard(model);
+  Desk48.setOn(model === '48' || model === 'plus' || model === 'if1', model);
   if (typeof tuneTo === 'function') tuneTo(MODEL_CHANNELS.indexOf(model) + 1);
   if (!zx.romLoaded) { $('romNote').hidden = false; status('No ' + zx.name + ' ROM yet - open or drop it.', true); }
   else { $('romNote').hidden = true; status(modelName()); }
