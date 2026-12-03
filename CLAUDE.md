@@ -38,11 +38,11 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - Each machine has its own booklet styled like its original manual (ZX81: Arial, "Chapter N - Title", Summary;
   ZX80: Helvetica Light, CHAPTER + big numeral, running heads). Opening page = quick-start instructions.
 
-- 48K, Spectrum+ (318 mm) and Microdrive ('if1': 48K + Interface 1 + Microdrive laid out as one group, no Datacorder) desk (desk48.js, models '48', 'plus', 'if1'; the other Spectrums keep room.css's grid): PC = everything real size (TV 380 mm, 48K 233 under the TV,
+- 48K, Spectrum+ (319 mm), 128K "toastrack" (344 mm, from the Sinclair Collection's spec: 344 x 151 x 41) and Microdrive ('if1': 48K + Interface 1 + Microdrive laid out as one group, no Datacorder) desk (desk48.js, models '48', 'plus', '128', 'if1'; the other Spectrums keep room.css's grid): PC = everything real size (TV 380 mm, 48K 233 under the TV,
   rack 110, manual 150, Datacorder 201, ZX Printer case 160, Multiface 98, joystick ~108; the last two are estimates from photos), no 80%;
   left column rack over manual; right Datacorder over Multiface; beside the 48K the printer then the joystick; glass left of the 48K. The ZX Printer
   works on the 48K (port FB in spectrum.js, `zx.printer`). Phones: upright = TV, two rows of gadgets, keyboard (rows `ROW1`/`ROW2`);
-  sideways = big TV left, 48K bottom right, gadgets above it. Up close: on PC the whole TV with the 48K under it, to scale, using the full window height (shelf slides away); on phones only the TV screen in its frame (.bezel) and the keyboard (.kbd); hint `zxFullHint48`. The Datacorder has a speaker grille that shakes with the tape sound.
+  sideways = big TV left, 48K bottom right, gadgets above it. Phone sideways up close: the screen takes the whole height, the keyboard what is left. Up close: on PC the whole TV with the 48K under it, to scale, using the full window height (shelf slides away); on phones only the TV screen in its frame (.bezel) and the keyboard (.kbd); hint `zxFullHint48`. The Datacorder has a speaker grille that shakes with the tape sound.
 
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests.

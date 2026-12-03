@@ -19,14 +19,14 @@ const Desk48 = (() => {
   const printer = Printer.attach(prn);
   // kind: the 48K (233 mm wide), the Spectrum+ (318 mm) or the 48K on the Interface 1 with its Microdrive beside it ('if1': the
   // whole group, desk, is laid out as one thing; gf = its width in widths of the computer)
-  let on = false, plus = false, if1 = false, gf = 1;
+  let on = false, plus = false, is128 = false, if1 = false, gf = 1;   // plus: the Spectrum+ or the 128K (they share one case, the 128K a little wider)
 
   // ---- each thing is made a width in pixels; its height comes from its own drawing ----
   const SZ = {
     tv: w => { tv.style.setProperty('--W', w + 'px'); tv.style.setProperty('--tvw', w + 'px'); },
     // the computer's own width (the 48K is 11.3 key pitches wide, the Spectrum+ 17 of its own, q), and the whole group's
     specCase: w => {
-      if (plus) desk.style.setProperty('--q', w / 17 + 'px');
+      if (plus) desk.style.setProperty('--q', w / (is128 ? 18.25 : 17) + 'px');
       else { const p = w / 11.3; desk.style.setProperty('--p', p + 'px'); desk.style.setProperty('--P', p + 'px'); desk.style.setProperty('--q', p * 7.06 / 7.3 + 'px'); }
     },
     spec: w => SZ.specCase(w / gf),
@@ -183,7 +183,8 @@ const Desk48 = (() => {
     } else {
       mag = Math.min(56, h * .16);
       const room = W - 36;
-      fw = Math.min((h - 16) * fr, room * .52); fh = fw / fr;
+      fh = h - 8; fw = fh * fr;                       // the screen takes the whole height; the keyboard gets what is left
+      if (fw > room - 160) { fw = room - 160; fh = fw / fr; }
       kw = Math.min(room - fw, (h - 24 - mag) * kr); kh = kw / kr;
       const g = (W - fw - kw) / 3;
       fx = g; fy = T + (h - fh) / 2; kx = W - g - kw; ky = T + (h - kh - mag - 8) / 2 + mag + 8; mx = kx + kw / 2 - mag / 2; my = ky - mag - 8;
@@ -218,7 +219,7 @@ const Desk48 = (() => {
   function layout() {
     if (!on) return;
     // the Microdrive machine: the computer, the Interface 1's Microdrive and its cable are one group, so many computer widths wide
-    gf = 1; MM.spec = plus ? 318 : 233;
+    gf = 1; MM.spec = is128 ? 344 : plus ? 319 : 233;   // mm: the 128K (344 x 151), the Spectrum+ (319 x 149), the 48K (233 x 144)
     if (if1) { document.body.classList.add('d48'); SZ.specCase(1000); gf = desk.offsetWidth / 1000; MM.spec *= gf; }
     const W = room.clientWidth, H = room.clientHeight, T = shelfPx(), kind = phoneKind();
     clips = null;
@@ -261,10 +262,13 @@ const Desk48 = (() => {
   // black, like a Dymo strip): drawn from the ROM's character set (at 0x3D00)
   function fullHint() {
     try { if (localStorage.getItem('zxFullHint48')) return; localStorage.setItem('zxFullHint48', '1'); } catch (e) { return; }
+    // the font is in the 48 BASIC ROM at 0x3D00 (the 128K's menu ROM, paged in at the start, has other things there)
+    const rom = zx.roms[zx.romSet === 'if1' ? 48 : zx.romSet], basic = rom && (rom[zx.basicIdx] || rom[0] || rom);
+    const font = basic ? basic.subarray ? basic.subarray(0x3c00) : basic.slice(0x3c00) : new Uint8Array(0x400);
     const text = 'DOUBLE CLICK FOR FULL SCREEN', c = document.createElement('canvas');
     c.width = text.length * 8; c.height = 8; c.className = 'hint48';
     const x = c.getContext('2d'), img = x.createImageData(c.width, 8);
-    [...text].forEach((ch, i) => { for (let r = 0; r < 8; r++) { const bits = zx.read(0x3c00 + ch.charCodeAt(0) * 8 + r);
+    [...text].forEach((ch, i) => { for (let r = 0; r < 8; r++) { const bits = font[ch.charCodeAt(0) * 8 + r];
       for (let b = 0; b < 8; b++) { const o = (r * c.width + i * 8 + b) * 4, v = bits & (0x80 >> b) ? 255 : 0;
         img.data[o] = img.data[o + 1] = img.data[o + 2] = v; img.data[o + 3] = 255; } } });
     x.putImageData(img, 0, 0);
@@ -275,13 +279,13 @@ const Desk48 = (() => {
   }
   // v: the 48K, the Spectrum+ or the Microdrive machine is on the desk (m: 'plus', 'if1', else the 48K)
   function setOn(v, m) {
-    const p = m === 'plus', i = m === 'if1';
-    if (v === on && (!v || (p === plus && i === if1))) return;
+    const p = m === 'plus' || m === '128', i = m === 'if1', t = m === '128';
+    if (v === on && (!v || (p === plus && i === if1 && t === is128))) return;
     const all = [tv, desk, mf, man, rack, joy, rec, prn, glass, $('#spectrum48'), $('#spectrumPlus')];
     if (v && on) { zoomed = false; room.classList.remove('zoomed', 'clipz'); document.body.classList.remove('d48z'); for (const e of all) e.removeAttribute('style'); }
     on = v;
     if (v) {
-      plus = p; if1 = i; spec = $(plus ? '#spectrumPlus' : '#spectrum48'); MM.spec = plus ? 318 : 233;
+      plus = p; if1 = i; is128 = t; spec = $(plus ? '#spectrumPlus' : '#spectrum48');
       for (const e of all) e.removeAttribute('style');
       document.body.classList.add('d48');
       EL.spec = if1 ? desk : spec;
