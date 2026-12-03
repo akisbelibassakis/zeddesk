@@ -105,7 +105,11 @@ const Desk48 = (() => {
     // the glass lies left of the computer, in the gap before the manual (the Spectrum+ is wider, the gap smaller)
     const gap = (cx - MM.spec / 2 * s) - (x0 + COLL * s) - 24, gs = Math.max(44, Math.min(170, 58 * s, gap));
     if ((shown('rec') || p2) && gap >= 70) { SZ.glass(gs); put(glass, cx - MM.spec / 2 * s - gs - 12, sb - gs); }
-    else { const g2 = Math.min(170, 58 * s); SZ.glass(g2); put(glass, rx + 12, top + mf.offsetHeight + 24 * s); }   // no Datacorder: under the Multiface
+    else if (shown('rec') || p2) {   // a wide computer leaves no room beside it: the glass lies to the right of the Multiface, else in the left column
+      const g3 = Math.max(44, Math.min(120, 40 * s)), gx = rx + mf.offsetWidth + 14 * s;
+      if (gx + g3 <= W - 8) { SZ.glass(g3); put(glass, gx, mfY + (mf.offsetHeight - g3) / 2); }
+      else { const y0 = top + rack.offsetHeight + 10, y1 = sb - man.offsetHeight - 10, g4 = Math.max(44, Math.min(120, 40 * s, y1 - y0)); SZ.glass(g4); put(glass, x0 + (COLL * s - g4) / 2, y0 + (y1 - y0 - g4) / 2); }
+    } else { const g2 = Math.min(170, 58 * s); SZ.glass(g2); put(glass, rx + 12, top + mf.offsetHeight + 24 * s); }   // no Datacorder: under the Multiface
   }
   // rows of things of one height: each is as wide as its own drawing makes it at that height
   const ROWS1 = ['man', 'rack', 'rec'], ROWS2 = ['prn', 'mf', 'joy', 'rem', 'glass'], GAP = 6;
