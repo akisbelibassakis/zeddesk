@@ -288,23 +288,29 @@ const Desk81 = (() => {
   }
   const flatRecorder = () => { q('.rec81 .rot').style.transform = ''; Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' }); };
   // ---- the zoom: the machine brought up close, big enough to type on, beside the television; the rest put away ----
-  let zoomed = false;
+  let zoomed = false, animT = 0;
   const zoomBtn = document.createElement('button');
   zoomBtn.className = 'zoom81';
   el.appendChild(zoomBtn);
-  zoomBtn.onclick = () => { zoomed = !zoomed; layout(); };
+  // the rest of the desk slides out of the way, then the television and the computer come closer (and back the other way)
+  zoomBtn.onclick = () => {
+    zoomed = !zoomed;
+    el.classList.add('anim'); clearTimeout(animT); animT = setTimeout(() => { animT = 0; el.classList.remove('anim'); }, 1300);
+    layout();
+  };
   function placeZoom(zx, zy) {
     Object.assign(zoomBtn.style, { left: zx - 46 + 'px', top: zy + 'px' });
     zoomBtn.textContent = zoomed ? '\u2212' : '+';
     zoomBtn.dataset.tip = zoomed ? 'Back to the desk' : 'Bring the computer up close';
     zoomBtn.setAttribute('aria-label', zoomBtn.dataset.tip);
   }
+  // up close: the television and the machine alone, still to the same scale as each other, as big as the window allows
   function pcZoom(W, H, sh) {
-    const ar = AR(), tall = is80() ? ar : 1 + PACK_W * .42;  // the ZX81 with its RAM pack behind it
-    const zw = Math.min((H - sh - 24) / tall, W * .55), zx = W - zw - 24, zy = H - zw * ar - 8;
+    const ar = AR(), M = is80() ? ZX80_DRAWN_MM : ZX81_DRAWN_MM * ZX81_BOOST, tall = is80() ? ar : ar + PACK_W * .42;
+    const s = Math.min((W - 80) / (TV_MM + M), (H - 40) / (TV_MM * 410 / 500), (H - 30) / (M * tall));
+    const zw = M * s, tw = TV_MM * s, x0 = (W - (tw + 40 + zw)) / 2, zx = x0 + tw + 40, zy = H - zw * ar - 12;
     placeZX81(zx, zy, zw);
-    const tw = Math.min(zx - 60, (H - sh - 24) * 500 / 410);
-    placeTV(20 + (zx - 60 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2), tw);
+    placeTV(x0, Math.max(14, zy + zw * ar - tw * 410 / 500), tw);   // standing on the same desk line as the computer
     placeZoom(zx, zy);
   }
   function layout() {
@@ -314,6 +320,7 @@ const Desk81 = (() => {
     if (!zx81.ramPack) el.classList.add('nopack');
     el.classList.toggle('m80', is80());
     el.classList.toggle('zoomed', zoomed && !portrait && !phoneWide);
+    el.classList.toggle('anim', !!animT);
     if (is80()) return layout80(W, H, portrait, phoneWide);
     if (!portrait && !phoneWide) {
       const sh = 70; layoutShelf(sh);

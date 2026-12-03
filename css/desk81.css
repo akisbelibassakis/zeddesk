@@ -193,5 +193,15 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
   background: rgba(30,22,16,.75); color: #f4efe2; font: bold 22px/1 Arial, sans-serif; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
 #desk81 .zoom81:hover { background: rgba(60,44,32,.9); }
 #desk81.pc .zoom81 { display: block; }
-#desk81.zoomed :is(.rackwrap81, .rec81, .manual81, .manual80, .printer81) { display: none !important; }
+/* up close: the rest of the desk slides off the screen (the rack and the manual to the left, the recorder up, the printer
+   down, the shelf up), then the television and the computer grow; going back, the other way round */
+#desk81.zoomed :is(.rackwrap81, .manual81, .manual80) { translate: -110vw 0; }
+#desk81.zoomed .rec81 { translate: 0 -110vh; }
+#desk81.zoomed .printer81 { translate: 0 110vh; }
+#desk81.zoomed .shelf81 { translate: 0 -110%; }
+#desk81.anim :is(.rackwrap81, .manual81, .manual80, .rec81, .printer81, .shelf81) { transition: translate .45s ease-in; }
+#desk81.anim:not(.zoomed) :is(.rackwrap81, .manual81, .manual80, .rec81, .printer81, .shelf81) { transition: translate .45s ease-out .55s; }
+#desk81.anim :is(.tv81, .slot81, .zx81, .zx80m, .pack81) { transition: left .6s ease-in-out .4s, top .6s ease-in-out .4s, width .6s ease-in-out .4s, height .6s ease-in-out .4s; }
+#desk81.anim:not(.zoomed) :is(.tv81, .slot81, .zx81, .zx80m, .pack81) { transition-delay: 0s; }
+#desk81.anim .zoom81 { visibility: hidden; }
 #desk81.pc:not(.m80) .printer81 { z-index: 3; } /* in front of the television: its paper rises over the TV's lower front */
