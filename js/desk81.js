@@ -217,22 +217,23 @@ const Desk81 = (() => {
     rack.style.setProperty('--P', w / 2.6 + 'px');
   }
   function placeFlat(s, x, y, w) { put(s, x, y, w); }
-  // PC: everything on the desk to one scale, as in life. At the left a column, top to bottom: the tape rack (a little
-  // wider than a cassette), the recorder on its side (its cassette door, 186 of its 340 units, as wide as the rack) and
-  // the manual; then the television and the machine. The scale is the biggest at which it all fits the window.
+  // PC: everything on the desk to one scale, as in life. At the left: the tape rack (a little wider than a cassette)
+  // and the recorder on its side (its cassette door, 186 of its 340 units, as wide as the rack) side by side, the manual
+  // under them; then the television and the machine. The scale is the biggest at which it all fits the window.
   const RACK_MM = 110, MAN_MM = { '.manual81': 150, '.manual80': 210 }, REC_LEN = .95 * 340 / 186, REC_W = REC_LEN * 240 / 340;
   function pcDesk(manual, machMM, tall, W, H, sh) {
     placeRack(0, 0, 100); const rackR = q('.rackwrap81').offsetHeight / 100;   // height / width of the rack
     placeFlat(manual, 0, 0, 100); const manR = q(manual).offsetHeight / 100;   // and of the manual
-    const manMM = MAN_MM[manual], colMM = Math.max(RACK_MM, RACK_MM * REC_W, manMM);
-    const colHMM = RACK_MM * (rackR + REC_LEN) + manMM * manR;
-    const s = Math.min((W - 88) / (colMM + TV_MM + machMM), (H - sh - 70) / colHMM, (H - sh - 20) / (machMM * tall), (H - sh - 24) / (TV_MM * 410 / 500));
-    const cw = colMM * s, rw = RACK_MM * s, rackH = rw * rackR, mw = manMM * s, manH = mw * manR;
-    placeRack(14 + (cw - rw) / 2, sh + 16, rw);
-    placeFlat(manual, 14 + (cw - mw) / 2, H - manH - 14, mw);
-    const len = rw * REC_LEN, recW = rw * REC_W, top = sh + 16 + rackH, gap = H - 14 - manH - top;
-    put('.rec81', 14 + (cw - recW) / 2, top + (gap - len) / 2, recW, len);
+    // the rack and the recorder side by side at the top, the manual under them
+    const manMM = MAN_MM[manual], GAP = 8, colMM = Math.max(RACK_MM + GAP + RACK_MM * REC_W, manMM);
+    const colHMM = Math.max(RACK_MM * rackR, RACK_MM * REC_LEN) + manMM * manR;
+    const s = Math.min((W - 88) / (colMM + TV_MM + machMM), (H - sh - 54) / colHMM, (H - sh - 20) / (machMM * tall), (H - sh - 24) / (TV_MM * 410 / 500));
+    const cw = colMM * s, rw = RACK_MM * s, mw = manMM * s, manH = mw * manR, len = rw * REC_LEN, recW = rw * REC_W;
+    const pairW = rw + GAP * s + recW, px = 14 + (cw - pairW) / 2;
+    placeRack(px, sh + 16, rw);
+    put('.rec81', px + rw + GAP * s, sh + 16, recW, len);
     Object.assign(q('.rec81 .rot').style, { left: (recW - len) / 2 + 'px', top: (len - recW) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' });
+    placeFlat(manual, 14 + (cw - mw) / 2, H - manH - 14, mw);
     const zw = machMM * s, tw = TV_MM * s, zx = W - zw - 24, tx = cw + 30;
     placeTV(tx + (zx - tx - 20 - tw) / 2, sh + Math.max(8, (H - sh - tw * 410 / 500) / 2 - 20), tw);
     return { zw, zx };
