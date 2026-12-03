@@ -198,8 +198,9 @@ const Desk48 = (() => {
     let fw, fh, kw, kh, fx, fy, kx, ky, mag, mx, my;
     if (portrait) {
       fw = W - 8; fh = fw / fr; kw = 1.12 * (W - 4); kh = kw / kr; mag = Math.min(64, W * .16);
-      const g = Math.max(4, (h - fh - kh - mag) / 4);
-      fx = 4; fy = T + g; kx = (W - kw) / 2; ky = T + h - g - kh; mx = (W - mag) / 2; my = fy + fh + g;
+      const g = Math.max(4, (h - fh - kh) * .1), zh = h - 2 * g - fh - kh;      // the free band between the screen and the keyboard
+      mag = Math.max(40, Math.min(zh * .8, W * .3));
+      fx = 4; fy = T + g; kx = (W - kw) / 2; ky = T + h - g - kh; mx = W * .27 - mag / 2; my = fy + fh + (zh - mag) / 2;
     } else {
       mag = Math.min(56, h * .16);
       const room = W - 36;
@@ -207,7 +208,8 @@ const Desk48 = (() => {
       if (fw > room - 160) { fw = room - 160; fh = fw / fr; }
       kw = Math.min(room - fw, (h - 24 - mag) * kr); kh = kw / kr;
       const g = (W - fw - kw) / 3;
-      fx = g; fy = T + (h - fh) / 2; kx = W - g - kw; ky = T + (h - kh - mag - 8) / 2 + mag + 8; mx = kx + kw / 2 - mag / 2; my = ky - mag - 8;
+      fx = g; fy = T + (h - fh) / 2; kx = W - g - kw; ky = T + h - 4 - kh;       // the keyboard at the bottom, the free band above it
+      const zh = ky - T - 8; mag = Math.max(40, Math.min(zh * .85, 110)); mx = kx + kw * .3 - mag / 2; my = T + 4 + (zh - mag) / 2;
     }
     // the television at the width that gives its frame fw, the computer at the one that gives its keyboard kw
     const tw = 1000 * fw / f1.w, sw = 1000 * kw / k1.w;
@@ -216,7 +218,8 @@ const Desk48 = (() => {
     putSpec(kx - k1.l * sw / 1000, ky - k1.t * sw / 1000);
     SZ.glass(mag); put(glass, mx, my);
     // a small joystick beside the glass: a click plugs it in (and changes its kind), which shows the touch stick and FIRE
-    const jw = Math.min(mag * 1.35, 90); SZ.joy(jw); put(joy, mx + mag + 12, my + mag / 2 - joy.offsetHeight / 2);
+    const jw = mag * 1.25; SZ.joy(jw);
+    put(joy, (portrait ? W * .73 : kx + kw * .72) - jw / 2, my + mag / 2 - joy.offsetHeight / 2);
     clips = true;
   }
 
