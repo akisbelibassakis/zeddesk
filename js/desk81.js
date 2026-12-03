@@ -418,10 +418,12 @@ const Desk81 = (() => {
       const lf = Math.min(1, (zw * PACK_X - 24) / (gh * 120 / 190 * .87 + gh * 301 / 400));
       placeRack(zx + 6, gy, gh * 120 / 190 * .87 * lf);
       placeFlat('.manual81', zx + 16 + gh * 120 / 190 * .87 * lf, gy, gh * 301 / 400 * lf);
-      const rh2 = Math.max(20, zy - ph - gy - 8), f = Math.min(1, (W - px - 8) / ((340 / 240 + 460 / 240 + .8) * rh2 + 16)), h2 = rh2 * f, y2 = gy + rh2 - h2;
+      const rh2 = Math.max(20, zy - ph - gy - 8), f = Math.min(1, (W - px - 8) / ((340 / 240 + 460 / 240) * rh2 + 8)), h2 = rh2 * f, y2 = gy + rh2 - h2;
       flatRecorder(); put('.rec81', px, y2, h2 * 340 / 240, h2);
       placeFlat('.printer81', px + h2 * 340 / 240 + 8, y2, h2 * 460 / 240);
-      phoneMag = { x: px + h2 * (340 + 460) / 240 + 16, y: y2 + h2 * .1, size: h2 * .8 };
+      // the magnifying glass left of the RAM pack, under the rack and the manual
+      const lb = gy + gh * lf, mag = Math.max(36, Math.min(64, zy - lb - 4, zw * PACK_X - 12));
+      phoneMag = { x: zx + (zw * PACK_X - mag) / 2, y: lb + (zy - lb - mag) / 2, size: mag };
     } else {
       const sh = 34; layoutShelf(sh);
       // the TV at the left, the ZX81 at the right (the magnifying glass behind it beside the RAM pack); between them,
