@@ -209,4 +209,4 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #desk81 .hint81.on { opacity: 1; }
 #desk81.zoomed.portrait .tv81 { z-index: 4; } /* up close on a phone held upright: the computer's top goes behind the TV */
 #desk81.zoomed.portrait .zoom81 { z-index: 5; }
-#desk81.zoomed.portrait .pack81 { opacity: 0; }
+#desk81.zoomed:is(.portrait, .landscape) .pack81 { opacity: 0; }
