@@ -14,11 +14,11 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - `js/z80.js` CPU · `js/spectrum.js` Spectrums · `js/zx81.js` ZX81 + ZX80 (class ZX80 extends ZX81) · `js/rom*.js` ROMs as base64
 - `js/main.js` machine switching, keys, frame loop, file loading · `js/retro.js` Spectrum room + the booklet (page flow)
 - `js/desk48.js` the 48K desk (PC real scale, phones, magnifying glass) · `js/printer.js` the ZX Printer's paper (shared by both desks)
-- `js/desk81.js` the ZX80/ZX81 desk · `js/art81.js` SVG drawings (machines, boxes, TV, recorder, manual covers)
+- `js/drag.js` dragging on both desks (swap places, free places, remembered per machine + window shape in localStorage `zxDesk:<machine>|<kind>`, PUT BACK sign) · `js/desk81.js` the ZX80/ZX81 desk · `js/art81.js` SVG drawings (machines, boxes, TV, recorder, manual covers)
 - `js/timeline.js` opening timeline: shelf of boxes to scale, 3D unboxing · `js/tapes.js` tape racks (IndexedDB v5)
 - `js/catalogue.js` ZXInfo/ZXDB search (F2) · `css/room.css`, `css/desk81.css`
 - Booklets in `index.html`: `<article class="page" data-in="zx81|zx80">`; figures from `tools/manual-figures81.js`
-- Tests: `node test/sanity.js`, `node test/tape-test.js`, `node test/zx81-test.js`, `node test/printer-test.js` (all must pass)
+- Tests: `node test/sanity.js`, `node test/tape-test.js`, `node test/zx81-test.js`, `node test/printer-test.js`, `node test/drag-test.js` (all must pass)
 
 ## Decisions already made
 - ROMs shipped with credit (Nine Tiles / Amstrad permission). QL comes in 2.1, with the Minerva ROM.
@@ -43,6 +43,15 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
   left column rack over manual; right Datacorder over Multiface; beside the 48K the printer then the joystick; glass left of the 48K. The ZX Printer
   works on the 48K (port FB in spectrum.js, `zx.printer`). Phones: upright = TV, two rows of gadgets, keyboard (rows `ROW1`/`ROW2`);
   sideways = big TV left, 48K bottom right, gadgets above it. Phone sideways up close: the screen takes the whole height, the keyboard what is left. Up close: on PC the whole TV with the 48K under it, to scale, using the full window height (shelf slides away); on phones only the TV screen in its frame (.bezel) and the keyboard (.kbd); hint `zxFullHint48`. The Datacorder has a speaker grille that shakes with the tape sound.
+
+- Dragging (js/drag.js, agreed with the owner from mocks): pick up by the body, not by keys/knobs (touch: long press anywhere); drop on empty desk = nearest free
+  place; drop on another thing = swap (the two stand at the two ends of the space they used together, else on each other's centre) or spring back
+  ("NO ROOM"); never overlapping (tight boxes: printer/joystick insets, no shadows or drawing margins); the computer carries its reset button (the reset
+  button is on the machine); the Microdrive desk's computer + Interface 1 + Microdrive + ribbon are ONE piece; the ZX81 carries its RAM pack. Up close is not draggable.
+- Unboxing (timeline.js): the computer is a 3D body (CSS 3D: footprint from the desk picture, real heights in `BODY`, the +2/+3/ZX80/ZX81 heights are estimates)
+  with the desk picture as its top face and its reset button; it lifts out of the tray, turns, flies and lands with its top flat to you. Microdrive machine:
+  the Interface 1 is a long low slab (26 mm), the Microdrive a tall block (48/36 mm), the 48K sits ON the Interface 1 (lifts, slab slides in, comes down),
+  the Microdrive lands a hand away and slides in on its ribbon. Both go into one box tray (the shelf has one stacked box).
 
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests.
