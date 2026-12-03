@@ -356,8 +356,10 @@ const Desk81 = (() => {
       placeZX81(zx, zy, zw);
       // left of the RAM pack: the rack and the manual as tall as the gap; above the pack: the recorder and the printer
       const gy = sh + 4 + th + 6, gh = zy - gy - 6, px = zx + zw * PACK_X, ph = zw * PACK_W * .42;
-      placeRack(zx + 6, gy, gh * 120 / 190 * .87);
-      placeFlat('.manual81', zx + 16 + gh * 120 / 190, gy, gh * 301 / 400);
+      // (both narrowed if need be to stay left of the RAM pack)
+      const lf = Math.min(1, (zw * PACK_X - 24) / (gh * 120 / 190 * .87 + gh * 301 / 400));
+      placeRack(zx + 6, gy, gh * 120 / 190 * .87 * lf);
+      placeFlat('.manual81', zx + 16 + gh * 120 / 190 * .87 * lf, gy, gh * 301 / 400 * lf);
       const rh2 = Math.max(20, zy - ph - gy - 8), f = Math.min(1, (zw * (PACK_W + .02)) / ((340 / 240 + 460 / 240) * rh2 + 8));
       q('.rec81 .rot').style.transform = ''; put('.rec81', px, gy + rh2 * (1 - f), rh2 * f * 340 / 240, rh2 * f);
       Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' });
