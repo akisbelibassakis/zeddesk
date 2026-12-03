@@ -672,15 +672,18 @@ body.d48 .glass48 { display: block; }
 .glass48:hover svg { filter: brightness(1.15); }
 .room.zoomed :is(#rack, .manualbook) { translate: -110vw 0; }
 .room.zoomed :is(.recwrap, .multiface) { translate: 110vw 0; }
-.room.zoomed :is(.printer81, .joystick) { translate: 0 110vh; }
+.room.zoomed :is(.printer81, .joystick, .remote48) { translate: 0 110vh; }
 body.d48z #shelfTop { translate: 0 -110%; }
 body.d48 #shelfTop { transition: translate .45s ease-out .55s; }
 body.d48z #shelfTop { transition: translate .45s ease-in; }
-.room.anim :is(#rack, .manualbook, .recwrap, .multiface, .printer81, .joystick) { transition: translate .45s ease-in; }
-.room.anim:not(.zoomed) :is(#rack, .manualbook, .recwrap, .multiface, .printer81, .joystick) { transition: translate .45s ease-out .55s; }
+.room.anim :is(#rack, .manualbook, .recwrap, .multiface, .printer81, .joystick, .remote48) { transition: translate .45s ease-in; }
+.room.anim:not(.zoomed) :is(#rack, .manualbook, .recwrap, .multiface, .printer81, .joystick, .remote48) { transition: translate .45s ease-out .55s; }
 .room.anim .glass48 { visibility: hidden; }
 .hint48 { position: absolute; left: 50%; top: 78%; width: 70%; transform: translateX(-50%); image-rendering: pixelated; opacity: 0; transition: opacity .4s; z-index: 5; pointer-events: none; }
 .hint48.on { opacity: 1; }
 /* up close on a phone only the keyboard shows: the Microdrive and its cable are put away */
 .room.clipz .microdrive, .room.clipz .mdcable { display: none; }
 body.d48 .microdrive { align-self: flex-start; }
+/* the +2 and +3 have no ZX Printer; the +2's Datacorder is in its case, the +3 has none */
+body.dnoprn .printer81.p48 { display: none; }
+body.d48.dnoprn .recwrap { display: none; }

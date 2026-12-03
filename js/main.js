@@ -408,7 +408,7 @@ function showMachine() {
   if (noTapes() && zx.tape) { zx.tape = null; renderTapeBlocks(); }
   if (typeof useShelf === 'function') useShelf(mediaKind());
   if (typeof showKeyboard === 'function') showKeyboard(model);
-  Desk48.setOn(['48', 'plus', '128', 'if1'].includes(model), model);
+  Desk48.setOn(['48', 'plus', '128', 'if1', 'plus2', 'plus3'].includes(model), model);
   if (typeof tuneTo === 'function') tuneTo(MODEL_CHANNELS.indexOf(model) + 1);
   if (!zx.romLoaded) { $('romNote').hidden = false; status('No ' + zx.name + ' ROM yet - open or drop it.', true); }
   else { $('romNote').hidden = true; status(modelName()); }

@@ -48,7 +48,7 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - README: ZX80/ZX81, ROM credits, new files, tests.
 - ZX80/ZX81 programs in the user's own libraries (folders and zips).
 - Real-speed tape loading with sound (NORMAL/FAST).
-- +2: "Spectrovision Colour 21" TV with remote (must not cover the joystick). +3: "Datavision RGB 14" monitor. (Mocked up, approved, not built.)
+- +2/+3 desks (desk48.js + css/tvs.css): +2 = 'Spectrovision Colour 21' black set (560 mm) with a remote (keys work power, channels, volume, full), case 439 mm; +3 = 'Datavision RGB 14' monitor (365 mm, tube over a control strip, no channel keys), case 440 mm; no ZX Printer on either. Sizes from the Sinclair Collection / Rigpix; the TV sizes are my estimates (CTM644 monitor ~365 mm).
 - Unconfirmed proposals: ZX80/81 joystick in Cursor mode; RAM pack wobble option (off by default).
 - Then ask the owner about merging `v2` → `master`.
 
