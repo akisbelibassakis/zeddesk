@@ -338,12 +338,16 @@ const Desk81 = (() => {
   function phoneZoom(W, H, portrait, sh) {
     const ar = AR(), tall = is80() ? ar : ar + PACK_W * .42, tvr = 410 / 500;
     if (portrait) {
-      // the television's picture across the whole width (its knobs off the edge), and the computer's keyboard across
-      // the whole width at the bottom; the top of the computer stays behind the television
-      const tw = (W - 8) / (368 / 500), s = tw / 500;
-      placeTV(4 - 32 * s, sh + 4 - 40 * s, tw);
-      const [k0, k1] = is80() ? [.07, .93] : [.035, .965], w = (W - 4) / (k1 - k0);
-      placeZX81(2 - k0 * w, H - w * ar * .99, w);
+      // only the television's screen in its frame, and only the computer's keyboard, each across the whole width,
+      // spread over the screen with the magnifying glass between them (the rest of each is clipped away)
+      const F = [16, 24, 416, 334];   // the frame, with a little of the cabinet round it, in the drawing's 500 x 410 units
+      const tw = (W - 8) / ((F[2] - F[0]) / 500), s = tw / 500, fh = (F[3] - F[1]) * s;
+      const [k0, k1, kt, kb] = is80() ? [.06, .94, .665, .985] : [.02, .98, .6, .99], w = (W - 4) / (k1 - k0), mh = w * ar;
+      const kh = mh * (kb - kt), mag = Math.min(64, W * .16), g = Math.max(4, (H - fh - kh - mag) / 4);
+      placeTV(4 - F[0] * s, g - F[1] * s, tw);
+      placeZX81(2 - k0 * w, H - g - mh * kb, w);
+      zoomMag = { x: (W - mag) / 2, y: g + fh + g, size: mag };
+      clipZoom([F[1] / 410, 1 - F[2] / 500, 1 - F[3] / 410, F[0] / 500], [kt, 1 - k1, 1 - kb, k0]);
     } else {
       const zw = (H - sh - 8) / tall, tw = Math.min(W - zw - 20, (H - sh - 8) / tvr), x0 = (W - tw - 12 - zw) / 2;
       placeTV(x0, sh + 4 + (H - sh - 8 - tw * tvr) / 2, tw);
@@ -352,10 +356,16 @@ const Desk81 = (() => {
   }
   // on a phone the magnifying glass lies under the television: in the strip (upright), below the set (sideways, when
   // there is room), else on its speaker grille
-  let phoneMag = null;
+  let phoneMag = null, zoomMag = null;
+  // up close on a phone held upright: the television and the computer clipped to their screen and keyboard
+  function clipZoom(tv, mc) {
+    const ins = v => v ? 'inset(' + v.map(x => (x * 100).toFixed(2) + '%').join(' ') + ' round 2%)' : '';
+    q('.tv81').style.clipPath = ins(tv);
+    q(is80() ? '.zx80m' : '.zx81').style.clipPath = ins(mc);
+  }
   function placePhoneMag(portrait) {
     const t = q('.tv81'), tw = parseFloat(t.style.width), tl = parseFloat(t.style.left), tt = parseFloat(t.style.top), th = tw * 410 / 500;
-    let m = !zoomed && portrait && phoneMag;
+    let m = (zoomed ? portrait && zoomMag : portrait && phoneMag);
     if (!m && !zoomed && !portrait && innerHeight - (tt + th) >= 44) { const size = Math.min(70, innerHeight - tt - th - 6); m = { x: tl + 8, y: tt + th + 3, size }; }
     if (!m) { const size = Math.max(40, tw * .13); m = { x: Math.max(6, tl + tw * .1), y: tt + th * .87 - size / 2, size }; }
     Object.assign(zoomBtn.style, { width: m.size + 'px', height: m.size + 'px', left: m.x + 'px', top: m.y + 'px' });
@@ -364,6 +374,7 @@ const Desk81 = (() => {
   }
   function layout() {
     if (el.hidden) return;
+    for (const e of el.querySelectorAll('.tv81, .zx81, .zx80m')) e.style.clipPath = '';
     layoutDesk();
     const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;
     if (portrait || phoneWide) { if (zoomed) phoneZoom(W, H, portrait, portrait ? 40 : 34); placePhoneMag(portrait); }
