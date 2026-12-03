@@ -460,17 +460,17 @@ const Desk81 = (() => {
       const tw = (W - 8) * kk, th = tw * 410 / 500, zw = (W - 8) * kk, zy = H - zw * ar - 4, zx = (W - zw) / 2;
       placeTV((W - tw) / 2, sh + 4, tw);
       placeZX81(zx, zy, zw);
-      // the strip under the TV: the rack on its side, the recorder, the manual, the magnifying glass
+      // the strip under the TV: the manual, the rack on its side, the recorder, the magnifying glass
       placeRack(0, 0, 100); const rr = q('.rackwrap81').offsetHeight / 100;   // the rack's real height / width
       const gy = sh + 4 + th + 5, gh = Math.max(20, zy - gy - 6), items = rr * gh + 340 / 240 * gh + 1287 / 910 * gh + .8 * gh + 30, f = Math.min(1, (W - 16) / items), g = gh * f;
       let x = (W - items * f) / 2;
+      placeFlat('.manual80', x, gy + (gh - g) / 2, g * 1287 / 910);   // the manual first, at the left as on every desk
+      x += g * 1287 / 910 + 10 * f;
       const rw = g * rr; placeRack(x, gy + (gh - g) / 2, g);
       Object.assign(q('.rackwrap81').style, { transform: 'translate(' + (rw - g) / 2 + 'px,' + (g - rw) / 2 + 'px) rotate(-90deg)' });
       x += rw + 10 * f;
       flatRecorder(); put('.rec81', x, gy + (gh - g) / 2, g * 340 / 240, g);
       x += g * 340 / 240 + 10 * f;
-      placeFlat('.manual80', x, gy + (gh - g) / 2, g * 1287 / 910);
-      x += g * 1287 / 910 + 10 * f;
       phoneMag = { x, y: gy + (gh - g) / 2 + g * .1, size: g * .8 };
     } else {
       const sh = 34; layoutShelf(sh);
