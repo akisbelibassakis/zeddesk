@@ -258,12 +258,15 @@ const Desk81 = (() => {
   // the ZX81's PC desk: the column holds the rack (top) and the manual (bottom); the ZX Printer, at its real size (about 160 mm wide, from a
   // photo of one beside a ZX81; the case is 400 of the drawing's 460 units), stands under the television; the recorder lies flat behind the
   // ZX81 and its RAM pack. To one scale, the rack, the recorder and the manual at 80%
+  // the ZX81 drawn 10% bigger than life beside the television (the owner's choice: as if beside a 291 mm set, still a
+  // 12-inch portable), so its keys are easier to use; the ZX80, a bigger machine, stays at its real size
+  const ZX81_BOOST = 1.1;
   const PRINTER_DRAWN_MM = 160 * 460 / 400;
   function pcDesk81(W, H, sh) {
     placeRack(0, 0, 100); const rackR = q('.rackwrap81').offsetHeight / 100;
     placeFlat('.manual81', 0, 0, 100); const manR = q('.manual81').offsetHeight / 100;
     placeFlat('.printer81', 0, 0, 100); const prR = q('.printer81').offsetHeight / 100;
-    const C = .8, M = ZX81_DRAWN_MM, P = PRINTER_DRAWN_MM, man = MAN_MM['.manual81'], recL = RACK_MM * REC_LEN, recH = recL * 240 / 340;
+    const C = .8, M = ZX81_DRAWN_MM * ZX81_BOOST, P = PRINTER_DRAWN_MM, man = MAN_MM['.manual81'], recL = RACK_MM * REC_LEN, recH = recL * 240 / 340;
     const packH = M * PACK_W * .42, paperRoom = P * .22;   // room above the printer for its paper
     const stackMM = M + packH + recH * C + 4, tvH = TV_MM * 410 / 500;
     // the column: the rack and the manual; the printer stands in front of the television, under it, its paper rising
