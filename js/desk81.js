@@ -297,15 +297,22 @@ const Desk81 = (() => {
     layout();
     if (zoomed) fullHint();
   };
-  // the first time up close, a Dymo label on the television says how to fill the whole screen with the picture
+  // the first time up close, the hint appears on the television's picture in the computer's own letters, inverse
+  // (white on black, like a Dymo strip): the characters are drawn from the ROM's character set (ZX81 at 1E00, ZX80 at 0E00)
   function fullHint() {
     try { if (localStorage.getItem('zxFullHint')) return; localStorage.setItem('zxFullHint', '1'); } catch (e) { return; }
-    const t = document.createElement('div');
-    t.className = 'dymo hint81';
-    t.textContent = 'Double-click the picture for full screen';
-    el.appendChild(t);
-    setTimeout(() => { const r = q('.slot81').getBoundingClientRect(); Object.assign(t.style, { left: r.left + r.width / 2 + 'px', top: r.top + r.height * .82 + 'px' }); t.classList.add('on'); }, 1100);
-    setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 600); }, 6000);
+    const text = 'DOUBLE CLICK FOR FULL SCREEN', m = Z(), base = is80() ? 0x0e00 : 0x1e00;
+    const code = ch => ch === ' ' ? 0 : ch >= 'A' ? 0x26 + ch.charCodeAt(0) - 65 : 0x1c + ch.charCodeAt(0) - 48;
+    const c = document.createElement('canvas');
+    c.width = text.length * 8; c.height = 8; c.className = 'hint81';
+    const x = c.getContext('2d'), img = x.createImageData(c.width, 8);
+    [...text].forEach((ch, i) => { for (let r = 0; r < 8; r++) { const bits = m.read(base + code(ch) * 8 + r);
+      for (let b = 0; b < 8; b++) { const o = (r * c.width + i * 8 + b) * 4, on = bits & (0x80 >> b), v = on ? 0 : 255; // inverse
+        img.data[o] = img.data[o + 1] = img.data[o + 2] = 255 - v; img.data[o + 3] = 255; } } });
+    x.putImageData(img, 0, 0);
+    q('.slot81').appendChild(c);
+    setTimeout(() => c.classList.add('on'), 1100);
+    setTimeout(() => { c.classList.remove('on'); setTimeout(() => c.remove(), 600); }, 6500);
   }
   // the button is a magnifying glass lying on the desk, left of the computer's front; up close it lies in the corner
   zoomBtn.innerHTML = `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="mgl81" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#cfe3ef" stop-opacity=".35"/><stop offset="1" stop-color="#8fb0c4" stop-opacity=".45"/></radialGradient></defs>
