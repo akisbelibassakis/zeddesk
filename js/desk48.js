@@ -215,6 +215,8 @@ const Desk48 = (() => {
     put(tv, fx - f1.l * tw / 1000, fy - f1.t * tw / 1000);
     putSpec(kx - k1.l * sw / 1000, ky - k1.t * sw / 1000);
     SZ.glass(mag); put(glass, mx, my);
+    // a small joystick beside the glass: a click plugs it in (and changes its kind), which shows the touch stick and FIRE
+    const jw = Math.min(mag * 1.35, 90); SZ.joy(jw); put(joy, mx + mag + 12, my + mag / 2 - joy.offsetHeight / 2);
     clips = true;
   }
 

@@ -672,7 +672,9 @@ body.d48 .glass48 { display: block; }
 .glass48:hover svg { filter: brightness(1.15); }
 .room.zoomed :is(#rack, .manualbook) { translate: -110vw 0; }
 .room.zoomed :is(.recwrap, .multiface) { translate: 110vw 0; }
-.room.zoomed :is(.printer81, .joystick, .remote48) { translate: 0 110vh; }
+.room.zoomed :is(.printer81, .remote48) { translate: 0 110vh; }
+.room.zoomed[data-kind="pc"] .joystick { translate: 0 110vh; }   /* on a phone it stays, small, beside the glass */
+.room.zoomed:not([data-kind="pc"]) .joystick { z-index: 6; }
 body.d48z #shelfTop { translate: 0 -110%; }
 body.d48 #shelfTop { transition: translate .45s ease-out .55s; }
 body.d48z #shelfTop { transition: translate .45s ease-in; }
