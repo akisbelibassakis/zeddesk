@@ -687,6 +687,7 @@ function updateTapeStatus() {
   $('btnPlay').classList.toggle('on', t.playing || tapePaused || recArmed);
   $('btnTapePause').classList.toggle('on', tapePaused);
   $('deck').classList.toggle('playing', t.playing || !!zx.saving);
+  $('deck').classList.toggle('hear', soundOn && settings.speed === 0 && (t.playing || !!zx.saving)); // the speaker shakes with the tape's sound (heard at normal speed only)
 }
 
 // ---------- recording, as in 1982: press REC (REC and PLAY go down together), then let the computer SAVE ----------
