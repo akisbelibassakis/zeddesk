@@ -217,20 +217,21 @@ const Desk81 = (() => {
     rack.style.setProperty('--P', w / 2.6 + 'px');
   }
   function placeFlat(s, x, y, w) { put(s, x, y, w); }
-  // PC: the column at the left, top to bottom: the tape rack, the recorder (flat, as it stands), the manual
+  // PC: the column at the left, top to bottom: the tape rack, the recorder on its side, the manual. The rack is a little
+  // wider than a cassette, and the recorder's cassette door (186 of its 340 units) as wide as the rack
   function pcColumn(manual, H, sh) {
     let cw = 160 * Math.min(1, innerWidth / 1400);
     for (let i = 0; i < 2; i++) {
-      const rw = cw * .87;
+      const rw = cw * .8;
       placeRack(14 + (cw - rw) / 2, sh + 16, rw);
       const rackH = q('.rackwrap81').offsetHeight;
       placeFlat(manual, 14, 0, cw);
-      const manH = q(manual).offsetHeight, recH = cw * 240 / 340, need = rackH + recH + manH + 16 + 14 + 24;
+      const manH = q(manual).offsetHeight, len = rw * .95 * 340 / 186, recW = len * 240 / 340, need = rackH + len + manH + 16 + 14 + 24;
       if (need > H - sh && i === 0) { cw *= (H - sh) / need; continue; }
       q(manual).style.top = H - manH - 14 + 'px';
       const top = sh + 16 + rackH, gap = H - 14 - manH - top;
-      q('.rec81 .rot').style.transform = ''; Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' });
-      put('.rec81', 14, top + (gap - recH) / 2, cw, recH);
+      put('.rec81', 14 + (cw - recW) / 2, top + (gap - len) / 2, recW, len);
+      Object.assign(q('.rec81 .rot').style, { left: (recW - len) / 2 + 'px', top: (len - recW) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' });
       break;
     }
     return cw;
@@ -330,6 +331,9 @@ const Desk81 = (() => {
     }
   }
   addEventListener('resize', layout);
+  // the rack fills in after the desk is laid out (its tapes come from the browser's storage): lay out again once it has
+  let rackH = 0;
+  new ResizeObserver(() => { const h = q('.rackwrap81').offsetHeight; if (h !== rackH) { rackH = h; requestAnimationFrame(layout); } }).observe(q('.rackwrap81'));
 
   // the keys light up while they are down (from the PC's keyboard too)
   const KEYPOS = { zx81: {}, zx80: {} };
