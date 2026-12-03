@@ -424,22 +424,24 @@ const Desk81 = (() => {
       phoneMag = { x: px + h2 * (340 + 460) / 240 + 16, y: y2 + h2 * .1, size: h2 * .8 };
     } else {
       const sh = 34; layoutShelf(sh);
-      // the TV at the left, the ZX81 at the right (the printer behind it beside the RAM pack); between them two columns:
-      // the rack over the manual, and the recorder with the magnifying glass under it
+      // the TV at the left, the ZX81 at the right (the magnifying glass behind it beside the RAM pack); between them,
+      // at the bottom the manual with the rack to its right, and above them the printer over the recorder
       const tall = 1 + PACK_W * .42, zw = (H - sh - 8) / tall, zy = H - zw - 4, zx = W - zw - 4;
       const tw = Math.min(W - zw - 200, (H - sh - 8) * 500 / 410), th = tw * 410 / 500;
       placeTV(4, sh + 4 + (H - sh - 8 - th) / 2, tw);
       placeZX81(zx, zy, zw);
-      const x0 = tw + 12, cw = (zx - 8 - x0 - 8) / 2;
+      const x0 = tw + 12, rw2 = zx - 8 - x0, cw = (rw2 - 8) / 2;
       placeRack(0, 0, 100); const rr = q('.rackwrap81').offsetHeight / 100;
       placeFlat('.manual81', 0, 0, 100); const mr = q('.manual81').offsetHeight / 100;
-      const room = H - sh - 8 - 8, f = Math.min(1, room / (cw * (rr + mr))), w = cw * f;
-      placeRack(x0 + (cw - w) / 2, sh + 4, w);
-      placeFlat('.manual81', x0 + (cw - w) / 2, H - 4 - w * mr, w);
-      const lh = cw * 240 / 340; flatRecorder(); put('.rec81', x0 + cw + 8, sh + 4, cw, lh);
-      const mag = Math.min(cw * .8, 70); phoneMag = { x: x0 + cw + 8 + (cw - mag) / 2, y: sh + 4 + lh + 14, size: mag };
       placeFlat('.printer81', 0, 0, 100); const pr = q('.printer81').offsetHeight / 100;
-      const pw = Math.min(zw * PACK_X - 4, (zy - sh - 2) / pr); placeFlat('.printer81', zx + 2, zy - pw * pr + zw * .02, pw);
+      const room = H - sh - 8, bh = Math.min(room * .5, cw * Math.max(rr, mr)), rk = bh / rr, mw = Math.min(cw, bh / mr);
+      placeFlat('.manual81', x0 + (cw - mw) / 2, H - 4 - mw * mr, mw);
+      placeRack(x0 + cw + 8 + (cw - Math.min(cw, rk)) / 2, H - 4 - Math.min(cw, rk) * rr, Math.min(cw, rk));
+      const top = room - bh - 10, lr = 240 / 340, w = Math.min(rw2, top / (pr + lr + 8 / 100));
+      const px = x0 + (rw2 - w) / 2;
+      placeFlat('.printer81', px, sh + 4, w);
+      flatRecorder(); put('.rec81', px, sh + 4 + w * pr + 6, w, w * lr);
+      const mag = Math.max(36, Math.min(zw * PACK_X - 8, zy - sh - 2, 70)); phoneMag = { x: zx + (zw * PACK_X - mag) / 2, y: zy - mag + zw * .02, size: mag };
     }
   }
   // the ZX80's desk: no RAM pack or printer; the landscape manual stands behind the computer (PC), or beside the
