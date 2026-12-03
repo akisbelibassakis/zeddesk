@@ -205,3 +205,5 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #desk81.anim:not(.zoomed) :is(.tv81, .slot81, .zx81, .zx80m, .pack81) { transition-delay: 0s; }
 #desk81.anim .zoom81 { visibility: hidden; }
 #desk81.pc:not(.m80) .printer81 { z-index: 3; } /* in front of the television: its paper rises over the TV's lower front */
+#desk81 .hint81 { transform: translateX(-50%) rotate(-2deg); font-size: 15px; opacity: 0; transition: opacity .5s; z-index: 30; }
+#desk81 .hint81.on { opacity: 1; }

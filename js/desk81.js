@@ -297,7 +297,18 @@ const Desk81 = (() => {
     zoomed = !zoomed;
     el.classList.add('anim'); clearTimeout(animT); animT = setTimeout(() => { animT = 0; el.classList.remove('anim'); }, 1300);
     layout();
+    if (zoomed) fullHint();
   };
+  // the first time up close, a Dymo label on the television says how to fill the whole screen with the picture
+  function fullHint() {
+    try { if (localStorage.getItem('zxFullHint')) return; localStorage.setItem('zxFullHint', '1'); } catch (e) { return; }
+    const t = document.createElement('div');
+    t.className = 'dymo hint81';
+    t.textContent = 'Double-click the picture for full screen';
+    el.appendChild(t);
+    setTimeout(() => { const r = q('.slot81').getBoundingClientRect(); Object.assign(t.style, { left: r.left + r.width / 2 + 'px', top: r.top + r.height * .82 + 'px' }); t.classList.add('on'); }, 1100);
+    setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 600); }, 6000);
+  }
   // the button is a magnifying glass lying on the desk, left of the computer's front; up close it lies in the corner
   zoomBtn.innerHTML = `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="mgl81" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#cfe3ef" stop-opacity=".35"/><stop offset="1" stop-color="#8fb0c4" stop-opacity=".45"/></radialGradient></defs>
     <g filter="drop-shadow(3px 6px 5px rgba(0,0,0,.6))"><rect x="70" y="66" width="16" height="52" rx="6" fill="#1b1b1d" transform="rotate(-45 78 92)"/><circle cx="48" cy="48" r="38" fill="url(#mgl81)" stroke="#2a2a2c" stroke-width="8"/><circle cx="48" cy="48" r="34" fill="none" stroke="#9a9a9f" stroke-width="1.5"/><path d="M28 34 Q36 22 50 20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/></g></svg>`;
