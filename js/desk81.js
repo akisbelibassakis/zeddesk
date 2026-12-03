@@ -481,7 +481,7 @@ const Desk81 = (() => {
       const x0 = tw + 12, rw2 = zx - 8 - x0, cw = (rw2 - 8) / 2;
       placeRack(0, 0, 100); const rr = q('.rackwrap81').offsetHeight / 100;
       placeFlat('.manual80', 0, 0, 100); const mr = q('.manual80').offsetHeight / 100;
-      const room = H - sh - 8, manW = Math.min(rw2, room * .48 / mr), manH = manW * mr, top = room - manH - 8;
+      const room = H - sh - 8, manW = Math.min(rw2 * .91, room * .4 / mr), manH = manW * mr, top = room - manH - 8;
       placeFlat('.manual80', x0 + (rw2 - manW) / 2, H - 4 - manH, manW);
       const w = Math.min(cw, top / rr); placeRack(x0 + (cw - w) / 2, sh + 4, w);
       const rw = Math.min(cw, top * 240 / 340), len = rw * 340 / 240, rx = x0 + cw + 8 + (cw - rw) / 2;
