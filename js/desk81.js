@@ -131,9 +131,11 @@ const Desk81 = (() => {
     q('.slot81').appendChild(crt);
     q('.rackwrap81').appendChild(rack);
     layout();
+    drag.update();
   }
   function hide() {
     el.hidden = true;
+    drag.update();
     document.body.classList.remove('m81');
     home.crt[0].insertBefore(crt, home.crt[1]);
     home.rack[0].insertBefore(rack, home.rack[1]);
@@ -320,14 +322,24 @@ const Desk81 = (() => {
     zoomBtn.dataset.tip = zoomed ? 'Back to the desk' : 'Look closer';
     zoomBtn.setAttribute('aria-label', zoomBtn.dataset.tip);
   }
+  // dragging (js/drag.js): the ZX81 is picked up with its RAM pack; the rest by their bodies
+  const kindOf = () => ['portrait', 'landscape'].find(k => el.classList.contains(k)) || 'pc';
+  const drag = Drag.create({
+    host: el, key: () => (is80() ? 'zx80' : 'zx81') + '|' + kindOf(), top: () => q('.shelf81').offsetHeight, zoomed: () => zoomed, active: () => !el.hidden, relayout: () => layout(),
+    items: () => [
+      { id: 'tv', els: [q('.tv81')] }, { id: 'mach', els: [q(is80() ? '.zx80m' : '.zx81'), q('.pack81')] },
+      { id: 'prn', els: [q('.printer81')], inset: [.04, 0, .04, 0] }, { id: 'man', els: [q(is80() ? '.manual80' : '.manual81')] },
+      { id: 'rack', els: [q('.rackwrap81')] }, { id: 'rec', els: [q('.rec81')] }, { id: 'glass', els: [zoomBtn] }],
+  });
   function layout() {
-    if (el.hidden) return;
+    if (el.hidden || drag.dragging) return;
     for (const e of el.querySelectorAll('.tv81, .zx81, .zx80m')) e.style.clipPath = '';
     phoneMag = null;
     layoutDesk();
     const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;
     if (portrait || phoneWide) { if (zoomed) phoneZoom(W, H, portrait, portrait ? 40 : 34); placePhoneMag(portrait); }
     else zoomBtn.style.removeProperty('height'), zoomBtn.style.removeProperty('width');
+    drag.apply();
   }
   function layoutDesk() {
     const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;

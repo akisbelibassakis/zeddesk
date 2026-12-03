@@ -689,3 +689,18 @@ body.d48 .microdrive { align-self: flex-start; }
 /* the +2 and +3 have no ZX Printer; the +2's Datacorder is in its case, the +3 has none */
 body.dnoprn .printer81.p48 { display: none; }
 body.d48.dnoprn .recwrap { display: none; }
+
+/* ----- dragging the things on a desk (js/drag.js) ----- */
+.dskdrag { z-index: 60 !important; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .55)); cursor: grabbing !important; transition: none !important; }
+.dskgh { position: absolute; z-index: 55; pointer-events: none; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font: bold 14px Georgia, serif; letter-spacing: 1px; color: #fff; text-shadow: 0 1px 3px #000; }
+.dskgh.t { border: 3px solid #7fd1ff; background: rgba(127, 209, 255, .18); }
+.dskgh.g { border: 3px dashed #7fe08a; background: rgba(127, 224, 138, .13); }
+.dskgh.r { border: 3px solid #ff5a3c; background: rgba(255, 90, 60, .2); }
+.dskgh.rd { border: 3px dashed #ff5a3c; }
+/* the sign that puts everything back, beside the shelf's own */
+.dskback { position: fixed; z-index: 40; padding: 3px 8px; border: 0; border-radius: 3px; cursor: pointer; background: #3a2a1a; color: #f0e2c8;
+  font: bold 11px Georgia, serif; letter-spacing: 1px; box-shadow: 2px 3px 4px #0006; }
+.dskback:hover { background: #5a3e24; }
+@media (orientation: portrait) { .dskback { font-size: 9px; padding: 2px 5px; } }
+body.d48 .room > *, #desk81 > * { touch-action: none; }

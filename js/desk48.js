@@ -76,7 +76,7 @@ const Desk48 = (() => {
 
   const MM = { tv: 380, spec: 233, rack: 110, man: 150, rec: 201, mf: 98, joy: 129, prn: 184, rem: 62 }; // joy: its box; prn: the drawing (the case is 160)
   const PRN_CASE_L = 12, PRN_CASE_W = 160, PRN_FOOT = 18 / 234;   // the case in the printer's drawing (mm), and the drawing's part below the case
-  let zoomed = false, animT = 0;
+  let zoomed = false, animT = 0, curModel = '48';
 
   // PC: all to one scale; the 48K under the television, the rack at the top left over the manual at the bottom left, the
   // Datacorder at the top right with the Multiface One under it, and beside the 48K the ZX Printer then the joystick
@@ -240,13 +240,23 @@ const Desk48 = (() => {
     SZ.glass(gs); put(glass, 18, H - gs - 14);
   }
 
+  // dragging (js/drag.js): the things are picked up by their bodies; the computer is the thing with its reset button (and, on the
+  // Microdrive desk, its Interface 1, Microdrive and ribbon: one piece)
+  const drag = Drag.create({
+    host: room, key: () => curModel + '|' + room.dataset.kind, top: () => shelfPx(), zoomed: () => zoomed, active: () => on, relayout: () => layout(),
+    items: () => [
+      { id: 'tv', els: [tv] }, { id: 'man', els: [man] }, { id: 'rack', els: [rack] }, { id: 'rec', els: [rec] }, { id: 'mf', els: [mf] },
+      { id: 'joy', els: [joy], inset: [.063, 0, .063, 0] }, { id: 'prn', els: [prn], inset: [.065, 0, .065, .078] },
+      { id: 'rem', els: [remote] }, { id: 'glass', els: [glass] },
+      { id: 'spec', els: [desk], boxEls: [spec, $('#btnReset'), ...(if1 ? [$('#microdrive'), $('.mdcable'), $('.if1wedge')] : [])] }],
+  });
   const phoneKind = () => {
     const W = room.clientWidth, H = room.clientHeight;
     return H <= 520 && W > H ? 'land' : W <= 700 ? 'port' : 'pc';
   };
   const shelfPx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shelf')) || 0;
   function layout() {
-    if (!on) return;
+    if (!on || drag.dragging) return;
     // the Microdrive machine: the computer, the Interface 1's Microdrive and its cable are one group, so many computer widths wide
     gf = 1; MM.spec = p3 ? 440 : p2 ? 439 : is128 ? 344 : plus ? 319 : 233;   // mm: the +3 (440 x 174), the +2 (439 x 174), the 128K (344 x 151), the Spectrum+ (319 x 149), the 48K (233 x 144)
     MM.tv = p3 ? 365 : p2 ? 560 : 380;       // mm: the +3's 14-inch monitor (365), the +2's 21-inch set (560), the 14-inch set (380)
@@ -262,6 +272,7 @@ const Desk48 = (() => {
     else if (kind === 'port') port(W, H, T);
     else land(W, H, T);
     if (!animT) applyClips();
+    drag.apply();
   }
   // the rest of the desk slides away, then the television and the 48K come closer (and back the other way); FLIP: the
   // new layout is made at once, then the two are drawn where they were and let go to their new places
@@ -315,6 +326,7 @@ const Desk48 = (() => {
     if (v && on) { zoomed = false; room.classList.remove('zoomed', 'clipz'); document.body.classList.remove('d48z'); for (const e of all) e.removeAttribute('style'); }
     on = v;
     if (v) {
+      curModel = m || '48';
       plus = p; if1 = i; is128 = t; p2 = w2; p3 = w3; spec = $(p2 ? '#spectrumPlus2' : plus ? '#spectrumPlus' : '#spectrum48');
       tv.classList.toggle('s21', m === 'plus2'); tv.classList.toggle('smon', p3);
       tv.querySelector('.brand').innerHTML = p3 ? 'Datavision<small>RGB 14</small>' : m === 'plus2' ? 'Spectrovision<small>Colour 21</small>' : 'Spectrovision<small>Colour 14</small>';
@@ -324,6 +336,7 @@ const Desk48 = (() => {
       EL.spec = if1 ? desk : spec;
     }
     document.body.classList.toggle('d48', v);
+    drag.update();
     if (v) layout();
     else { // give the room's own CSS back everything this script set
       zoomed = false; clearTimeout(animT); animT = 0; clips = null;
