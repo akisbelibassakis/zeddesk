@@ -192,7 +192,7 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #desk81 .zoom81 { display: none; position: absolute; z-index: 4; width: 145px; height: 145px; padding: 0; border: 0; background: none; cursor: zoom-in; }
 #desk81.zoomed .zoom81 { cursor: zoom-out; }
 #desk81 .zoom81:hover svg { filter: brightness(1.15); }
-#desk81.pc .zoom81 { display: block; }
+#desk81 .zoom81 { display: block; }
 /* up close: the rest of the desk slides off the screen (the rack and the manual to the left, the recorder up, the printer
    down, the shelf up), then the television and the computer grow; going back, the other way round */
 #desk81.zoomed :is(.rackwrap81, .manual81, .manual80) { translate: -110vw 0; }

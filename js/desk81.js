@@ -333,13 +333,40 @@ const Desk81 = (() => {
     placeTV(x0, Math.max(14, zy + zw * ar - tw * 410 / 500), tw);   // standing on the same desk line as the computer
     placeZoom(zx, zy, zw * ar);
   }
+  // on a phone, up close: the television and the computer fill the screen, one above the other (upright) or side by
+  // side (sideways), at the phone desk's own sizes (the same width upright)
+  function phoneZoom(W, H, portrait, sh) {
+    const ar = AR(), tall = is80() ? ar : ar + PACK_W * .42, tvr = 410 / 500;
+    if (portrait) {
+      const w = Math.min(W - 8, (H - sh - 16) / (tvr + tall)), top = sh + 4 + (H - sh - 16 - w * (tvr + tall)) / 2;
+      placeTV((W - w) / 2, top, w);
+      placeZX81((W - w) / 2, top + w * tvr + 8 + w * (tall - ar), w);
+    } else {
+      const zw = (H - sh - 8) / tall, tw = Math.min(W - zw - 20, (H - sh - 8) / tvr), x0 = (W - tw - 12 - zw) / 2;
+      placeTV(x0, sh + 4 + (H - sh - 8 - tw * tvr) / 2, tw);
+      placeZX81(x0 + tw + 12, H - zw * ar - 4, zw);
+    }
+  }
+  // on a phone the magnifying glass lies on the television's speaker grille, at the bottom left of its front
+  function placePhoneMag() {
+    const t = q('.tv81'), tw = parseFloat(t.style.width), size = Math.max(40, tw * .13);
+    Object.assign(zoomBtn.style, { width: size + 'px', height: size + 'px', left: parseFloat(t.style.left) + tw * .1 + 'px', top: parseFloat(t.style.top) + tw * 410 / 500 * .87 - size / 2 + 'px' });
+    zoomBtn.dataset.tip = zoomed ? 'Back to the desk' : 'Look closer';
+    zoomBtn.setAttribute('aria-label', zoomBtn.dataset.tip);
+  }
   function layout() {
     if (el.hidden) return;
+    layoutDesk();
+    const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;
+    if (portrait || phoneWide) { if (zoomed) phoneZoom(W, H, portrait, portrait ? 40 : 34); placePhoneMag(); }
+    else zoomBtn.style.removeProperty('height'), zoomBtn.style.removeProperty('width');
+  }
+  function layoutDesk() {
     const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;
     el.className = portrait ? 'portrait' : phoneWide ? 'landscape' : 'pc';
     if (!zx81.ramPack) el.classList.add('nopack');
     el.classList.toggle('m80', is80());
-    el.classList.toggle('zoomed', zoomed && !portrait && !phoneWide);
+    el.classList.toggle('zoomed', zoomed);
     el.classList.toggle('anim', !!animT);
     if (is80()) return layout80(W, H, portrait, phoneWide);
     if (!portrait && !phoneWide) {
