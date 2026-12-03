@@ -26,6 +26,13 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - ZX80/ZX81 desk on a PC: everything to one real scale (`pcDesk` in desk81.js: TV 320 mm, ZX81 167, ZX80 218, rack 110,
   manuals 150/210; rack, recorder and manual drawn at 80% of that scale); ZX80: column = rack (top) + manual (bottom left, as on every desk), recorder flat under the TV. ZX81 drawn 10% bigger than life (ZX81_BOOST). ZX81: column = rack + manual; ZX Printer
   at real size (~160 mm, from a photo; RAM pack ~90 mm) in front of/under the TV; recorder flat behind the machine. A magnifying glass on the desk (PC) brings the TV and machine up close (animated, to scale). Phones keep big TV/keyboard.
+- Phones (desk81.js): upright = TV full width, a strip of gadgets (taller, ~100-120px) with the magnifying glass,
+  machine full width; sideways = TV left, gadgets filling the space between, machine right; manual leftmost/bottom-left.
+  Up close on phones: only the TV screen in its frame + only the keyboard (clip-path), magnifying glass between them
+  (upright: keyboard 12% wider than the screen, edges off; sideways: glass above the keyboard). First time up close, a
+  hint in the machine's own ROM font appears on the TV picture: "DOUBLE CLICK FOR FULL SCREEN" (double-click = fullscreen).
+- How the owner likes to work: mock first (screenshots), then apply; test layouts at 1920x1080, 1400x900, 2560x1440,
+  Pixel 7 upright/sideways; for "biggest machine" questions compute all arrangements (scratch script) before mocking.
 - ZX80/ZX81 desk: cream "Monovision 12" B&W TV; ZX81 has RAM pack (click to remove) and ZX Printer (paper tears off as PNG).
 - Each machine has its own booklet styled like its original manual (ZX81: Arial, "Chapter N - Title", Summary;
   ZX80: Helvetica Light, CHAPTER + big numeral, running heads). Opening page = quick-start instructions.
