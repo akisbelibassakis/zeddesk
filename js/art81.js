@@ -187,6 +187,7 @@ function printerSvg(lines=[]){const n=lines.length,top=96-26*n;
  <g filter="url(#prs)"><path d="M30 150 L60 120 H400 L430 150 V300 Q430 312 418 312 H42 Q30 312 30 300 Z" fill="#1d1d20"/><path d="M30 150 L60 120 H400 L430 150 Z" fill="url(#prt)"/></g>
  <!-- the clear tear bar over the paper slot -->
  <rect x="84" y="176" width="292" height="22" rx="3" fill="#e9eef5" opacity=".55" stroke="#9aa" stroke-width="1.5"/><rect x="88" y="198" width="284" height="8" fill="#0c0c0d"/>
+ <rect x="390" y="178" width="20" height="17" rx="2" fill="#2b2b2f" stroke="#4a4a50" stroke-width="1.5"/><rect x="393" y="180" width="14" height="5" rx="1" fill="#55555b"/>
  <text x="262" y="270" font-size="17" font-weight="bold" fill="#c8262b">ZX PRINTER</text></svg>`;}
 function manual81(w){ // ZX81 BASIC Programming (Steven Vickers): ring-bound, John Harris's dark blue towers, a small red sinclair, the red title low on the right
  return `<svg viewBox="0 0 301 400" width="${w}" xmlns="http://www.w3.org/2000/svg" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">

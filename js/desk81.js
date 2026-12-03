@@ -104,14 +104,21 @@ const Desk81 = (() => {
     status(zx81.ramPack ? '16K RAM pack in' : 'RAM pack out: 1K');
   };
   q('.manual81').onclick = q('.manual80').onclick = () => document.getElementById('manualBook').click(); // the machine's booklet (F1)
-  // ---- the ZX Printer: the silver paper comes out of its slot as lines print; it shows the last 10 lines (80 rows of
-  // dots), the older part curling over the back. A click on the paper tears it off: a picture of the whole roll ----
-  const paperRows = [], SHOW_ROWS = 80;
+  // ---- the ZX Printer: the silver paper comes out of its slot line by line at the printer's own speed (50 characters a
+  // second: 32 to a line of 8 rows of dots, so 12.5 rows a second, as Sinclair's leaflet gives it); the last 64 rows
+  // stand up out of the slot and the paper before them curls over backwards, as in the leaflet's photograph.
+  // A click on the paper tears it off: a picture of all that has come out ----
+  const paperRows = [], pending = [], SHOW_ROWS = 64, ROW_MS = 80;
+  const paperWrap = document.createElement('div');
+  paperWrap.className = 'paperwrap81'; paperWrap.hidden = true;
+  paperWrap.dataset.tip = 'The printout: click to tear it off (saves a picture)';
+  const curl = document.createElement('div');
+  curl.className = 'curl81';
   const paper = document.createElement('canvas');
   paper.className = 'paper81';
-  paper.width = 256; paper.height = 1; paper.hidden = true;
-  paper.dataset.tip = 'The printout: click to tear it off (saves a picture)';
-  q('.printer81').appendChild(paper);
+  paper.width = 256; paper.height = 1;
+  paperWrap.append(curl, paper);
+  q('.printer81').appendChild(paperWrap);
   const pctx = paper.getContext('2d');
   const SILVER = [200, 203, 210], INKP = [38, 38, 46];
   function drawRows(ctx, rows) {
@@ -124,21 +131,25 @@ const Desk81 = (() => {
     });
     ctx.putImageData(img, 0, 0);
   }
-  let paperQueued = false;
   function showPaper() {
-    paperQueued = false;
     const rows = paperRows.slice(-SHOW_ROWS);
-    paper.hidden = !rows.length;
+    paperWrap.hidden = !rows.length;
     if (!rows.length) return;
     paper.height = rows.length;
     drawRows(pctx, rows);
-    paper.classList.toggle('long', paperRows.length > SHOW_ROWS);
+    paperWrap.classList.toggle('long', paperRows.length > SHOW_ROWS);
+  }
+  let feeding = 0;
+  function feed() { // one row of dots out of the slot
+    paperRows.push(pending.shift());
+    showPaper();
+    if (!pending.length) { clearInterval(feeding); feeding = 0; }
   }
   function print(row) {
-    paperRows.push(row);
-    if (!paperQueued) { paperQueued = true; requestAnimationFrame(showPaper); }
+    pending.push(row);
+    if (!feeding) feeding = setInterval(feed, ROW_MS);
   }
-  paper.onclick = e => {
+  paperWrap.onclick = e => {
     e.stopPropagation();
     if (!paperRows.length) return;
     const c = document.createElement('canvas');
