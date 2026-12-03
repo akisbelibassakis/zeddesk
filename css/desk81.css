@@ -194,3 +194,4 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #desk81 .zoom81:hover { background: rgba(60,44,32,.9); }
 #desk81.pc .zoom81 { display: block; }
 #desk81.zoomed :is(.rackwrap81, .rec81, .manual81, .manual80, .printer81) { display: none !important; }
+#desk81.pc:not(.m80) .printer81 { z-index: 3; } /* in front of the television: its paper rises over the TV's lower front */
