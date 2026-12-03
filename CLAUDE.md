@@ -42,8 +42,7 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
   rack 110, manual 150, Datacorder 201, ZX Printer case 160, Multiface 98, joystick ~108; the last two are estimates from photos), no 80%;
   left column rack over manual; right Datacorder over Multiface; beside the 48K the printer then the joystick; glass left of the 48K. The ZX Printer
   works on the 48K (port FB in spectrum.js, `zx.printer`). Phones: upright = TV, two rows of gadgets, keyboard (rows `ROW1`/`ROW2`);
-  sideways = big TV left, 48K bottom right, gadgets above it. Up close: PC and phones show only the TV screen in its frame (.bezel) and the keyboard (.kbd),
-  to scale on PC (the whole TV + 48K would not get bigger); hint `zxFullHint48`. The Datacorder has a speaker grille that shakes with the tape sound.
+  sideways = big TV left, 48K bottom right, gadgets above it. Up close: on PC the whole TV with the 48K under it, to scale, using the full window height (shelf slides away); on phones only the TV screen in its frame (.bezel) and the keyboard (.kbd); hint `zxFullHint48`. The Datacorder has a speaker grille that shakes with the tape sound.
 
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests.

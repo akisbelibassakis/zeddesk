@@ -173,22 +173,17 @@ const Desk48 = (() => {
     clips = true;
   }
 
-  // PC, up close: the television's screen in its frame and the 48K's keyboard, one over the other, still to the same
-  // scale as each other (the whole television with the 48K under it would come out no bigger than on the desk), as big
-  // as the window allows
-  function pcZoom(W, H, T) {
-    const h = H - T;
-    SZ.tv(1000); SZ.spec(1000);
-    const f1 = relRect(FR(), tv), k1 = relRect(KB(), spec), G = 10;
-    const fw = f1.w / 1000 * MM.tv, fh = f1.h / 1000 * MM.tv, kw = k1.w / 1000 * MM.spec, kh = k1.h / 1000 * MM.spec;
-    const s = Math.min((h - 24) / (fh + G + kh), (W - 40) / Math.max(fw, kw));
-    const tw = MM.tv * s, sw = MM.spec * s, top = T + (h - (fh + G + kh) * s) / 2;
-    SZ.tv(tw); SZ.spec(sw);
-    put(tv, (W - fw * s) / 2 - f1.l * tw / 1000, top - f1.t * tw / 1000);
-    putSpec((W - kw * s) / 2 - k1.l * sw / 1000, top + (fh + G) * s - k1.t * sw / 1000);
+  // PC, up close: the whole television with the 48K under it, to the same scale as on the desk, as big as the window allows
+  // (the shelf has slid away, so the window's full height is theirs)
+  function pcZoom(W, H) {
+    const tvh = MM.tv * ratio('tv'), sh = MM.spec * ratio('spec'), G = 4;
+    const s = Math.min((W - 40) / MM.tv, (H - 14) / (tvh + G + sh));
+    SZ.tv(MM.tv * s); SZ.spec(MM.spec * s);
+    const top = (H - (tvh + G + sh) * s) / 2;
+    put(tv, (W - MM.tv * s) / 2, top);
+    putSpec((W - MM.spec * s) / 2, top + (tvh + G) * s);
     const gs = Math.max(60, Math.min(170, 58 * s));
-    SZ.glass(gs); put(glass, 18, T + h - gs - 14);
-    clips = true;
+    SZ.glass(gs); put(glass, 18, H - gs - 14);
   }
 
   const phoneKind = () => {
