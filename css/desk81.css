@@ -54,11 +54,11 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 @media (max-height: 520px) and (orientation: landscape) { :root { --H: calc(var(--vh100) - 50px); } }
 /* the printer's paper: silver, coming up out of the slot (19.6% to 80.4% across, the slot 36.75% down the drawing);
    once it is long it curls over backwards at the top (.curl81: the bend, lit on its crown, darker going over) */
-#desk81 .printer81 .paperwrap81 { position: absolute; left: 19.6%; width: 60.8%; bottom: 63.3%; cursor: pointer; }
-#desk81 .printer81 .paper81 { display: block; width: 100%; image-rendering: pixelated; box-shadow: 1px 0 0 #9ea2ab, -1px 0 0 #9ea2ab; }
-#desk81 .printer81 .curl81 { display: none; height: 0; padding-top: 22%; margin: 0 -1px; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+.printer81 .paperwrap81 { position: absolute; left: 19.6%; width: 60.8%; bottom: 63.3%; cursor: pointer; }
+.printer81 .paper81 { display: block; width: 100%; image-rendering: pixelated; box-shadow: 1px 0 0 #9ea2ab, -1px 0 0 #9ea2ab; }
+.printer81 .curl81 { display: none; height: 0; padding-top: 22%; margin: 0 -1px; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   background: linear-gradient(#7d8089, #b4b7bf 30%, #eef0f4 62%, #cdd0d6 82%, #aeb2ba); box-shadow: 0 -3px 6px rgba(0,0,0,.35); }
-#desk81 .printer81 .paperwrap81.long .curl81 { display: block; }
+.printer81 .paperwrap81.long .curl81 { display: block; }
 
 /* ================= the ZX81's booklet (#manual[data-book="zx81"]): set as ZX81 BASIC Programming (1981) is: plain Arial,
    "Chapter 4 - The Sinclair ZX81 as a calculator" in bold at the top of the page, no gap between paragraphs, the next one

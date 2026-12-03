@@ -40,6 +40,8 @@ class Spectrum {
     this.dcIn = 0; this.dcOut = 0;  // DC-blocking filter on the audio output
     this.keys = new Uint8Array(8).fill(0xff); // 8 half-rows, active low
     this.kempston = 0;
+    this.printer = false;           // the ZX Printer is plugged in (the 48K desk has one)
+    this.prRow = null; this.prCol = 0; this.prMotor = false; this.onPrint = null;
     this.cpu = new Z80(this);
     this.cpu.trap = cpu => this.trapHandler(cpu);
     this.screen = new Uint32Array(SCREEN_W * SCREEN_H);
@@ -156,6 +158,23 @@ class Spectrum {
     if (this.onReset) this.onReset();
   }
 
+  // ---- the ZX Printer (port FB), the same one the ZX81 has: the ROM's COPY-LINE waits for the stylus at the start of a line
+  // (IN bit 7 high, bit 6 low = a printer is there), sends each of the 256 dots (OUT bit 7) when the encoder (bit 0) says so,
+  // and ends the line with one more OUT; OUT bit 2 stops the motor. The stylus is always ready here, so a line prints as
+  // fast as the ROM sends it; every finished line of 256 dots goes to the paper (onPrint) ----
+  printerIn() {
+    if (this.prMotor && !this.prRow) { this.prRow = new Uint8Array(32); this.prCol = 0; return 0xbf; }
+    return this.prRow ? 0x3f : 0xbf;
+  }
+  printerOut(v) {
+    this.prMotor = !(v & 4);
+    if (!this.prMotor) { if (this.prRow && this.prCol >= 256) this.endRow(); this.prRow = null; return; }
+    if (!this.prRow) return;
+    if (this.prCol < 256 && (v & 0x80)) this.prRow[this.prCol >> 3] |= 0x80 >> (this.prCol & 7);
+    if (++this.prCol > 256) this.endRow();
+  }
+  endRow() { const row = this.prRow; this.prRow = null; if (this.onPrint) this.onPrint(row); }
+
   // ---- bus ----
   read(a) { return this.slots[a >> 14][a & 0x3fff]; }
   write(a, v) { if (a >= 0x4000 || this.slot0RAM) this.slots[a >> 14][a & 0x3fff] = v; this.writes++; }
@@ -163,6 +182,7 @@ class Spectrum {
   input(port) {
     if (this.hasIF1 && (port & 1) && (port & 0x18) !== 0x18) return this.if1.input(port); // 0xE7, 0xEF, 0xF7
     if ((port & 0xff) === 0x1f) return this.kempston;
+    if ((port & 0xff) === 0xfb && this.printer) return this.printerIn(); // the ZX Printer
     if (this.isPlus3 && (port & 0xf002) === 0x2000) return this.fdc.status();   // 0x2FFD
     if (this.isPlus3 && (port & 0xf002) === 0x3000) return this.fdc.readData(); // 0x3FFD
     if (this.is128 && (port & 0xc002) === 0xc000) return this.ay.read(); // 0xFFFD
@@ -204,6 +224,7 @@ class Spectrum {
     }
     if (this.is128 && (port & 0xc002) === 0xc000) { this.ay.select(v); return; }                  // 0xFFFD
     if (this.is128 && (port & 0xc002) === 0x8000) { this.ay.write(v, this.cpu.tstates); return; } // 0xBFFD
+    if ((port & 0xff) === 0xfb) { this.printerOut(v); return; }
     if (port & 1) return;
     const t = this.cpu.tstates;
     const border = v & 7;
