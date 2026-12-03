@@ -349,14 +349,15 @@ const Desk81 = (() => {
       zoomMag = { x: (W - mag) / 2, y: g + fh + g, size: mag };
       clipZoom([F[1] / 410, 1 - F[2] / 500, 1 - F[3] / 410, F[0] / 500], [kt, 1 - k1, 1 - kb, k0]);
     } else {
-      // sideways: the screen in its frame at the left, the keyboard at the right, the magnifying glass between them,
-      // spread across the screen
+      // sideways: the screen in its frame at the left, the keyboard at the right
       const F = TVFRAME, [k0, k1, kt, kb] = KEYS(), fr = (F[2] - F[0]) / (F[3] - F[1]), kr = (k1 - k0) / ((kb - kt) * ar);
-      const mag = Math.min(64, H * .18), room = W - mag - 40, fw = Math.min((H - 16) * fr, room * .6), fh = fw / fr, kw = Math.min(room - fw, (H - 16) * kr), kh = kw / kr;
-      const g = (W - fw - mag - kw) / 4, s = fw / (F[2] - F[0]), tw = 500 * s, w = kw / (k1 - k0), mh = w * ar;
+      // the magnifying glass above the keyboard, so the keyboard gets the width it would have taken
+      const mag = Math.min(56, H * .16), room = W - 36, fw = Math.min((H - 16) * fr, room * .52), fh = fw / fr;
+      const kw = Math.min(room - fw, (H - 24 - mag) * kr), kh = kw / kr, g = (W - fw - kw) / 3;
+      const s = fw / (F[2] - F[0]), tw = 500 * s, w = kw / (k1 - k0), mh = w * ar, ky = (H - kh - mag - 8) / 2 + mag + 8;
       placeTV(g - F[0] * s, (H - fh) / 2 - F[1] * s, tw);
-      placeZX81(W - g - kw - k0 * w, (H - kh) / 2 - kt * mh, w);
-      zoomMag = { x: g + fw + g, y: (H - mag) / 2, size: mag };
+      placeZX81(W - g - kw - k0 * w, ky - kt * mh, w);
+      zoomMag = { x: W - g - kw / 2 - mag / 2, y: ky - mag - 8, size: mag };
       clipZoom([F[1] / 410, 1 - F[2] / 500, 1 - F[3] / 410, F[0] / 500], [kt, 1 - k1, 1 - kb, k0]);
     }
   }
