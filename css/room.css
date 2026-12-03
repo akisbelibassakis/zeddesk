@@ -643,3 +643,23 @@ html.if1 .room { grid-template-areas: "mf tv joy" "man desk desk"; }
 .book[data-book="if1"] .page { text-align: left; }
 .book[data-book="if1"] .page h2 { text-transform: uppercase; font-size: 13px; letter-spacing: .02em; }
 .book[data-book="if1"] .page h2::after { content: ' ...'; }
+
+/* ================= the 48K's desk (js/desk48.js): every part placed in pixels by the script ================= */
+body.d48 { overflow: hidden; }
+body.d48 .room {
+  position: fixed; left: 0; top: var(--shelf); width: var(--vw100); height: var(--vh100); margin: 0; padding: 0; display: block; overflow: hidden;
+  background: #6b4a32 repeating-linear-gradient(90deg, #6e4c33 0 90px, #664530 90px 92px);
+}
+html.upscale body.d48 .room { top: var(--shelf); left: 0; }
+body.d48 .room > *, body.d48 .room .gear > * { position: absolute; margin: 0; }
+body.d48 .room > dialog, body.d48 .room > .dymo { position: fixed; }
+body.d48 .room .tv { margin: 0; }
+body.d48 .room .desk { width: auto; gap: 0; }
+body.d48 .recwrap { width: auto; height: auto; }
+body.d48 .recwrap .recorder { position: relative; transform: none; width: 330em; height: auto; }
+body.d48 .joystick { height: 120em; }
+body.d48 .printer81 { z-index: 3; cursor: pointer; }
+body.d48 .printer81 svg { display: block; width: 100%; height: auto; }
+body.d48 .note { left: 8px; right: 8px; bottom: 8px; z-index: 10; }
+.printer81.p48 { display: none; }
+body.d48 .printer81.p48 { display: block; }
