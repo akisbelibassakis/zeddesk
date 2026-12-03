@@ -338,19 +338,27 @@ const Desk81 = (() => {
   function phoneZoom(W, H, portrait, sh) {
     const ar = AR(), tall = is80() ? ar : ar + PACK_W * .42, tvr = 410 / 500;
     if (portrait) {
-      const w = Math.min(W - 8, (H - sh - 16) / (tvr + tall)), top = sh + 4 + (H - sh - 16 - w * (tvr + tall)) / 2;
-      placeTV((W - w) / 2, top, w);
-      placeZX81((W - w) / 2, top + w * tvr + 8 + w * (tall - ar), w);
+      // the television's picture across the whole width (its knobs off the edge), and the computer's keyboard across
+      // the whole width at the bottom; the top of the computer stays behind the television
+      const tw = (W - 8) / (368 / 500), s = tw / 500;
+      placeTV(4 - 32 * s, sh + 4 - 40 * s, tw);
+      const [k0, k1] = is80() ? [.07, .93] : [.035, .965], w = (W - 4) / (k1 - k0);
+      placeZX81(2 - k0 * w, H - w * ar * .99, w);
     } else {
       const zw = (H - sh - 8) / tall, tw = Math.min(W - zw - 20, (H - sh - 8) / tvr), x0 = (W - tw - 12 - zw) / 2;
       placeTV(x0, sh + 4 + (H - sh - 8 - tw * tvr) / 2, tw);
       placeZX81(x0 + tw + 12, H - zw * ar - 4, zw);
     }
   }
-  // on a phone the magnifying glass lies on the television's speaker grille, at the bottom left of its front
-  function placePhoneMag() {
-    const t = q('.tv81'), tw = parseFloat(t.style.width), size = Math.max(40, tw * .13);
-    Object.assign(zoomBtn.style, { width: size + 'px', height: size + 'px', left: parseFloat(t.style.left) + tw * .1 + 'px', top: parseFloat(t.style.top) + tw * 410 / 500 * .87 - size / 2 + 'px' });
+  // on a phone the magnifying glass lies under the television: in the strip (upright), below the set (sideways, when
+  // there is room), else on its speaker grille
+  let phoneMag = null;
+  function placePhoneMag(portrait) {
+    const t = q('.tv81'), tw = parseFloat(t.style.width), tl = parseFloat(t.style.left), tt = parseFloat(t.style.top), th = tw * 410 / 500;
+    let m = !zoomed && portrait && phoneMag;
+    if (!m && !zoomed && !portrait && innerHeight - (tt + th) >= 44) { const size = Math.min(70, innerHeight - tt - th - 6); m = { x: tl + 8, y: tt + th + 3, size }; }
+    if (!m) { const size = Math.max(40, tw * .13); m = { x: Math.max(6, tl + tw * .1), y: tt + th * .87 - size / 2, size }; }
+    Object.assign(zoomBtn.style, { width: m.size + 'px', height: m.size + 'px', left: m.x + 'px', top: m.y + 'px' });
     zoomBtn.dataset.tip = zoomed ? 'Back to the desk' : 'Look closer';
     zoomBtn.setAttribute('aria-label', zoomBtn.dataset.tip);
   }
@@ -358,7 +366,7 @@ const Desk81 = (() => {
     if (el.hidden) return;
     layoutDesk();
     const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;
-    if (portrait || phoneWide) { if (zoomed) phoneZoom(W, H, portrait, portrait ? 40 : 34); placePhoneMag(); }
+    if (portrait || phoneWide) { if (zoomed) phoneZoom(W, H, portrait, portrait ? 40 : 34); placePhoneMag(portrait); }
     else zoomBtn.style.removeProperty('height'), zoomBtn.style.removeProperty('width');
   }
   function layoutDesk() {
@@ -377,20 +385,21 @@ const Desk81 = (() => {
       if (zoomed) pcZoom(W, H, sh); else pcDesk81(W, H, sh);
     } else if (portrait) {
       const sh = 40; layoutShelf(sh);
-      const rowh = 54, kk = Math.min(1, (H - sh - 12 - rowh) / ((W - 8) * 410 / 500 + (W - 8) * 1.17));
+      // a strip of gadgets between the television and the keyboard, tall enough to see them
+      const rowh = 120, tall = 1 + PACK_W * .42, kk = Math.min(1, (H - sh - 12 - rowh) / ((W - 8) * 410 / 500 + (W - 8) * tall));
       const tw = (W - 8) * kk, th = tw * 410 / 500, zw = (W - 8) * kk, zy = H - zw - 4, zx = (W - zw) / 2;
       placeTV((W - tw) / 2, sh + 4, tw);
       placeZX81(zx, zy, zw);
-      // left of the RAM pack: the rack and the manual as tall as the gap; above the pack: the recorder and the printer
+      // left of the RAM pack: the rack and the manual as tall as the gap; above the pack: the recorder, the printer and
+      // the magnifying glass
       const gy = sh + 4 + th + 6, gh = zy - gy - 6, px = zx + zw * PACK_X, ph = zw * PACK_W * .42;
-      // (both narrowed if need be to stay left of the RAM pack)
       const lf = Math.min(1, (zw * PACK_X - 24) / (gh * 120 / 190 * .87 + gh * 301 / 400));
       placeRack(zx + 6, gy, gh * 120 / 190 * .87 * lf);
       placeFlat('.manual81', zx + 16 + gh * 120 / 190 * .87 * lf, gy, gh * 301 / 400 * lf);
-      const rh2 = Math.max(20, zy - ph - gy - 8), f = Math.min(1, (zw * (PACK_W + .02)) / ((340 / 240 + 460 / 240) * rh2 + 8));
-      q('.rec81 .rot').style.transform = ''; put('.rec81', px, gy + rh2 * (1 - f), rh2 * f * 340 / 240, rh2 * f);
-      Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' });
-      placeFlat('.printer81', px + rh2 * f * 340 / 240 + 8, gy + rh2 * (1 - f), rh2 * f * 460 / 240);
+      const rh2 = Math.max(20, zy - ph - gy - 8), f = Math.min(1, (W - px - 8) / ((340 / 240 + 460 / 240 + .8) * rh2 + 16)), h2 = rh2 * f, y2 = gy + rh2 - h2;
+      flatRecorder(); put('.rec81', px, y2, h2 * 340 / 240, h2);
+      placeFlat('.printer81', px + h2 * 340 / 240 + 8, y2, h2 * 460 / 240);
+      phoneMag = { x: px + h2 * (340 + 460) / 240 + 16, y: y2 + h2 * .1, size: h2 * .8 };
     } else {
       const sh = 34; layoutShelf(sh);
       const cw = Math.max(70, W * .11), zw = (H - sh - 8) / 1.26, zy = H - zw - 4;
@@ -419,20 +428,22 @@ const Desk81 = (() => {
       pcDesk80(W, H, sh, ar);
     } else if (portrait) {
       const sh = 40; layoutShelf(sh);
-      const rowh = 54, kk = Math.min(1, (H - sh - 12 - rowh) / ((W - 8) * 410 / 500 + (W - 8) * ar));
+      const rowh = 100, kk = Math.min(1, (H - sh - 12 - rowh) / ((W - 8) * 410 / 500 + (W - 8) * ar));
       const tw = (W - 8) * kk, th = tw * 410 / 500, zw = (W - 8) * kk, zy = H - zw * ar - 4, zx = (W - zw) / 2;
       placeTV((W - tw) / 2, sh + 4, tw);
       placeZX81(zx, zy, zw);
-      // the gap under the TV: the rack on its side, the recorder, the manual
-      const gy = sh + 4 + th + 5, gh = Math.max(20, zy - gy - 6), rr = 190 * .87 / 120, items = rr * gh + 340 / 240 * gh + 1287 / 910 * gh + 20, f = Math.min(1, (W - 16) / items), g = gh * f;
+      // the strip under the TV: the rack on its side, the recorder, the manual, the magnifying glass
+      placeRack(0, 0, 100); const rr = q('.rackwrap81').offsetHeight / 100;   // the rack's real height / width
+      const gy = sh + 4 + th + 5, gh = Math.max(20, zy - gy - 6), items = rr * gh + 340 / 240 * gh + 1287 / 910 * gh + .8 * gh + 30, f = Math.min(1, (W - 16) / items), g = gh * f;
       let x = (W - items * f) / 2;
-      const rw = g * rr; put('.rackwrap81', x, gy + (gh - g) / 2, g);
+      const rw = g * rr; placeRack(x, gy + (gh - g) / 2, g);
       Object.assign(q('.rackwrap81').style, { transform: 'translate(' + (rw - g) / 2 + 'px,' + (g - rw) / 2 + 'px) rotate(-90deg)' });
-      rack.style.setProperty('--P', g * .87 / 2.6 + 'px');
       x += rw + 10 * f;
-      q('.rec81 .rot').style.transform = ''; Object.assign(q('.rec81 .rot').style, { left: 0, top: 0, width: '100%' }); put('.rec81', x, gy + (gh - g) / 2, g * 340 / 240, g);
+      flatRecorder(); put('.rec81', x, gy + (gh - g) / 2, g * 340 / 240, g);
       x += g * 340 / 240 + 10 * f;
       placeFlat('.manual80', x, gy + (gh - g) / 2, g * 1287 / 910);
+      x += g * 1287 / 910 + 10 * f;
+      phoneMag = { x, y: gy + (gh - g) / 2 + g * .1, size: g * .8 };
     } else {
       const sh = 34; layoutShelf(sh);
       const cw = Math.max(80, W * .12), zh = H - sh - 8, zw = zh / ar, zy = sh + 4;

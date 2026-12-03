@@ -207,3 +207,5 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #desk81.pc:not(.m80) .printer81 { z-index: 3; } /* in front of the television: its paper rises over the TV's lower front */
 #desk81 .hint81 { position: absolute; left: 50%; top: 78%; width: 70%; transform: translateX(-50%); image-rendering: pixelated; opacity: 0; transition: opacity .4s; z-index: 5; pointer-events: none; }
 #desk81 .hint81.on { opacity: 1; }
+#desk81.zoomed.portrait .tv81 { z-index: 4; } /* up close on a phone held upright: the computer's top goes behind the TV */
+#desk81.zoomed.portrait .zoom81 { z-index: 5; }
