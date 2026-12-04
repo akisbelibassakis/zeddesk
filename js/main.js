@@ -396,16 +396,19 @@ function showMachine() {
   Desk81.topShelf();
   if (typeof useShelf === 'function') useShelf(mediaKind());
   if (on81()) {
+    Desk48.setOn(false);
     Desk81.show();
     if (typeof setManualBook === 'function') setManualBook(model);
     if (!Z().romLoaded) status('No ' + modelName() + ' ROM yet - open or drop it', true); else status(modelName());
     return;
   }
   if (!Desk81.el.hidden) Desk81.hide();
+  zx.printer = ['48', 'plus', '128', 'if1'].includes(model); // these desks have the ZX Printer
   // the +3 takes disks: the tape comes out of the recorder (which leaves the desk) and the rack shows the disks
   if (noTapes() && zx.tape) { zx.tape = null; renderTapeBlocks(); }
   if (typeof useShelf === 'function') useShelf(mediaKind());
   if (typeof showKeyboard === 'function') showKeyboard(model);
+  Desk48.setOn(['48', 'plus', '128', 'if1', 'plus2', 'plus3'].includes(model), model);
   if (typeof tuneTo === 'function') tuneTo(MODEL_CHANNELS.indexOf(model) + 1);
   if (!zx.romLoaded) { $('romNote').hidden = false; status('No ' + zx.name + ' ROM yet - open or drop it.', true); }
   else { $('romNote').hidden = true; status(modelName()); }
@@ -687,6 +690,7 @@ function updateTapeStatus() {
   $('btnPlay').classList.toggle('on', t.playing || tapePaused || recArmed);
   $('btnTapePause').classList.toggle('on', tapePaused);
   $('deck').classList.toggle('playing', t.playing || !!zx.saving);
+  $('deck').classList.toggle('hear', soundOn && settings.speed === 0 && (t.playing || !!zx.saving)); // the speaker shakes with the tape's sound (heard at normal speed only)
 }
 
 // ---------- recording, as in 1982: press REC (REC and PLAY go down together), then let the computer SAVE ----------
@@ -708,6 +712,7 @@ function pressRec() {
 }
 $('btnRec').onclick = pressRec;
 zx81.onPrint = row => Desk81.print(row); // the ZX Printer's paper on the desk
+zx.onPrint = row => Desk48.print(row);
 // SAVE on the ZX81 (instant, through its ROM): the program goes onto the ZX81's tape rack as a .p file
 zx81.onSave = prog => {
   const title = prog.name || 'Program';

@@ -54,11 +54,11 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 @media (max-height: 520px) and (orientation: landscape) { :root { --H: calc(var(--vh100) - 50px); } }
 /* the printer's paper: silver, coming up out of the slot (19.6% to 80.4% across, the slot 36.75% down the drawing);
    once it is long it curls over backwards at the top (.curl81: the bend, lit on its crown, darker going over) */
-#desk81 .printer81 .paperwrap81 { position: absolute; left: 19.6%; width: 60.8%; bottom: 63.3%; cursor: pointer; }
-#desk81 .printer81 .paper81 { display: block; width: 100%; image-rendering: pixelated; box-shadow: 1px 0 0 #9ea2ab, -1px 0 0 #9ea2ab; }
-#desk81 .printer81 .curl81 { display: none; height: 0; padding-top: 22%; margin: 0 -1px; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+.printer81 .paperwrap81 { position: absolute; left: 19.6%; width: 60.8%; bottom: 63.3%; cursor: pointer; }
+.printer81 .paper81 { display: block; width: 100%; image-rendering: pixelated; box-shadow: 1px 0 0 #9ea2ab, -1px 0 0 #9ea2ab; }
+.printer81 .curl81 { display: none; height: 0; padding-top: 22%; margin: 0 -1px; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   background: linear-gradient(#7d8089, #b4b7bf 30%, #eef0f4 62%, #cdd0d6 82%, #aeb2ba); box-shadow: 0 -3px 6px rgba(0,0,0,.35); }
-#desk81 .printer81 .paperwrap81.long .curl81 { display: block; }
+.printer81 .paperwrap81.long .curl81 { display: block; }
 
 /* ================= the ZX81's booklet (#manual[data-book="zx81"]): set as ZX81 BASIC Programming (1981) is: plain Arial,
    "Chapter 4 - The Sinclair ZX81 as a calculator" in bold at the top of the page, no gap between paragraphs, the next one
@@ -109,6 +109,15 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #timeline .tlcap i { color: #8a5a2a; }
 #timeline .tlevents { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font: italic 13px Georgia, serif; color: #6a5640; }
 #timeline.portrait .tlevents { bottom: auto; }
+/* what happened in the world between two computers: a thin line from the plank (or down the phone's column) ending at the event */
+#timeline .tlev { position: absolute; width: 0; border-left: 1px solid #7a5a3a; pointer-events: none; z-index: 0; }
+#timeline .tlev::after { content: ''; position: absolute; left: -3.5px; bottom: -3px; width: 6px; height: 6px; border-radius: 50%; background: #7a5a3a; }
+#timeline .tlev span { position: absolute; top: 100%; margin-top: 6px; width: 176px; text-align: center; font: italic 12px/1.25 Georgia, serif; color: #5a4630; }
+#timeline .tlev span b { font-style: normal; color: #3a2a1a; }
+#timeline .tlevp { position: absolute; left: 63px; border-left: 1px solid #7a5a3a; width: calc(100% - 76px); display: flex; align-items: center; }
+#timeline .tlevp::before { content: ''; position: absolute; left: -3.5px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #7a5a3a; }
+#timeline .tlevp span { margin-left: 14px; font: italic 12px/1.25 Georgia, serif; color: #5a4630; }
+#timeline .tlevp span b { font-style: normal; color: #3a2a1a; }
 #timeline .tlyear { position: absolute; left: 10px; width: 56px; font: bold 18px Georgia, serif; color: #3a2a1a; }
 #timeline .tlline { position: absolute; left: 62px; width: 3px; background: #6a4426; }
 #timeline .tlclose { position: fixed; right: 14px; top: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #3a2a1a; color: #f0e2c8; font-size: 18px; cursor: pointer; z-index: 6; }
@@ -128,18 +137,21 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 .unbox .umach { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; }
 .unbox .umach > *, .uflying > * { pointer-events: none; }
 .umach.z81 svg, .uflying.z81 svg { display: block; width: 100%; height: auto; }
-.unbox .uwall { background: var(--wall); filter: brightness(.8); }
-.unbox .uwall.n { left: 0; top: 0; width: 100%; height: var(--d); transform-origin: top; transform: rotateX(-90deg); }
-.unbox .uwall.s { left: 0; bottom: 0; width: 100%; height: var(--d); transform-origin: bottom; transform: rotateX(90deg); filter: brightness(1.05); }
-.unbox .uwall.w { left: 0; top: 0; width: var(--d); height: 100%; transform-origin: left; transform: rotateY(90deg); filter: brightness(.65); }
-.unbox .uwall.e { right: 0; top: 0; width: var(--d); height: 100%; transform-origin: right; transform: rotateY(-90deg); filter: brightness(.65); }
-.unbox .ulid { inset: 0; transform-origin: 50% 0; transform: translateZ(var(--d)); }
+.unbox .uwall { background: linear-gradient(rgba(0,0,0,var(--sh, .2)), rgba(0,0,0,var(--sh, .2))), var(--wall); }
+.unbox .uwall.n { left: 0; top: 0; width: 100%; height: var(--d); transform-origin: top; transform: rotateX(90deg); }
+.unbox .uwall.s { left: 0; bottom: 0; width: 100%; height: var(--d); transform-origin: bottom; transform: rotateX(-90deg); --sh: 0; }
+.unbox .uwall.w { left: 0; top: 0; width: var(--d); height: 100%; transform-origin: left; transform: rotateY(-90deg); --sh: .35; }
+.unbox .uwall.e { right: 0; top: 0; width: var(--d); height: 100%; transform-origin: right; transform: rotateY(90deg); --sh: .35; }
+.unbox .ulid { inset: 0; transform-origin: 50% 0; transform: translateZ(calc(var(--d) + 3px)); }
 .unbox .ulid > div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.unbox .ufront { transform: translateZ(.5px); }
+.unbox .ufront { transform: translateZ(2px); }
 .unbox .ufront svg { display: block; width: 100%; height: 100%; }
-.unbox .uinside { transform: rotateX(180deg) translateZ(.5px); background: #c9b48e linear-gradient(#bfa982, #d6c4a2); box-shadow: inset 0 0 0 4px var(--wall); }
+.unbox .uinside { transform: rotateX(180deg) translateZ(2px); background: #c9b48e linear-gradient(#bfa982, #d6c4a2); box-shadow: inset 0 0 0 4px var(--wall); }
 .unbox .uhint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font: italic 13px Georgia, serif; color: #5a4630; }
 .uflying { position: fixed; z-index: 31; pointer-events: none; }
+.unbox.ustage { z-index: 31; }
+.unbox .ubody { backface-visibility: visible; }
+.unbox .ulabel { white-space: nowrap; position: absolute; right: 6%; top: 8%; font: bold 11px Georgia, serif; letter-spacing: 1px; color: #bdbdc3; }
 
 /* the ZX80 on the same desk: its own machine and manual; no RAM pack, no printer */
 #desk81 .zx80m, #desk81 .manual80 { display: none; }
@@ -211,3 +223,12 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #desk81.zoomed.portrait .zoom81 { z-index: 5; }
 #desk81.zoomed:is(.portrait, .landscape) .pack81 { opacity: 0; }
 #desk81.landscape .printer81 { z-index: 2; } /* phone sideways: the printer stands under the shelf, its paper rises in front of it */
+/* the same on the copies of the machines used in the unboxing (js/timeline.js), which are outside #desk81 */
+.umach .k81, .umach .pk81 { fill: transparent; }
+/* the lid's inside is plain, so it may be seen from either side: where the open lid crosses the eye's height it is seen edge-on and would otherwise vanish */
+.unbox .ulid > .uinside { backface-visibility: visible; -webkit-backface-visibility: visible; }
+/* the eye is well above the box, so an open lid is always seen from inside (with the eye at the lid's height it was cut across, and came loose from the box) */
+.unbox:not(.ustage) { perspective-origin: 50% -300px; }
+/* the tray (foam and machine) is its own 3D scene, flat as seen from the box: otherwise the browser's sorting cuts pieces out of the box's walls */
+.unbox .ubase { transform-style: flat; }
+.unbox .ubase > .utray { transform-style: preserve-3d; }

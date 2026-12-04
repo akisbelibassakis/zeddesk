@@ -89,17 +89,17 @@ button { font-family: Tahoma, sans-serif; }
 }
 .joystick.on { filter: none; }
 .joystick span { position: absolute; }
-.jbase { left: 10em; bottom: 20em; width: 110em; height: 44em; border-radius: 20em 20em 10em 10em; background: linear-gradient(#333, #111); box-shadow: 0 8em 12em rgba(0,0,0,.6); }
-.jstick { left: 57em; bottom: 50em; width: 16em; height: 70em; border-radius: 8em 8em 4em 4em; background: linear-gradient(90deg, #222, #555, #222); transform: rotate(8deg); transform-origin: bottom; }
-/* the fire button sits on top of the stick and tilts with it, about the same pivot */
-.jfire { left: 52em; bottom: 116em; width: 26em; height: 14em; border-radius: 7em 7em 4em 4em; background: radial-gradient(ellipse at 40% 30%, #ff5a48, #c3160b 70%); transform: rotate(8deg); transform-origin: 13em 80em; }
-.jfire2 { left: 22em; bottom: 46em; width: 18em; height: 12em; border-radius: 50%; background: #d71e10; }
-.jcable { left: 65em; bottom: 0; width: 70em; height: 22em; border-bottom: 4em solid #111; border-left: 4em solid #111; border-radius: 0 0 0 30em; opacity: 0; }
+/* drawn after a Competition Pro: 130em wide, standing on the bottom of its box; the stick tilts when pressed, the cable shows when plugged in */
+.jsvg { position: absolute; left: 0; bottom: 4em; width: 130em; height: 111em; overflow: visible; }
+.jstick { transform-origin: 91px 66px; transition: transform .08s; }
+.jcable { opacity: 0; }
 .joystick.on .jcable { opacity: 1; }
-.jtype { /* which kind is plugged in, printed on the base; its em is 10 of the joystick's */
-  left: 1em; bottom: 2.7em; width: 11em; text-align: center; font: bold 10em/1 Arial, sans-serif; letter-spacing: .08em; color: #ffcf6b;
+.jtype { /* which kind is plugged in, printed on the base's front; its em is 9 of the joystick's */
+  left: 4.67em; bottom: 1.7em; width: 6em; text-align: center; font: bold 9em/1 Arial, sans-serif; letter-spacing: .08em; color: #ffcf6b;
 }
-.joystick:active .jstick, .joystick:active .jfire { transform: rotate(-10deg); }
+.joystick:active .jstick { transform: rotate(-10deg); }
+.joystick.on .jstick { transform: rotate(6deg); }
+.joystick.on:active .jstick { transform: rotate(-10deg); }
 
 /* ----- Datacorder: 1em = 1/330 of its width (full size) or 1/520 (strip) ----- */
 .recwrap { grid-area: rec; position: relative; justify-self: start; font-size: calc(var(--P) * 5.5 / 330); }
@@ -112,6 +112,11 @@ button { font-family: Tahoma, sans-serif; }
 }
 .rbrand { grid-area: brand; font: bold italic 13em Georgia, serif; color: #d8d2c4; letter-spacing: .08em; }
 .rbrand small { font: normal .7em Tahoma, sans-serif; color: #8d8a84; letter-spacing: .2em; margin-left: .6em; }
+.rspk { /* the loudspeaker: a grille of round holes, top right beside the name */
+  position: absolute; right: 14em; top: 8em; width: 100em; height: 18em; border-radius: 4em;
+  background: radial-gradient(circle at 50% 50%, #030303 0 1.25em, rgba(255,255,255,.07) 1.5em, transparent 1.75em) 2em 1.4em / 4.6em 4.6em, linear-gradient(#1b1b1d, #141416);
+  box-shadow: inset 0 2em 4em #000, 0 1px 0 rgba(255,255,255,.14);
+}
 .cap { font-size: 8em; letter-spacing: .1em; text-align: center; }
 .door {
   grid-area: door; position: relative; height: 150em; border-radius: 6em; background: #111; cursor: pointer; overflow: hidden;
@@ -152,6 +157,9 @@ button { font-family: Tahoma, sans-serif; }
 }
 .hub.l { left: 22%; } .hub.r { left: 78%; }
 .recorder.playing .hub { animation: spin 1.1s linear infinite; }
+/* the speaker shakes a little while the tape's sound plays through it */
+.recorder.hear .rspk { animation: spk .11s steps(2) infinite; filter: brightness(1.25); }
+@keyframes spk { 50% { transform: translate(.4em, .3em) scale(1.01); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 .cbottom { position: absolute; left: 40em; right: 40em; bottom: 6em; height: 26em; background: #bfb59c; clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
 .rside { grid-area: side; display: flex; flex-direction: column; align-items: center; gap: 8em; }
@@ -635,3 +643,64 @@ html.if1 .room { grid-template-areas: "mf tv joy" "man desk desk"; }
 .book[data-book="if1"] .page { text-align: left; }
 .book[data-book="if1"] .page h2 { text-transform: uppercase; font-size: 13px; letter-spacing: .02em; }
 .book[data-book="if1"] .page h2::after { content: ' ...'; }
+
+/* ================= the 48K's desk (js/desk48.js): every part placed in pixels by the script ================= */
+body.d48 { overflow: hidden; }
+body.d48 .room {
+  position: fixed; left: 0; top: 0; width: var(--vw100); height: calc(var(--vh100) + var(--shelf)); margin: 0; padding: 0; display: block; overflow: hidden;
+  background: #6b4a32 repeating-linear-gradient(90deg, #6e4c33 0 90px, #664530 90px 92px);
+}
+html.upscale body.d48 .room { top: 0; left: 0; }
+body.d48 .room > *, body.d48 .room .gear > * { position: absolute; margin: 0; }
+body.d48 .room > dialog, body.d48 .room > .dymo { position: fixed; }
+body.d48 .room .tv { margin: 0; }
+body.d48 .room .desk { width: auto; gap: 0; }
+body.d48 .recwrap { width: auto; height: auto; }
+body.d48 .recwrap .recorder { position: relative; transform: none; width: 330em; height: auto; }
+body.d48 .joystick { height: 120em; }
+body.d48 .printer81 { z-index: 3; cursor: pointer; }
+body.d48 .printer81 svg { display: block; width: 100%; height: auto; }
+body.d48 .note { left: 8px; right: 8px; bottom: 8px; z-index: 10; }
+.printer81.p48 { display: none; }
+body.d48 .printer81.p48 { display: block; }
+/* the magnifying glass: up close, the rest of the desk slides off the screen (the rack and the manual to the left, the
+   Datacorder and the Multiface to the right, the printer and the joystick down, the shelf up), then the television and
+   the 48K grow; going back, the other way round */
+.glass48 { display: none; position: absolute; z-index: 6; padding: 0; border: 0; background: none; cursor: zoom-in; }
+body.d48 .glass48 { display: block; }
+.room.zoomed .glass48 { cursor: zoom-out; }
+.glass48:hover svg { filter: brightness(1.15); }
+.room.zoomed :is(#rack, .manualbook) { translate: -110vw 0; }
+.room.zoomed :is(.recwrap, .multiface) { translate: 110vw 0; }
+.room.zoomed :is(.printer81, .remote48) { translate: 0 110vh; }
+.room.zoomed[data-kind="pc"] .joystick { translate: 0 110vh; }   /* on a phone it stays, small, beside the glass */
+.room.zoomed:not([data-kind="pc"]) .joystick { z-index: 6; }
+body.d48z #shelfTop { translate: 0 -110%; }
+body.d48 #shelfTop { transition: translate .45s ease-out .55s; }
+body.d48z #shelfTop { transition: translate .45s ease-in; }
+.room.anim :is(#rack, .manualbook, .recwrap, .multiface, .printer81, .joystick, .remote48) { transition: translate .45s ease-in; }
+.room.anim:not(.zoomed) :is(#rack, .manualbook, .recwrap, .multiface, .printer81, .joystick, .remote48) { transition: translate .45s ease-out .55s; }
+.room.anim .glass48 { visibility: hidden; }
+.hint48 { position: absolute; left: 50%; top: 78%; width: 70%; transform: translateX(-50%); image-rendering: pixelated; opacity: 0; transition: opacity .4s; z-index: 5; pointer-events: none; }
+.hint48.on { opacity: 1; }
+/* up close on a phone only the keyboard shows: the Microdrive and its cable are put away */
+.room.clipz .microdrive, .room.clipz .mdcable { display: none; }
+body.d48 .microdrive { align-self: flex-start; }
+/* the +2 and +3 have no ZX Printer; the +2's Datacorder is in its case, the +3 has none */
+body.dnoprn .printer81.p48 { display: none; }
+body.d48.dnoprn .recwrap { display: none; }
+
+/* ----- dragging the things on a desk (js/drag.js) ----- */
+.dskdrag { z-index: 60 !important; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .55)); cursor: grabbing !important; transition: none !important; }
+.dskgh { position: absolute; z-index: 55; pointer-events: none; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font: bold 14px Georgia, serif; letter-spacing: 1px; color: #fff; text-shadow: 0 1px 3px #000; }
+.dskgh.t { border: 3px solid #7fd1ff; background: rgba(127, 209, 255, .18); }
+.dskgh.g { border: 3px dashed #7fe08a; background: rgba(127, 224, 138, .13); }
+.dskgh.r { border: 3px solid #ff5a3c; background: rgba(255, 90, 60, .2); }
+.dskgh.rd { border: 3px dashed #ff5a3c; }
+/* the sign that puts everything back, beside the shelf's own */
+.dskback { position: fixed; z-index: 40; padding: 3px 8px; border: 0; border-radius: 3px; cursor: pointer; background: #3a2a1a; color: #f0e2c8;
+  font: bold 11px Georgia, serif; letter-spacing: 1px; box-shadow: 2px 3px 4px #0006; }
+.dskback:hover { background: #5a3e24; }
+@media (orientation: portrait) { .dskback { font-size: 9px; padding: 2px 5px; } }
+body.d48 .room > *, #desk81 > * { touch-action: none; }

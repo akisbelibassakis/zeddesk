@@ -104,71 +104,9 @@ const Desk81 = (() => {
     status(zx81.ramPack ? '16K RAM pack in' : 'RAM pack out: 1K');
   };
   q('.manual81').onclick = q('.manual80').onclick = () => document.getElementById('manualBook').click(); // the machine's booklet (F1)
-  // ---- the ZX Printer: the silver paper comes out of its slot line by line at the printer's own speed (50 characters a
-  // second: 32 to a line of 8 rows of dots, so 12.5 rows a second, as Sinclair's leaflet gives it); the last 64 rows
-  // stand up out of the slot and the paper before them curls over backwards, as in the leaflet's photograph.
-  // A click on the paper tears it off: a picture of all that has come out ----
-  const paperRows = [], pending = [], SHOW_ROWS = 64, ROW_MS = 80;
-  const paperWrap = document.createElement('div');
-  paperWrap.className = 'paperwrap81'; paperWrap.hidden = true;
-  paperWrap.dataset.tip = 'The printout: click to tear it off (saves a picture)';
-  const curl = document.createElement('div');
-  curl.className = 'curl81';
-  const paper = document.createElement('canvas');
-  paper.className = 'paper81';
-  paper.width = 256; paper.height = 1;
-  paperWrap.append(curl, paper);
-  q('.printer81').appendChild(paperWrap);
-  const pctx = paper.getContext('2d');
-  const SILVER = [200, 203, 210], INKP = [38, 38, 46];
-  function drawRows(ctx, rows) {
-    const img = ctx.createImageData(256, rows.length), d = img.data;
-    rows.forEach((row, y) => {
-      for (let x = 0; x < 256; x++) {
-        const on = row[x >> 3] & (0x80 >> (x & 7)), c = on ? INKP : SILVER, o = (y * 256 + x) * 4;
-        d[o] = c[0] + (on ? 0 : (x * 7 + y * 13) % 9); d[o + 1] = c[1] + (on ? 0 : (x * 5 + y * 3) % 7); d[o + 2] = c[2]; d[o + 3] = 255;
-      }
-    });
-    ctx.putImageData(img, 0, 0);
-  }
-  function showPaper() {
-    const rows = paperRows.slice(-SHOW_ROWS);
-    paperWrap.hidden = !rows.length;
-    if (!rows.length) return;
-    paper.height = rows.length;
-    drawRows(pctx, rows);
-    paperWrap.classList.toggle('long', paperRows.length > SHOW_ROWS);
-  }
-  let feeding = 0;
-  function feed() { // one row of dots out of the slot
-    paperRows.push(pending.shift());
-    showPaper();
-    if (!pending.length) { clearInterval(feeding); feeding = 0; }
-  }
-  function print(row) {
-    pending.push(row);
-    if (!feeding) feeding = setInterval(feed, ROW_MS);
-  }
-  paperWrap.onclick = e => {
-    e.stopPropagation();
-    if (!paperRows.length) return;
-    const c = document.createElement('canvas');
-    c.width = 256; c.height = paperRows.length;
-    drawRows(c.getContext('2d'), paperRows);
-    const big = document.createElement('canvas'); // twice the size, square dots, as the printout looked
-    big.width = 512 + 32; big.height = paperRows.length * 2 + 32;
-    const b = big.getContext('2d');
-    b.fillStyle = 'rgb(200,203,210)'; b.fillRect(0, 0, big.width, big.height);
-    b.imageSmoothingEnabled = false; b.drawImage(c, 16, 16, 512, paperRows.length * 2);
-    big.toBlob(blob => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'zx-printer.png'; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    });
-    paperRows.length = 0; showPaper();
-    status('Torn off: saved as a picture');
-  };
-  q('.printer81').onclick = () => status(paperRows.length ? 'Click the paper to tear it off' : 'ZX Printer: LPRINT, LLIST or COPY prints on it');
+  // ---- the ZX Printer's paper (js/printer.js) ----
+  const printer = Printer.attach(q('.printer81'));
+  const print = printer.print;
   // the recorder's keys
   q('.rec81').addEventListener('click', e => {
     const k = e.target.closest('.pk81');
@@ -193,9 +131,11 @@ const Desk81 = (() => {
     q('.slot81').appendChild(crt);
     q('.rackwrap81').appendChild(rack);
     layout();
+    drag.update();
   }
   function hide() {
     el.hidden = true;
+    drag.update();
     document.body.classList.remove('m81');
     home.crt[0].insertBefore(crt, home.crt[1]);
     home.rack[0].insertBefore(rack, home.rack[1]);
@@ -382,14 +322,24 @@ const Desk81 = (() => {
     zoomBtn.dataset.tip = zoomed ? 'Back to the desk' : 'Look closer';
     zoomBtn.setAttribute('aria-label', zoomBtn.dataset.tip);
   }
+  // dragging (js/drag.js): the ZX81 is picked up with its RAM pack; the rest by their bodies
+  const kindOf = () => ['portrait', 'landscape'].find(k => el.classList.contains(k)) || 'pc';
+  const drag = Drag.create({
+    host: el, key: () => (is80() ? 'zx80' : 'zx81') + '|' + kindOf(), top: () => q('.shelf81').offsetHeight, zoomed: () => zoomed, active: () => !el.hidden, relayout: () => layout(),
+    items: () => [
+      { id: 'tv', els: [q('.tv81')] }, { id: 'mach', els: [q(is80() ? '.zx80m' : '.zx81'), q('.pack81')] },
+      { id: 'prn', els: [q('.printer81')], inset: [.04, 0, .04, 0] }, { id: 'man', els: [q(is80() ? '.manual80' : '.manual81')] },
+      { id: 'rack', els: [q('.rackwrap81')] }, { id: 'rec', els: [q('.rec81')] }, { id: 'glass', els: [zoomBtn] }],
+  });
   function layout() {
-    if (el.hidden) return;
+    if (el.hidden || drag.dragging) return;
     for (const e of el.querySelectorAll('.tv81, .zx81, .zx80m')) e.style.clipPath = '';
     phoneMag = null;
     layoutDesk();
     const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;
     if (portrait || phoneWide) { if (zoomed) phoneZoom(W, H, portrait, portrait ? 40 : 34); placePhoneMag(portrait); }
     else zoomBtn.style.removeProperty('height'), zoomBtn.style.removeProperty('width');
+    drag.apply();
   }
   function layoutDesk() {
     const W = innerWidth, H = innerHeight, portrait = W < H, phoneWide = !portrait && H < 500;

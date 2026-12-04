@@ -13,11 +13,12 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 ## Layout
 - `js/z80.js` CPU · `js/spectrum.js` Spectrums · `js/zx81.js` ZX81 + ZX80 (class ZX80 extends ZX81) · `js/rom*.js` ROMs as base64
 - `js/main.js` machine switching, keys, frame loop, file loading · `js/retro.js` Spectrum room + the booklet (page flow)
-- `js/desk81.js` the ZX80/ZX81 desk · `js/art81.js` SVG drawings (machines, boxes, TV, recorder, manual covers)
+- `js/desk48.js` the 48K desk (PC real scale, phones, magnifying glass) · `js/printer.js` the ZX Printer's paper (shared by both desks)
+- `js/drag.js` dragging on both desks (swap places, free places, remembered per machine + window shape in localStorage `zxDesk:<machine>|<kind>`, PUT BACK sign) · `js/desk81.js` the ZX80/ZX81 desk · `js/art81.js` SVG drawings (machines, boxes, TV, recorder, manual covers)
 - `js/timeline.js` opening timeline: shelf of boxes to scale, 3D unboxing · `js/tapes.js` tape racks (IndexedDB v5)
 - `js/catalogue.js` ZXInfo/ZXDB search (F2) · `css/room.css`, `css/desk81.css`
 - Booklets in `index.html`: `<article class="page" data-in="zx81|zx80">`; figures from `tools/manual-figures81.js`
-- Tests: `node test/sanity.js`, `node test/tape-test.js`, `node test/zx81-test.js` (all must pass)
+- Tests: `node test/sanity.js`, `node test/tape-test.js`, `node test/zx81-test.js`, `node test/printer-test.js`, `node test/drag-test.js` (all must pass)
 
 ## Decisions already made
 - ROMs shipped with credit (Nine Tiles / Amstrad permission). QL comes in 2.1, with the Minerva ROM.
@@ -37,11 +38,37 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - Each machine has its own booklet styled like its original manual (ZX81: Arial, "Chapter N - Title", Summary;
   ZX80: Helvetica Light, CHAPTER + big numeral, running heads). Opening page = quick-start instructions.
 
+- 48K, Spectrum+ (319 mm), 128K "toastrack" (344 mm, from the Sinclair Collection's spec: 344 x 151 x 41) and Microdrive ('if1': 48K + Interface 1 + Microdrive laid out as one group, no Datacorder) desk (desk48.js, models '48', 'plus', '128', 'if1'; the other Spectrums keep room.css's grid): PC = everything real size (TV 380 mm, 48K 233 under the TV,
+  rack 110, manual 150, Datacorder 201, ZX Printer case 160, Multiface 98, joystick ~108; the last two are estimates from photos), no 80%;
+  left column rack over manual; right Datacorder over Multiface; beside the 48K the printer then the joystick; glass left of the 48K. The ZX Printer
+  works on the 48K (port FB in spectrum.js, `zx.printer`). Phones: upright = TV, two rows of gadgets, keyboard (rows `ROW1`/`ROW2`);
+  sideways = big TV left, 48K bottom right, gadgets above it. Phone sideways up close: the screen takes the whole height, the keyboard what is left. Up close: on PC the whole TV with the 48K under it, to scale, using the full window height (shelf slides away); on phones only the TV screen in its frame (.bezel) and the keyboard (.kbd); hint `zxFullHint48`. The Datacorder has a speaker grille that shakes with the tape sound.
+
+- Dragging (js/drag.js, agreed with the owner from mocks): pick up by the body, not by keys/knobs (touch: long press anywhere); drop on empty desk = nearest free
+  place; drop on another thing = swap (the two stand at the two ends of the space they used together, else on each other's centre) or spring back
+  ("NO ROOM"); never overlapping (tight boxes: printer/joystick insets, no shadows or drawing margins); the computer carries its reset button (the reset
+  button is on the machine); the Microdrive desk's computer + Interface 1 + Microdrive + ribbon are ONE piece; the ZX81 carries its RAM pack. Up close is not draggable.
+- Unboxing (timeline.js): the computer is a 3D body (CSS 3D: footprint from the desk picture; `BODY` = parts with a height profile: ZX80 = thin plate + raised case on its back half,
+  ZX81 = flat high back sloping to the keyboard, Spectrums = wedges; +2/+3/ZX80/ZX81 heights are estimates from photos) with the desk picture (a clone, ids kept)
+  as its top face and its reset button; it stays hidden until the lid is open; sizes are fitted so it is wholly in the window on phones; at the end the real desk takes over under a 0.26 s melt; it lifts out of the tray, turns, flies and lands with its top flat to you. Microdrive machine:
+  the Interface 1 is a long low slab (26 mm), the Microdrive a tall block (48/36 mm), the 48K sits ON the Interface 1 (lifts, slab slides in, comes down),
+  the Microdrive lands a hand away and slides in on its ribbon. The shelf has one stacked box; it splits into the two boxes (Interface 1 275 x 176 mm, Microdrive 175 x 140 mm) that open one after the other, each with its own body in its tray.
+
+- Timeline (owner's idea): between every two computers a thin line runs from the shelf plank (down the column on a phone upright) to a real historic event of
+  that time (`GAPS` in timeline.js; instead of the C5 / Amstrad text). Box pictures (not +2, +3, QL) are the desk's own machine pictures (`boxart/*.png`, screenshots of the desk
+  at 2x, placed in the box art's perspective in art81.js). Unboxing: bodies stay `display:none` until the lids are fully open (180 degrees); two boxes for the Microdrive machine.
+
+- Unboxing box (owner-approved from mocks, js/timeline.js + css/desk81.css): the lid opens up and back on its rear hinge and STOPS AT 110 degrees (2 s, slow start), the camera
+  (`perspective-origin: 50% -300px`) is high so the lid never shows edge-on; the machine rests in raised polystyrene (grain, as tall as the machine all round, pockets follow the
+  machine's parts, half-circle finger notches each side, no accessories) and is uncovered as the lid rises, then lifts out and flies to its desk. Machines use 70% x 64% of the box.
+  OPEN POINTS (next session): check all machines + phone upright/sideways + the Microdrive pair (left edge of the Microdrive box looked cut), +2/+3/Spectrum+/128 bodies and
+  foam are still simple; real 3D models (Sketchfab/MakerWorld) were NOT used (no libraries allowed).
+
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests.
 - ZX80/ZX81 programs in the user's own libraries (folders and zips).
 - Real-speed tape loading with sound (NORMAL/FAST).
-- +2: "Spectrovision Colour 21" TV with remote (must not cover the joystick). +3: "Datavision RGB 14" monitor. (Mocked up, approved, not built.)
+- +2/+3 desks (desk48.js + css/tvs.css): +2 = 'Spectrovision Colour 21' black set (560 mm) with a remote (keys work power, channels, volume, full), case 439 mm; +3 = 'Datavision RGB 14' monitor (365 mm, tube over a control strip, no channel keys), case 440 mm; no ZX Printer on either. Sizes from the Sinclair Collection / Rigpix; the TV sizes are my estimates (CTM644 monitor ~365 mm).
 - Unconfirmed proposals: ZX80/81 joystick in Cursor mode; RAM pack wobble option (off by default).
 - Then ask the owner about merging `v2` → `master`.
 

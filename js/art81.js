@@ -17,10 +17,7 @@ BOX.zx80=()=>`<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"><def
 <rect width="300" height="200" fill="#f4f6f9"/><rect x="5" y="8" width="290" height="184" fill="url(#z8s)"/>
 <g stroke="#111" stroke-width=".9" fill="none">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<path d="M${20+i*24} ${36-i*1.1} L${18+i*24} ${178-i*2}"/>`).join('')}${[0,1,2,3,4,5].map(i=>`<path d="M14 ${55+i*24} L285 ${35+i*22}"/>`).join('')}</g>
 <rect x="5" y="8" width="290" height="184" fill="url(#z8s)" opacity=".35"/>
-<g transform="translate(22 18) skewY(14) skewX(-30) scale(.72)"><rect x="60" y="0" width="150" height="125" fill="#f6f6f2" stroke="#999" stroke-width=".6"/>
-<g fill="#444">${[0,1,2,3,4,5].map(i=>`<rect x="${80+i*5}" y="6" width="2.4" height="18"/>`).join('')}</g>
-<rect x="66" y="58" width="138" height="62" fill="#14161c"/>${keys(69,60,132,58,[[10,0],[10,0],[10,0],[10,0]],{fill:'#2340d8',lab:L,lc:'#fff'})}
-${logo('#222',70,30,40)}<text x="95" y="52" font-size="13" font-weight="bold" fill="#f08a10" stroke="#222" stroke-width=".4" font-family="Arial Black,Arial">ZX80</text></g>
+<g transform="translate(22 18) skewY(14) skewX(-30) scale(.72)"><image href="boxart/zx80.png" x="84" y="0" width="102" height="125" preserveAspectRatio="xMidYMid meet"/></g>
 ${logo('#111',160,26,128)}
 <text x="176" y="150" font-size="44" font-weight="900" fill="#f39a12" stroke="#111" stroke-width="1.4" font-family="Arial Black,Arial" letter-spacing="-1">ZX80</text>
 <text x="18" y="163" font-size="14" font-weight="bold" fill="#111" font-family="Arial">PERSONAL</text><text x="18" y="178" font-size="14" font-weight="bold" fill="#111" font-family="Arial">COMPUTER</text>
@@ -30,26 +27,21 @@ BOX.zx81=()=>`<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg"><rec
 <rect x="44" y="12" width="246" height="156" fill="none" stroke="#e0302a" stroke-width="1.3"/>
 ${logo('#e0302a',52,14,70)}<text x="53" y="55" font-size="15" font-weight="bold" fill="#e0302a" font-family="Arial">ZX81</text>
 <g transform="rotate(-90)"><text x="-170" y="27" font-size="12.5" font-weight="900" fill="#2b54c8" font-family="Arial">PERSONAL</text><text x="-170" y="40" font-size="12.5" font-weight="900" fill="#2b54c8" font-family="Arial">COMPUTER</text></g>
-<g transform="translate(104 40) skewY(13) skewX(-34) scale(.86)"><rect x="40" y="0" width="150" height="112" fill="#8a8a8a"/><rect x="40" y="0" width="150" height="48" fill="url(#ht)"/>
-<rect x="44" y="50" width="142" height="58" fill="#1d1d1d"/>${keys(47,52,136,54,[[10,0],[10,0],[10,0],[10,0]],{fill:'#e8e6de',lab:L})}<text x="50" y="45" font-size="7" fill="#eee" font-family="Arial">ZX81</text></g>
+<g transform="translate(104 40) skewY(13) skewX(-34) scale(.86)"><image href="boxart/zx81.png" x="58" y="0" width="112" height="112" preserveAspectRatio="xMidYMid meet"/></g>
 <defs><pattern id="ht" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#777"/><circle cx="1" cy="1" r=".6" fill="#aaa"/></pattern></defs></svg>`;
 // Spectrum 48K: black, white sinclair ZX Spectrum / PERSONAL COMPUTER, the machine head-on in a white outline
 BOX.spec48=()=>`<svg viewBox="0 -8 300 166" xmlns="http://www.w3.org/2000/svg"><rect y="-8" width="300" height="166" fill="#141414"/>
 ${logo('#f2f2f2',14,42,64)}<text x="14" y="76" font-size="12" font-weight="bold" fill="#f2f2f2" font-family="Arial">ZX Spectrum</text>
 <text x="14" y="118" font-size="11.5" font-weight="bold" fill="#f2f2f2" font-family="Arial">PERSONAL</text><text x="14" y="131" font-size="11.5" font-weight="bold" fill="#f2f2f2" font-family="Arial">COMPUTER</text>
-<rect x="100" y="34" width="190" height="112" fill="#202020" stroke="#ddd" stroke-width=".8"/><rect x="100" y="34" width="190" height="34" fill="#181818"/>
-<text x="106" y="44" font-size="5" fill="#ddd" font-family="Arial">ZX Spectrum</text>
-${keys(104,50,178,90,[[10,0],[10,.5],[10,.75],[10,0]],{fill:'#4b5058',lab:L,lc:'#eee',cols:10.8})}
-${rainbow(276,146,.55,-60)}</svg>`;
+<rect x="100" y="34" width="190" height="112" fill="#141414" stroke="#ddd" stroke-width=".8"/><image href="boxart/spec48.png" x="104" y="38" width="182" height="104" preserveAspectRatio="xMidYMid meet"/></svg>`;
 // Spectrum+: black, grey panel with sinclair, very big white ZX Spectrum+, italic Personal Computer, the + drawn in white outline
 BOX.plus=()=>`<svg viewBox="0 -12 300 253" xmlns="http://www.w3.org/2000/svg"><rect y="-12" width="300" height="253" fill="#111"/>
 <rect x="196" y="12" width="64" height="24" fill="#c9c9c9"/>${logo('#2a2a2a',202,15,52)}
 <text x="30" y="82" font-size="40" font-weight="bold" fill="#f3f3f3" font-family="'Segoe UI',Calibri,'DejaVu Sans',Arial" textLength="198" lengthAdjust="spacingAndGlyphs">ZX Spectrum</text>
 <path d="M236 68 h30 M251 53 v30" stroke="#f3f3f3" stroke-width="5"/><text x="108" y="98" font-size="10" font-style="italic" fill="#eee" font-family="'Segoe UI',Calibri,Arial">Personal Computer</text>
-<path d="M48 112 H258 L268 205 H40 Z" fill="#121212" stroke="#eee" stroke-width="1.2"/><path d="M136 113 h80" stroke="#ddd" stroke-width="2" stroke-dasharray="1.4 1"/>
-<text x="56" y="128" font-size="3.5" fill="#c33" font-family="Arial">ZX Spectrum+</text>
-${keys(52,134,200,64,[[13,0],[13,.3],[12,.6],[12,0],[10,0]],{fill:'#262626',stroke:'#3c3c3c',rx:2.4,cols:13.2,kh:.7})}
-${rainbow(240,201,.25,-60)}</svg>`;
+<path d="M48 112 H258 L268 205 H40 Z" fill="#111" stroke="#eee" stroke-width="1.2"/><path d="M136 113 h80" stroke="#ddd" stroke-width="2" stroke-dasharray="1.4 1"/>
+<image href="boxart/plus.png" x="50" y="116" width="206" height="88" preserveAspectRatio="xMidYMid meet"/>
+</svg>`;
 // QL: silver, black panel with white sinclair, big black Sinclair QL, the QL photographed on the lower half
 BOX.ql=()=>`<svg viewBox="0 0 300 215" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="qls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8dbe0"/><stop offset=".6" stop-color="#bfc3c9"/><stop offset="1" stop-color="#d0d3d8"/></linearGradient></defs>
 <rect width="300" height="215" fill="url(#qls)"/><rect x="218" y="12" width="64" height="22" fill="#111"/>${logo('#e8e8e8',224,15,52)}
@@ -65,9 +57,7 @@ const ologo=(c,x,y,w)=>`<g transform="translate(${x} ${y}) scale(${w/276})">${LO
 BOX['128']=()=>`<svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="190" fill="#e3201c"/>
 <text x="44" y="38" font-size="31" font-weight="bold" fill="#fff" font-family="'Segoe UI',Calibri,'DejaVu Sans',Arial" textLength="206" lengthAdjust="spacingAndGlyphs">ZX Spectrum 128</text>
 <rect x="44" y="47" width="108" height="13" fill="#111"/><text x="48" y="57" font-size="8.5" fill="#fff" font-family="Arial">Personal Computer</text>${rainbow(140,61,.33,-60)}
-<g transform="translate(40 176) rotate(-19) scale(.78)"><rect x="0" y="-62" width="230" height="78" fill="#151515"/><rect x="200" y="-62" width="30" height="78" fill="url(#hs)"/>
-${keys(8,-48,190,58,[[13,0],[13,.3],[12,.6],[12,0],[10,0]],{fill:'#2a2a2a',stroke:'#444',rx:2,cols:13.4,kh:.7})}
-${logo('#d22',10,-61,40)}<text x="170" y="-34" font-size="7" fill="#d22" font-family="Arial">128K</text>${rainbow(188,-30,.18,-60)}</g>
+<g transform="translate(40 176) rotate(-19) scale(.78)"><image href="boxart/128.png" x="0" y="-76" width="230" height="92" preserveAspectRatio="xMidYMid meet"/></g>
 <defs><pattern id="hs" width="3" height="4" patternUnits="userSpaceOnUse"><rect width="3" height="4" fill="#111"/><rect width="1.4" height="4" fill="#333"/></pattern></defs>
 <rect x="206" y="145" width="80" height="24" fill="#111"/>${logo('#eee',214,148,62)}</svg>`;
 // Amstrad +2 and +3: black, the machine drawn in thin lines graded red-yellow-green-blue, red names, the stripes along the top
@@ -105,8 +95,7 @@ const stripes=(x,y,w,sw)=>['#e8302a','#f6d21c','#4fb043','#33a9de'].map((c,i)=>`
 BOX.mdrive=()=>`<svg viewBox="0 0 250 200" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="mdcl"><rect width="250" height="200"/></clipPath></defs><g clip-path="url(#mdcl)"><rect width="250" height="200" fill="#121212"/>
 <rect x="154" y="8" width="78" height="27" fill="#cfcfcf"/>${logo('#3a3a3a',162,11,62)}
 <text x="22" y="78" font-size="38" font-weight="bold" fill="#e8e8e8" font-family="'Segoe UI',Calibri,'DejaVu Sans',Arial" textLength="208" lengthAdjust="spacingAndGlyphs">ZX Microdrive</text>
-<g transform="translate(30 92) skewX(-14) rotate(-12)"><rect x="6" y="12" width="96" height="74" rx="3" fill="#202020" stroke="#eee" stroke-width="1.4"/><rect x="10" y="30" width="72" height="50" fill="#2e3036"/>${logo('#2a2a2a',30,13,62)}<text x="18" y="26" font-size="5.5" fill="#ddd" font-family="Arial">ZX Microdrive</text>
-<circle cx="14" cy="80" r="1.2" fill="#c22"/><g clip-path="url(#mdc2)">${stripes(46,90,50,3.6)}</g><clipPath id="mdc2"><rect x="6" y="12" width="96" height="74" rx="3"/></clipPath></g>
+<g transform="translate(30 92) skewX(-14) rotate(-12)"><image href="boxart/mdrive.png" x="14" y="4" width="80" height="88" preserveAspectRatio="xMidYMid meet"/></g>
 ${redl(146,118,'At least 85K on-line storage',6.2)}${redl(146,130,'High-speed LOAD and SAVE',6.2)}${redl(146,142,'Link up to 8 ZX Microdrives',6.2)}${redl(146,154,'Free demonstration cartridge',6.2)}
 <text x="146" y="172" font-size="6.2" font-weight="bold" fill="#eee" font-family="'Segoe UI',Calibri,Arial">For use with ZX Interface 1</text><text x="146" y="180" font-size="6.2" font-weight="bold" fill="#eee" font-family="'Segoe UI',Calibri,Arial">(not included)</text>
 ${stripes(196,204,60,6)}</g></svg>`;

@@ -223,6 +223,7 @@ function showKeyboard(model) {
   setManualBook(model);
   latched.clear();
   document.querySelectorAll('.latched').forEach(k => k.classList.remove('latched'));
+  if (typeof Desk48 !== 'undefined') Desk48.layout(); // the 48K desk is laid out again for this computer
 }
 
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
