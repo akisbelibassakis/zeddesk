@@ -1,7 +1,7 @@
 {
-  "name": "ZX Spectrum",
-  "short_name": "ZX Spectrum",
-  "description": "The ZX Spectrum 48K, Spectrum+, 128, +2, +3 and Microdrive on an 80s desk: TV, Datacorder, disk drive, Multiface and thousands of games.",
+  "name": "Rainbow Desk - Sinclair emulators in one 80s room",
+  "short_name": "Rainbow Desk",
+  "description": "Play the Sinclair ZX80, ZX81 and Spectrums (48K, +, 128, +2, +3, with Microdrive) in your browser, in one 80s room: a desk with a TV, a tape recorder, manuals, a shelf of boxes and a catalogue of thousands of games.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

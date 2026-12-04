@@ -1,4 +1,6 @@
-# ZX Spectrum 48K / + / 128K / +2 / +3 / Microdrive emulator
+# Rainbow Desk - Sinclair emulators in one 80s room
+
+ZX80, ZX81, ZX Spectrum 48K / + / 128K / +2 / +3 and Microdrive emulators.
 
 A ZX Spectrum 48K, Spectrum+, 128K, +2 and +3 emulator, with the ZX Interface 1 and Microdrive, in plain JavaScript that runs in the browser, with no build step and no dependencies.
 
@@ -107,4 +109,4 @@ On https://akisbelibassakis.github.io/zx-spectrum/ Edge and Chrome offer **Insta
 
 ## Disclaimer
 
-A fan project, not made, endorsed or supported by Sky, Sinclair Research or Amstrad; ZX Spectrum and Sinclair are trademarks of their owners. The ROMs are copyright Amstrad, who allow them to be distributed for use with emulators. Games come from the World of Spectrum archive and only titles whose makers allow distribution are offered. Catalogue searches go to [ZXInfo](https://zxinfo.dk); there is no tracking.
+"Rainbow Desk" is a fan project, not made, endorsed or supported by Sky, Sinclair Research or Amstrad; ZX Spectrum and Sinclair are trademarks of their owners. The ROMs are copyright Amstrad, who allow them to be distributed for use with emulators. Games come from the World of Spectrum archive and only titles whose makers allow distribution are offered. Catalogue searches go to [ZXInfo](https://zxinfo.dk); there is no tracking.
