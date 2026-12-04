@@ -21,7 +21,7 @@ const Timeline = (() => {
   // what happened in the world between one computer and the next: GAPS[i] lies between MACHINES[i] and MACHINES[i + 1]
   const GAPS = ['<b>December 1980</b> John Lennon is killed in New York', '<b>April 1981</b> the first Space Shuttle, Columbia, flies', '<b>June 1982</b> the Falklands War ends',
     '<b>December 1983</b> Michael Jackson\'s Thriller video is first shown', '<b>June 1984</b> Tetris is first released', '<b>March 1985</b> Mikhail Gorbachev becomes the Soviet leader',
-    '<b>April 1986</b> the Chernobyl disaster', '<b>December 1986</b> Voyager flies round the world without stopping'];
+    '<b>April 1986</b> the Chernobyl disaster', '<b>April 1987</b> The Simpsons first appear on television, as short cartoons'];
 
   const el = document.createElement('div');
   el.id = 'timeline';
