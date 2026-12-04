@@ -79,6 +79,8 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 
 - ZX80/ZX81 on-screen SHIFT (desk81.js): held by a finger = down for every key until the finger lifts; a short tap on its own (under 0.6 s, no key meanwhile) = down for the next key only. drag.js: the touch long-press pickup (450 ms) is not started from a SHIFT key (`.k81[data-k="CAPS"]`, `.key.shift`).
 
+- Keys into the catalogue/Multiface menu (screenmenu.js `screenMenuSpectrumKey`): it remembers CAPS (`menuCaps`: the ZX80/ZX81 SHIFT held or tapped, or the Spectrum's latch) so SHIFT+5-8 move, SHIFT+0 deletes, SHIFT+SPACE is BREAK, SHIFT+1 EDIT; on the ZX80/ZX81 the '.' key (named SYM) types '.' (SHIFT: ',').
+
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests (partly done: opening screen and manuals added).
 - Icon and og image in the Rainbow Desk look; the logos on the desk machines themselves (index.html inline SVG, 10 copies of the old logo) could take the new flat logo too (owner asked only for the boxes).

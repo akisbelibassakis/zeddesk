@@ -67,6 +67,7 @@ function redrawScreen() {
 }
 function openScreenMenu(menu) {
   screenMenu = menu;
+  menuCaps = false;
   frozen = true; // the computer stops while a menu is on the screen
   osd.classList.add('on');
   redrawScreen();
@@ -95,10 +96,16 @@ function screenMenuPCKey(e, down) {
   return true;
 }
 // on-screen Spectrum keys (called from virtualKey); CAPS SHIFT with 5-8 / 0 / SPACE gives the arrows, DELETE and BREAK
+let menuCaps = false; // CAPS SHIFT (the ZX80's and ZX81's SHIFT) is down: pressed and held, or tapped and waiting for the next key
 function screenMenuSpectrumKey(name, down) {
   if (!screenMenu) return false;
-  if (!down || name === 'CAPS' || name === 'SYM') return true;
-  const caps = typeof latched !== 'undefined' && latched.has('CAPS');
+  if (name === 'CAPS') { menuCaps = down; return true; }
+  if (!down) return true;
+  if (name === 'SYM') { // the Spectrum's SYMBOL SHIFT does nothing here; on the ZX80 and ZX81 that key is the full stop (SHIFT: the comma)
+    if (typeof on81 === 'function' && on81()) menuKey('CHAR:' + (menuCaps ? ',' : '.'));
+    return true;
+  }
+  const caps = menuCaps || (typeof latched !== 'undefined' && latched.has('CAPS'));
   const capsKeys = { 1: 'EDIT', 5: 'LEFT', 6: 'DOWN', 7: 'UP', 8: 'RIGHT', 0: 'DELETE', SPACE: 'BREAK' };
   const named = { ENTER: 'ENTER', DELETE: 'DELETE', BREAK: 'BREAK', EDIT: 'EDIT', UP: 'UP', DOWN: 'DOWN', LEFT: 'LEFT', RIGHT: 'RIGHT', SPACE: 'CHAR: ' };
   if (caps && capsKeys[name]) menuKey(capsKeys[name]);
