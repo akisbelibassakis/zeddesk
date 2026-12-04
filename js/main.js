@@ -393,6 +393,7 @@ function followHardware() {
 }
 function showMachine() {
   document.title = modelName();
+  if (typeof catalogue !== 'undefined' && screenMenu === catalogue) catalogue.machineChanged(); // its list was for the machine before
   Desk81.topShelf();
   if (typeof useShelf === 'function') useShelf(mediaKind());
   if (on81()) {
@@ -419,13 +420,21 @@ function showMachine() {
 function loadFile(name, bytes, opts = {}) {
   const ext = extOf(name);
   try {
-    if (bytes.length === 8192 && bytes[0] === 0xd3 && bytes[1] === 0xfd && bytes[2] === 0x01) { // the ZX81's ROM
-      zx81.loadROM(bytes); saveROM('zx81', bytes); setModel('zx81'); status('ROM loaded: ' + name);
+    // the ZX81's ROM (8192 bytes, starting D3 FD 01) and the ZX80's (4096, starting 21 FF 7F); dumps come padded or mirrored to a
+    // bigger size too (16K images), so only the first bytes and the first 8K / 4K count, as long as the rest is a copy of it or blank
+    const rom8x = (n, sig) => bytes.length >= n && sig.every((b, i) => bytes[i] === b) && bytes.length % n === 0
+      && bytes.subarray(n).every((b, i) => b === bytes[i % n] || b === 0xff || b === 0);
+    if (rom8x(8192, [0xd3, 0xfd, 0x01])) { // the ZX81's ROM
+      zx81.loadROM(bytes.slice(0, 8192)); saveROM('zx81', bytes.slice(0, 8192)); setModel('zx81'); status('ZX81 ROM loaded: ' + name);
       return;
     }
-    if (bytes.length === 4096 && bytes[0] === 0x21 && bytes[1] === 0xff && bytes[2] === 0x7f) { // the ZX80's ROM
-      zx80.loadROM(bytes); saveROM('zx80', bytes); setModel('zx80'); status('ROM loaded: ' + name);
+    if (rom8x(4096, [0x21, 0xff, 0x7f])) { // the ZX80's ROM
+      zx80.loadROM(bytes.slice(0, 4096)); saveROM('zx80', bytes.slice(0, 4096)); setModel('zx80'); status('ZX80 ROM loaded: ' + name);
       return;
+    }
+    if (on81() && (ext === 'rom' || ext === 'bin')) { // a ROM file, but not a ZX81's or ZX80's: it must not become a Spectrum ROM
+      status('Not a ' + (on80() ? 'ZX80 ROM (4096 bytes, starts 21 FF 7F)' : 'ZX81 ROM (8192 bytes, starts D3 FD 01)') + ': ' + name + ' is ' + bytes.length + ' bytes', true);
+      return false;
     }
     if (ext === 'o' || ext === '80') { // a ZX80 program: onto the ZX80's desk
       if (!on80()) setModel('zx80');

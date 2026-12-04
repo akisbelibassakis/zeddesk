@@ -461,6 +461,19 @@ const catalogue = {
     checkGames(shown).then(() => { if (this.scope === scope && screenMenu === this) { this.filter(true); redrawScreen(); } }); // what they hold decides whether they stay
   },
 
+  // another computer was put on the desk while the catalogue is open: its list was for the old one (other programs, other files).
+  // The same words are searched again for the new one; a library is filtered again; with nothing searched, the first page
+  machineChanged() {
+    if (this.listFor === deskMedia()) return; // the same kind of computer (48K to 128K): the list still fits
+    this.listFor = deskMedia();
+    if (this.ctl) this.ctl.abort();
+    this.busy = false; this.ctl = null; this.ask = null; this.confirm = null; this.files = [];
+    const text = this.query.trim();
+    if (this.scope) { this.mode = 'search'; this.filter(); if (this.games.length) this.mode = 'results'; }
+    else if (this.games.length && text) { this.games = []; this.sel = 0; this.top = 0; this.mode = 'search'; this.search(); }
+    else this.home();
+    redrawScreen();
+  },
   // back to the first page (the instructions): the title is empty again
   home() {
     this.query = ''; this.games = []; this.sel = 0; this.top = 0; this.mode = 'search'; this.scope = null; this.ask = null; this.confirm = null;
@@ -577,6 +590,9 @@ function openCatalogue(text) {
   catalogue.mode = 'search'; catalogue.busy = false;
   if (text) catalogue.query = text;
   openScreenMenu(catalogue);
+  // reopened for another kind of computer than the one its list was made for (tapes, +3 disks, cartridges, ZX81, ZX80): make the list again
+  if (catalogue.listFor && catalogue.listFor !== deskMedia() && !text) catalogue.machineChanged();
+  catalogue.listFor = deskMedia();
   if (text) catalogue.search();
 }
 function closeCatalogue() {

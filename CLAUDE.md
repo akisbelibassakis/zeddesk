@@ -74,6 +74,9 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 
 - On-screen shifts latch (retro.js attachKey); both latched = Extended mode key: the ROM switches mode, then both are released after 250 ms (`unlatchBoth`), because with two shifts down the ROM ignores the next key.
 
+- Catalogue (catalogue.js): its list belongs to a kind of computer (`listFor` = `deskMedia()`: tapes / disks / carts / tapes81 / tapes80). `machineChanged()` (called from `showMachine()` while it is open, and from `openCatalogue()` when reopened for another kind) searches the same words again for the new one. Spectrum resets while closed still send it home (`zx.onReset`).
+- ZX80/ZX81 ROM files (main.js `loadFile`): recognised by their first bytes (ZX81 D3 FD 01, 8192; ZX80 21 FF 7F, 4096), also padded/mirrored to 16K/8K, also `.bin`; on the ZX80/ZX81 desk an unknown `.rom` gives an error and is never taken for a Spectrum ROM.
+
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests (partly done: opening screen and manuals added).
 - Icon and og image in the Rainbow Desk look; the logos on the desk machines themselves (index.html inline SVG, 10 copies of the old logo) could take the new flat logo too (owner asked only for the boxes).
