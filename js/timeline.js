@@ -19,8 +19,8 @@ const Timeline = (() => {
     ['plus3', 'ZX Spectrum +3', '1987, by Amstrad', '£249 · 128K · 3" disk', 'plus3']];
   const LATER = { ql: 'Coming in version 2.1' };
   // what happened in the world between one computer and the next: GAPS[i] lies between MACHINES[i] and MACHINES[i + 1]
-  const GAPS = ['<b>May 1980</b> Pac-Man arrives in the arcades', '<b>April 1981</b> the first Space Shuttle, Columbia, flies', '<b>June 1982</b> the Falklands War ends',
-    '<b>December 1983</b> Michael Jackson\'s Thriller video is first shown', '<b>July 1984</b> the Olympic Games open in Los Angeles', '<b>July 1985</b> Live Aid is held in London and Philadelphia',
+  const GAPS = ['<b>December 1980</b> John Lennon is killed in New York', '<b>April 1981</b> the first Space Shuttle, Columbia, flies', '<b>June 1982</b> the Falklands War ends',
+    '<b>December 1983</b> Michael Jackson\'s Thriller video is first shown', '<b>June 1984</b> Tetris is first released', '<b>March 1985</b> Mikhail Gorbachev becomes the Soviet leader',
     '<b>April 1986</b> the Chernobyl disaster', '<b>December 1986</b> Voyager flies round the world without stopping'];
 
   const el = document.createElement('div');
