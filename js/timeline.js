@@ -18,7 +18,10 @@ const Timeline = (() => {
     ['plus2', 'ZX Spectrum +2', '1986, by Amstrad', '£149 · 128K · tape built in', 'plus2'],
     ['plus3', 'ZX Spectrum +3', '1987, by Amstrad', '£249 · 128K · 3" disk', 'plus3']];
   const LATER = { ql: 'Coming in version 2.1' };
-  const EVENTS = ['1985: the Sinclair C5', 'April 1986: Amstrad buys Sinclair\'s computers'];
+  // what happened in the world between one computer and the next: GAPS[i] lies between MACHINES[i] and MACHINES[i + 1]
+  const GAPS = ['<b>May 1980</b> Pac-Man arrives in the arcades', '<b>April 1981</b> the first Space Shuttle, Columbia, flies', '<b>June 1982</b> the Falklands War ends',
+    '<b>December 1983</b> Michael Jackson\'s Thriller video is first shown', '<b>July 1984</b> the Olympic Games open in Los Angeles', '<b>July 1985</b> Live Aid is held in London and Philadelphia',
+    '<b>April 1986</b> the Chernobyl disaster', '<b>December 1986</b> Voyager flies round the world without stopping'];
 
   const el = document.createElement('div');
   el.id = 'timeline';
@@ -44,34 +47,41 @@ const Timeline = (() => {
       return `<div class="tlcap${small ? ' small' : ''}" style="left:${x}px;top:${y}px;width:${w}px"><b>${name}</b><br>${date}${small ? '' : '<br>' + spec}${model ? '' : '<br><i>' + LATER[k] + '</i>'}</div>`;
     };
     if (!portrait) {
-      // two shelves, 1980-84 and 1984-87; the boxes to scale (real sizes in mm: Art81.BOXMM)
+      // two shelves, 1980-84 and 1984-87; the boxes to scale (real sizes in mm: Art81.BOXMM); between two boxes a thin line runs
+      // down from the plank to what happened in the world then
       const top = low ? 46 : Math.max(84, H * .1), rows = [MACHINES.slice(0, 5), MACHINES.slice(5)];
-      const capH = low ? 24 : 70, shelfH = (H - top - 2 * capH - 30) / 2, gap = low ? 14 : 30;
+      const capH = low ? 24 : 70, evH = low ? 0 : 52, shelfH = (H - top - 2 * (capH + evH) - 46) / 2, gap = low ? 14 : 30;
       const k = Math.min((W - 60 - gap * 4) / 1891, (shelfH - 12) / 387);
+      const evt = (g, x, y) => {
+        const off = Math.min(Math.max(x - 88, 6), W - 182) - x;
+        return `<div class="tlev" style="left:${x}px;top:${y + 16}px;height:${capH + 24}px"><span style="left:${off}px">${g}</span></div>`;
+      };
       rows.forEach((row, ri) => {
-        const y0 = top + shelfH * (ri + 1) + capH * ri;
+        const y0 = top + shelfH * (ri + 1) + (capH + evH) * ri;
         h += `<div class="tlplank" style="top:${y0}px;height:${low ? 9 : 16}px"></div>`;
         const rw = row.reduce((t, m) => t + A.BOXMM[m[0]][0] * k, 0) + gap * (row.length - 1);
         let x = (W - rw) / 2;
-        for (const m of row) {
+        if (!low && ri === 1) h += evt(GAPS[4], x - 20, y0);   // between the QL, at the end of the first shelf, and the Spectrum+
+        row.forEach((m, i) => {
           const [mw, mh] = A.BOXMM[m[0]], bw = mw * k, bh = mh * k;
           h += box(m, x, y0 - bh, bw, bh) + cap(m, x + bw / 2 - 95, y0 + (low ? 11 : 22), 190, low);
+          if (!low && i < row.length - 1) h += evt(GAPS[ri ? 5 + i : i], x + bw + gap / 2, y0);
           x += bw + gap;
-        }
+        });
       });
-      if (!low) h += `<div class="tlevents">${EVENTS.join(' &nbsp;·&nbsp; ')}</div>`;
     } else {
-      // a phone held upright: one long column, the year down the left, each box to scale beside its caption
+      // a phone held upright: one long column, the year down the left, each box to scale beside its caption, and between two
+      // boxes the line goes on to what happened in the world then
       let y = 96;
       const sc = Math.min(.24, (W - 190) / 575);
-      for (const m of MACHINES) {
+      MACHINES.forEach((m, i) => {
         const [mw, mh] = A.BOXMM[m[0]], bw = mw * sc, bh = mh * sc, rowH = Math.max(64, bh + 16);
         h += `<div class="tlyear" style="top:${y + rowH / 2 - 12}px">${m[2].match(/\d{4}/)[0]}</div><div class="tlline" style="top:${y}px;height:${rowH}px"></div>`;
         h += box(m, 76, y + rowH - 8 - bh, bw, bh) + cap(m, 88 + bw, y + rowH / 2 - 26, W - 96 - bw, false).replace('class="tlcap', 'class="tlcap left');
         y += rowH;
-      }
-      h += `<div class="tlevents" style="top:${y + 6}px;position:absolute">${EVENTS.join('<br>')}</div>`;
-      el.style.setProperty('--tlh', y + 70 + 'px');
+        if (i < MACHINES.length - 1) { h += `<div class="tlevp" style="top:${y}px;height:46px"><span>${GAPS[i]}</span></div>`; y += 46; }
+      });
+      el.style.setProperty('--tlh', y + 30 + 'px');
     }
     if (seen()) h += `<button class="tlclose" aria-label="Back to the desk">✕</button>`;
     el.innerHTML = `<div class="tlin">${h}</div>`;
@@ -96,7 +106,11 @@ const Timeline = (() => {
   const wedge = (hb, hf) => [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, hb], [1, hf]] }];
   const BODY = {
     // a thin plate (the keyboard) with the case raised on its back half, not so wide as the plate
-    zx80: [218, [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, 11], [1, 9]] }, { x0: .17, x1: .86, y0: 0, y1: .52, base: 11, prof: [[0, 44], [.3, 44], [.52, 24]] }], 11],
+    // a thin plate (the keyboard's), the case raised on it (its front a slope, the white rim of the plate round it), and the small vented
+    // block at the back standing up from the case; the parts are placed on the picture's own white block, logo and vents
+    zx80: [218, [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, 8], [1, 8]] },
+      { x0: .06, x1: .94, y0: .03, y1: .65, base: 8, prof: [[.03, 28], [.575, 28], [.65, 9]] },
+      { x0: .27, x1: .72, y0: .03, y1: .34, base: 28, prof: [[.03, 41], [.265, 41], [.34, 28]] }], 8],
     // flat and high at the back (the sockets), sloping down to the keyboard
     zx81: [167, [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, 27], [.22, 27], [.66, 13], [1, 11]] }], 13],
     // the rear block (the heatsink, flat on top) stands up from the keyboard, which slopes down to a rounded lip (from two photos)
@@ -267,15 +281,15 @@ const Timeline = (() => {
       wrap.style.cssText = 'position:absolute;left:50%;top:50%;transform-style:preserve-3d';
       q.el.style.transform = `scale(${f})`; wrap.appendChild(q.el); d0.tray.appendChild(wrap); trayItems.push({ B: q, f, wrap, d: d0 });
     }
-    for (const t of trayItems) t.B.el.style.visibility = 'hidden';
+    for (const t of trayItems) t.wrap.style.display = 'none';
     for (const q of defs) q.fromShelf = `translate(${q.from.left + q.from.width / 2 - q.x - q.bw / 2}px, ${q.from.top + q.from.height / 2 - q.y - q.bh / 2}px) scale(${q.from.width / q.bw})`;
-    const steps = []; let raf = 0, revealT = 0;
+    const steps = []; let raf = 0;
     const run = (node, frames, opts) => { const a = node.animate(frames, Object.assign({ fill: 'forwards', easing: 'cubic-bezier(.45,0,.25,1)' }, opts)); steps.push(a); return a.finished; };
     const tween = (ms, fn) => new Promise(res => { const t0 = performance.now(); const step = n => { if (!st.isConnected) return res(); const u = Math.min(1, (n - t0) / ms); fn(u); if (u < 1) raf = requestAnimationFrame(step); else res(); }; raf = requestAnimationFrame(step); });
     const finish = () => {
       if (!st.isConnected) return;
       steps.forEach(a => { try { a.cancel(); } catch (e) { /* done */ } });
-      cancelAnimationFrame(raf); clearTimeout(revealT);
+      cancelAnimationFrame(raf);
       st.remove(); stage.remove();
       hideDesk(false); b.style.visibility = '';
       el.hidden = true; el.classList.remove('fade', 'opening', 'dim');
@@ -291,10 +305,9 @@ const Timeline = (() => {
     (async () => {
       // 1. off the shelf, to the middle, tipping back onto the table
       await Promise.all(defs.map(q => run(q.box, [{ transform: q.fromShelf + ' rotateX(0deg)' }, { offset: .55, transform: 'translate(0,-4%) scale(1.04) rotateX(8deg)' }, { transform: 'translate(0,4%) scale(1) rotateX(52deg)' }], { duration: 1100 })));
-      // 2. the lids swing open on their back edges (the Interface 1's first); what is in a tray shows once its lid is well open
-      revealT = setTimeout(() => { for (const t of trayItems) t.B.el.style.visibility = ''; }, 480 + 260 * (defs.length - 1));
-      await Promise.all(defs.map((q, i) => run(q.lid, [{ transform: 'translateZ(var(--d)) rotateX(0deg)' }, { transform: 'translateZ(var(--d)) rotateX(-128deg)' }], { duration: 850, delay: 260 * i, easing: 'cubic-bezier(.3,.1,.2,1)' })));
-      for (const t of trayItems) t.B.el.style.visibility = '';
+      // 2. the lids swing open on their back edges, right back (180 degrees; the Interface 1's first); only then does what is in a tray show
+      await Promise.all(defs.map((q, i) => run(q.lid, [{ transform: 'translateZ(var(--d)) rotateX(0deg)' }, { transform: 'translateZ(var(--d)) rotateX(-180deg)' }], { duration: 950, delay: 260 * i, easing: 'cubic-bezier(.3,.1,.2,1)' })));
+      for (const t of trayItems) { t.wrap.style.display = ''; t.wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 }); }
       // 3. the bodies lift out of the tray
       await Promise.all(trayItems.map(t => run(t.B.el, [{ transform: `translateZ(0) scale(${t.f})` }, { transform: `translateZ(${t.d.depth * 2.2}px) scale(${t.f * 1.05})` }], { duration: 600 })));
       if (!st.isConnected) return;

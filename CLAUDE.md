@@ -54,6 +54,10 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
   the Interface 1 is a long low slab (26 mm), the Microdrive a tall block (48/36 mm), the 48K sits ON the Interface 1 (lifts, slab slides in, comes down),
   the Microdrive lands a hand away and slides in on its ribbon. The shelf has one stacked box; it splits into the two boxes (Interface 1 275 x 176 mm, Microdrive 175 x 140 mm) that open one after the other, each with its own body in its tray.
 
+- Timeline (owner's idea): between every two computers a thin line runs from the shelf plank (down the column on a phone upright) to a real historic event of
+  that time (`GAPS` in timeline.js; instead of the C5 / Amstrad text). Box pictures (not +2, +3, QL) are the desk's own machine pictures (`boxart/*.png`, screenshots of the desk
+  at 2x, placed in the box art's perspective in art81.js). Unboxing: bodies stay `display:none` until the lids are fully open (180 degrees); two boxes for the Microdrive machine.
+
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests.
 - ZX80/ZX81 programs in the user's own libraries (folders and zips).
