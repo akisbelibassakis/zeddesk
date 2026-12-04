@@ -64,8 +64,17 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
   OPEN POINTS (next session): check all machines + phone upright/sideways + the Microdrive pair (left edge of the Microdrive box looked cut), +2/+3/Spectrum+/128 bodies and
   foam are still simple; real 3D models (Sketchfab/MakerWorld) were NOT used (no libraries allowed).
 
+- App name (owner chose): **Rainbow Desk - Sinclair emulators in one 80s room** (title, meta, og, manifest; short_name "Rainbow Desk"). Sky owns the "Sinclair"/"ZX Spectrum" marks,
+  so the name has neither; README says fan project. Internal names (repo, IndexedDB `zx-spectrum`, tape export format, installer) were NOT renamed. Icon + og image still the old look.
+- Opening screen (timeline.js `wordmark`, `NOTE`, desk81.css `.tlframe`, `.tlnote`): title framed as a black Sinclair panel with chrome rim and the rainbow in the corner; "rainbow desk" is drawn
+  from the real Sinclair logo (photo from the owner): wide flat letters, thin bars, close together, only i and l tall. The same shapes now draw the "sinclair" on all box art (`LOGOX` in art81.js; colours unchanged).
+  The pinned paper note sits top left; with no room (short windows, narrow screens) it opens from a ? button; phone upright: under the title.
+- Manuals (retro.js): open on the Quick guide (not the last page); two index tabs (cream "? Quick guide", tan "≡ Contents") above the chapter tabs, in every book; search box above the book (`.bsbox`; phone upright: left of the close
+  button; short phone sideways: behind a magnifier button) searches `allPages()` = the current machine's booklet only, lists "Chapter N - Title · page", click = turn + yellow `<mark>`s (cleared on repagination/close).
+
 ## Left for 2.0
-- README: ZX80/ZX81, ROM credits, new files, tests.
+- README: ZX80/ZX81, ROM credits, new files, tests (partly done: opening screen and manuals added).
+- Icon and og image in the Rainbow Desk look; the logos on the desk machines themselves (index.html inline SVG, 10 copies of the old logo) could take the new flat logo too (owner asked only for the boxes).
 - ZX80/ZX81 programs in the user's own libraries (folders and zips).
 - Real-speed tape loading with sound (NORMAL/FAST).
 - +2/+3 desks (desk48.js + css/tvs.css): +2 = 'Spectrovision Colour 21' black set (560 mm) with a remote (keys work power, channels, volume, full), case 439 mm; +3 = 'Datavision RGB 14' monitor (365 mm, tube over a control strip, no channel keys), case 440 mm; no ZX Printer on either. Sizes from the Sinclair Collection / Rigpix; the TV sizes are my estimates (CTM644 monitor ~365 mm).

@@ -346,7 +346,7 @@ for (const ch of chapters) {
 const inBook = p => (p.dataset.in || '') === (['zx81', 'zx80'].includes(manual.dataset.book) ? manual.dataset.book : '');
 const allPages = () => [...pagesBox.querySelectorAll('.page')].filter(inBook);
 const bookChapters = () => chapters.filter(inBook);
-let pageNo = 0, shownPage = document.getElementById(['zx81', 'zx80'].includes(manual.dataset.book) ? 'ch-z' + manual.dataset.book.slice(2) + 'contents' : 'ch-contents'), paginatedFor = '';
+let pageNo = 0, shownPage = document.getElementById(['zx81', 'zx80'].includes(manual.dataset.book) ? 'ch-z' + manual.dataset.book.slice(2) + 'quick' : 'ch-quick'), paginatedFor = '';
 manualReady = true;
 const spreadSize = () => (innerWidth > innerHeight ? 2 : 1); // landscape: two pages side by side; portrait: one
 // the size of the open book: pages of one shape (11:14) as large as fit, up to 550 x 700; the text scales with them
@@ -382,7 +382,7 @@ function setManualBook(model) { // may run before the manual's code below has (t
   const was = own(book.dataset.book);
   book.dataset.book = model;
   book.querySelectorAll('.page').forEach(p => { if ((p.dataset.in || '') !== own(model)) p.hidden = true; });
-  if (manualReady && was !== own(model)) { shownPage = document.getElementById(own(model) ? 'ch-z' + model.slice(2) + 'contents' : 'ch-contents'); paginatedFor = ''; }
+  if (manualReady && was !== own(model)) { shownPage = document.getElementById(own(model) ? 'ch-z' + model.slice(2) + 'quick' : 'ch-quick'); paginatedFor = ''; }
   document.getElementById('manualBook').dataset.book = model;
   book.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(model); });
   if (book.open) showPage(shownPage);
@@ -399,6 +399,7 @@ function paginate() {
   const key = layoutBook();
   if (key === paginatedFor) return;
   paginatedFor = key;
+  clearMarks(); // highlighted words of a search
   // put every chapter back together on its first page
   pagesBox.querySelectorAll('.page.cont, [data-piece]').forEach(p => p.remove());
   for (const ch of chapters) {
@@ -512,13 +513,110 @@ function showPage(target) {
   manual.querySelector('.next').hidden = i + k >= list.length;
 }
 const chapter = id => document.getElementById('ch-' + id);
-document.getElementById('manualBook').onclick = () => { manual.showModal(); showPage(shownPage); };
+// a manual opens on its Quick guide (the first page), not where it was left
+const quickPage = () => document.getElementById(['zx81', 'zx80'].includes(manual.dataset.book) ? 'ch-z' + manual.dataset.book.slice(2) + 'quick' : 'ch-quick');
+document.getElementById('manualBook').onclick = () => { manual.showModal(); showPage(quickPage()); };
 manual.querySelectorAll('.tabs button, .toc button').forEach(b => { b.onclick = () => showPage(chapter(b.dataset.ch)); });
 manual.querySelector('.prev').onclick = () => showPage(pageNo - spreadSize());
 manual.querySelector('.next').onclick = () => showPage(pageNo + spreadSize());
 manual.querySelector('.bclose').onclick = () => manual.close();
 manual.addEventListener('click', e => { if (e.target === manual) manual.close(); });
 addEventListener('resize', () => { if (manual.open) showPage(shownPage); });
+
+// ---------- searching the manual: the words of this machine's own booklet only (allPages), listed with their page ----------
+const sbox = manual.querySelector('.bsbox'), sinput = sbox.querySelector('input'), sres = sbox.querySelector('.bres');
+const fold = t => t.split('').map(c => c.normalize('NFD')[0].toLowerCase()).join(''); // lower case, no accents, same length
+function ranges(str, words) { // where the words are in the text, overlaps joined
+  const f = fold(str), found = [];
+  for (const w of words) for (let i = f.indexOf(w); i >= 0; i = f.indexOf(w, i + w.length)) found.push([i, i + w.length]);
+  found.sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const r of found) { const l = out[out.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else out.push(r); }
+  return out;
+}
+function markHtml(str, words) {
+  let o = '', p = 0;
+  for (const [a, b] of ranges(str, words)) { o += esc(str.slice(p, a)) + '<mark>' + esc(str.slice(a, b)) + '</mark>'; p = b; }
+  return o + esc(str.slice(p));
+}
+let marked = [];
+function clearMarks() {
+  const parents = new Set();
+  for (const m of marked) if (m.isConnected) { parents.add(m.parentNode); m.replaceWith(document.createTextNode(m.textContent)); }
+  parents.forEach(n => n.normalize());
+  marked = [];
+}
+function markBlock(block, words) { // the hit words in the page itself, in yellow
+  const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), nodes = [];
+  for (let t; (t = walk.nextNode());) nodes.push(t);
+  for (const t of nodes) {
+    const rs = ranges(t.data, words);
+    if (!rs.length) continue;
+    const frag = document.createDocumentFragment();
+    let p = 0;
+    for (const [a, b] of rs) {
+      if (a > p) frag.append(t.data.slice(p, a));
+      const m = document.createElement('mark'); m.textContent = t.data.slice(a, b); frag.append(m); marked.push(m); p = b;
+    }
+    if (p < t.data.length) frag.append(t.data.slice(p));
+    t.replaceWith(frag);
+  }
+}
+const HIT_BLOCKS = 'p, li, td, th, h1, h2, h3, figcaption, .fig, dt, dd';
+function findHits(words) {
+  const hits = [];
+  for (const page of allPages()) {
+    if (page.classList.contains('blank') || page.classList.contains('contents')) continue;
+    for (const b of page.querySelectorAll(HIT_BLOCKS)) {
+      if (b.querySelector(HIT_BLOCKS) || b.closest('[data-for][hidden]')) continue; // the smallest block; not text of other machines' booklets
+      const text = b.textContent.replace(/\s+/g, ' '), f = fold(text);
+      if (words.every(w => f.includes(w))) hits.push({ page, block: b, text, at: Math.min(...words.map(w => f.indexOf(w))) });
+    }
+  }
+  return hits;
+}
+const chapterName = page => { // "Chapter 4 - Programs on tape", as the contents page has it
+  const b = manual.querySelector('.toc button[data-ch="' + page.dataset.ch + '"]');
+  return b ? [...b.querySelectorAll('.cn, .ct')].map(n => n.textContent.trim()).join(' ').replace(/\.$/, '') : chapter(page.dataset.ch).matches('.quick') ? 'Quick guide' : '';
+};
+let hitList = [], searchTimer = 0;
+const hideResults = () => { sres.hidden = true; };
+function runSearch() {
+  clearMarks();
+  const words = fold(sinput.value.trim()).split(/\s+/).filter(Boolean);
+  if (!words.length) { hitList = []; hideResults(); return; }
+  paginate();
+  hitList = findHits(words);
+  hitList.words = words;
+  const shown = hitList.slice(0, 40);
+  sres.innerHTML = '<div class="cnt">' + (hitList.length ? hitList.length + (hitList.length === 1 ? ' place' : ' places') + ' in this ' + (manual.dataset.book === 'zx81' || manual.dataset.book === 'zx80' ? 'booklet' : 'manual') + (hitList.length > 40 ? ' (the first 40 are listed)' : '') : 'Nothing found') + '</div>'
+    + shown.map((h, i) => {
+      const from = Math.max(0, h.at - 30), cut = h.text.slice(from, from + 100);
+      return '<button type="button" class="bhit" data-i="' + i + '"><small><span class="cn">' + esc(chapterName(h.page)) + '</span> &middot; page ' + esc(h.page.querySelector('.pn').textContent) + '</small>'
+        + (from ? '&hellip;' : '') + markHtml(cut, words) + (from + 100 < h.text.length ? '&hellip;' : '') + '</button>';
+    }).join('');
+  sres.hidden = false;
+}
+function goToHit(h) { // turn to the page, the words in yellow
+  clearMarks();
+  hideResults();
+  manual.classList.remove('searching');
+  showPage(h.page);
+  for (const x of hitList) if (x.page === h.page) markBlock(x.block, hitList.words);
+  h.block.scrollIntoView({ block: 'nearest' });
+}
+sinput.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 120); });
+sinput.addEventListener('focus', () => { if (sinput.value.trim() && sres.hidden) runSearch(); });
+sinput.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (sinput.value || !sres.hidden)) { e.preventDefault(); e.stopPropagation(); sinput.value = ''; clearMarks(); hideResults(); }
+  if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); runSearch(); if (hitList.length) goToHit(hitList[0]); }
+});
+sbox.querySelector('form').onsubmit = e => e.preventDefault();
+sres.addEventListener('click', e => { const b = e.target.closest('.bhit'); if (b) goToHit(hitList[+b.dataset.i]); });
+manual.querySelector('.bsbtn').onclick = () => { manual.classList.toggle('searching'); if (manual.classList.contains('searching')) sinput.focus(); else hideResults(); }; // short phones: the box opens on the button
+manual.addEventListener('pointerdown', e => { if (!e.target.closest('.bsbox, .bsbtn')) hideResults(); });
+manual.addEventListener('close', () => { clearTimeout(searchTimer); clearMarks(); hideResults(); sinput.value = ''; manual.classList.remove('searching'); });
+addEventListener('resize', hideResults);
 
 // while the manual or the Multiface menu is open, keys work them instead of the Spectrum
 function overlayKey(e, down) {

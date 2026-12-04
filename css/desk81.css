@@ -97,6 +97,23 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #timeline .tlhead { position: absolute; left: 0; right: 0; top: 10px; text-align: center; color: #3a2a1a; }
 #timeline h1 { margin: 0; font: bold clamp(20px, 3.2vw, 32px) Georgia, serif; letter-spacing: 2px; }
 #timeline .tlhead p { margin: 4px 0 0; font: clamp(13px, 1.6vw, 17px) Georgia, serif; }
+#timeline .tlhead { pointer-events: none; }
+/* the title in its frame: a black Sinclair-style panel with a chrome rim, the lettering drawn like the logo, the rainbow in the corner */
+#timeline .tlframe { position: relative; display: inline-block; overflow: hidden; margin: 0; text-align: left; letter-spacing: 0; color: #f2f2f2;
+  padding: calc(14px * var(--s)) calc(60px * var(--s)) calc(12px * var(--s)) calc(24px * var(--s)); border: 3px solid #b9bcc4; border-radius: 14px 14px 14px 30px;
+  background: linear-gradient(160deg, #2a2a2e, #0d0d10 60%); box-shadow: 0 0 0 2px #444, 0 0 0 5px #8d9099, inset 0 2px 0 #555, 0 8px 16px #0008; }
+#timeline .tlframe::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 2px, #ffffff08 2px 3px); pointer-events: none; }
+#timeline .tlframe .tlword { display: block; }
+#timeline .tlframe p { margin: calc(7px * var(--s)) 0 0; font: calc(10.5px * var(--s)) Arial, Helvetica, sans-serif; letter-spacing: calc(1.4px * var(--s)); text-transform: uppercase; white-space: nowrap; color: #9aa4a8; }
+#timeline .tlframe .tlrainbow { position: absolute; right: 0; bottom: 0; width: calc(44px * var(--s)); height: calc(44px * var(--s)); }
+/* the note "How it works", pinned to the wall (or opened by the ? button) */
+.tlnote { box-sizing: border-box; position: absolute; z-index: 3; background: #fbf3d6; color: #3a2a1a; font: 13px/1.4 Georgia, serif; padding: 14px 16px 12px; border-radius: 2px;
+  box-shadow: 2px 4px 10px #0005; transform: rotate(-1deg); }
+.tlnote::before { content: ''; position: absolute; left: 50%; top: -7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f55, #a00); box-shadow: 1px 2px 3px #0008; }
+.tlnote ul { margin: 4px 0 6px; padding-left: 18px; } .tlnote p { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid #c9b88a; }
+.tlnote.pop { z-index: 7; cursor: pointer; } .tlnote[hidden] { display: none; }
+#timeline .tlq { position: absolute; left: 10px; top: 10px; z-index: 7; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #fbf3d6; color: #6a3a1a; font: bold 18px Georgia, serif; box-shadow: 1px 2px 4px #0006; cursor: pointer; }
+#timeline.opening .tlq, #timeline.opening .tlnote.pop { display: none; }
 #timeline .tlplank { position: absolute; left: 20px; right: 20px; background: linear-gradient(#9a6a40, #6a4426); box-shadow: 0 10px 14px #0008; }
 #timeline .tlbox { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(4px 6px 6px #0007); transition: transform .15s; }
 #timeline .tlbox svg { display: block; width: 100%; height: 100%; }
@@ -232,3 +249,8 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 /* the tray (foam and machine) is its own 3D scene, flat as seen from the box: otherwise the browser's sorting cuts pieces out of the box's walls */
 .unbox .ubase { transform-style: flat; }
 .unbox .ubase > .utray { transform-style: preserve-3d; }
+
+/* search results in each booklet's own type */
+.book[data-book="zx81"] .bres, .book[data-book="zx81"] .bsearch input { font-family: Arial, 'Liberation Sans', Helvetica, sans-serif; }
+.book[data-book="zx80"] .bres, .book[data-book="zx80"] .bsearch input { font-family: 'Helvetica Neue', 'Helvetica Light', Helvetica, Arial, sans-serif; font-weight: 300; }
+.book[data-book="zx80"] .bhit small .cn { font-weight: 300; letter-spacing: 1.5px; text-transform: uppercase; }

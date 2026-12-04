@@ -3,7 +3,12 @@
 'use strict';
 (function () {
 // Front faces of the retail boxes, drawn after photos. Each returns an SVG string.
-const LOGO=c=>`<g fill="none" stroke="${c}" stroke-width="12" stroke-linecap="square"><path transform="translate(4.5 0)" d="M29,30 H0 V53 H29 V76 H0"/><path transform="translate(50.5 0)" d="M0,30 V76"/><path transform="translate(67.5 0)" d="M0,76 V30 H30 V76"/><path transform="translate(114.5 0)" d="M30,30 H0 V76 H30"/><path transform="translate(161.5 0)" d="M0,6 V76"/><path transform="translate(178.5 0)" d="M0,30 H30 V76 H0 V53 H30"/><path transform="translate(225.5 0)" d="M0,30 V76"/><path transform="translate(242.5 0)" d="M0,76 V30 H25"/></g><g fill="${c}"><rect x="44.5" y="6" width="12" height="12"/><rect x="219.5" y="6" width="12" height="12"/></g>`;
+// The Sinclair logo, drawn from a photo of the real one: wide flat letters (wider than tall, except the i and l), thin strokes built of horizontal bars,
+// close together. s i n c l a i r are 420 x 68 units, drawn here at 276 wide (276 x 45, in the middle of the old 82-high space) so logo(c,x,y,w) keeps its size.
+const LOGOX=(c,sw)=>{const G={s:['M59,29 H5 V46 H59 V63 H5',64],i:['M5,29 V63',10],n:['M5,63 V29 H59 V63',64],c:['M59,29 H5 V63 H59',64],l:['M5,5 V63',10],a:['M5,29 H59 V63 H5 V46 H59',64],r:['M5,63 V29 H59',64]};
+  let x=0,p='',d='';for(const ch of 'sinclair'){const[dd,w]=G[ch];p+=`<path transform="translate(${x} 0)" d="${dd}"/>`;if(ch==='i')d+=`<rect x="${x+(10-sw)/2}" y="${4+(10-sw)/2}" width="${sw}" height="${sw}"/>`;x+=w+10;}
+  return `<g transform="translate(0 22) scale(${276/420})"><g fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="square">${p}</g><g fill="${c}">${d}</g></g>`;};
+const LOGO=c=>LOGOX(c,11);
 const logo=(c,x,y,w)=>`<g transform="translate(${x} ${y}) scale(${w/276})">${LOGO(c)}</g>`;
 const rainbow=(x,y,s,ang=-60)=>`<g transform="translate(${x} ${y}) rotate(${ang}) scale(${s})">${['#e8302a','#f6d21c','#4fb043','#33a9de'].map((c,i)=>`<rect x="0" y="${i*4}" width="40" height="4" fill="${c}"/>`).join('')}</g>`;
 // a keyboard as rows of keys, in a box (x,y,w,h); rows=[[n, offset]...]; skew = per-row shift (perspective)
@@ -52,7 +57,7 @@ BOX.ql=()=>`<svg viewBox="0 0 300 215" xmlns="http://www.w3.org/2000/svg"><defs>
 ${[0,1,2,3].map(i=>`<path d="M186 ${128+i*9} L268 ${122+i*8.6}" stroke="#1a1a1e" stroke-width=".8"/>`).join('')}</g></svg>`;
 
 // thin-outline sinclair (the Amstrad boxes draw it as an outline)
-const ologo=(c,x,y,w)=>`<g transform="translate(${x} ${y}) scale(${w/276})">${LOGO(c)}<g transform="translate(0 0)">${LOGO('#0d0d0d').replace('stroke-width="12"','stroke-width="7"').replace(/<rect x="(\d+\.5)" y="6" width="12" height="12"\/>/g,(m,x)=>`<rect x="${+x+2.5}" y="8.5" width="7" height="7"/>`)}</g></g>`;
+const ologo=(c,x,y,w)=>`<g transform="translate(${x} ${y}) scale(${w/276})">${LOGOX(c,11)}${LOGOX('#0d0d0d',5)}</g>`;
 // Spectrum 128: red, big white name, black band "Personal Computer" with rainbow, the 128 at an angle, black sinclair panel
 BOX['128']=()=>`<svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="190" fill="#e3201c"/>
 <text x="44" y="38" font-size="31" font-weight="bold" fill="#fff" font-family="'Segoe UI',Calibri,'DejaVu Sans',Arial" textLength="206" lengthAdjust="spacingAndGlyphs">ZX Spectrum 128</text>
@@ -189,7 +194,7 @@ function manual81(w){ // ZX81 BASIC Programming (Steven Vickers): ring-bound, Jo
  <path d="M165 185 L235 150 L255 200 L215 260 L175 245 Z" fill="url(#mb2)"/><path d="M175 245 L215 260 L255 200 L301 180 V400 H230 Z" fill="#0b1430"/><path d="M120 250 L175 245 L230 400 H90 Z" fill="#0f1c42"/>
  ${Array.from({length:60},(_,i)=>`<rect x="${215+(i*29)%80}" y="${250+(i*47)%140}" width="1.6" height="1.6" fill="#7fd0ff" opacity=".75"/>`).join('')}
  <path d="M196 55 l6 -5 l2 6 Z M206 52 l5 -4 l2 6 Z" fill="#e8c34a"/>
- <g transform="translate(30 22) scale(.34 .2)">${LOGO('#e3262a')}</g>
+ <g transform="translate(30 22) scale(.34)">${LOGO('#e3262a')}</g>
  <text x="126" y="338" font-size="57" font-weight="bold" fill="#e3262a" textLength="140" lengthAdjust="spacingAndGlyphs">ZX8I</text><text x="126" y="370" font-size="38" font-weight="bold" fill="#e3262a" textLength="140" lengthAdjust="spacingAndGlyphs">BASIC</text><text x="126" y="384" font-size="13" font-weight="bold" fill="#e3262a" textLength="140" lengthAdjust="spacingAndGlyphs">PROGRAMMING</text>
  ${Array.from({length:17},(_,i)=>`<rect x="-4" y="${12+i*22.5}" width="16" height="8" rx="4" fill="none" stroke="#c8c8c8" stroke-width="2.5"/>`).join('')}</svg>`;}
 
@@ -333,7 +338,7 @@ function manual80(w){ // the ZX80 Operating Manual's cover (landscape): steel-bl
  <rect width="1287" height="910" fill="url(#mcv)"/>
  <text x="70" y="108" font-size="78" fill="#f6f6f4" textLength="1080" lengthAdjust="spacingAndGlyphs">A Course in BASIC Programming</text>
  <g filter="url(#msh)">${zx80persp([20,105,1250,800])}</g>
- <g transform="translate(78 820) scale(1.42 .72)">${LOGO('#151515')}</g>
+ <g transform="translate(78 820) scale(1.42)">${LOGO('#151515')}</g>
  <text x="1170" y="808" font-size="40" fill="#151515" text-anchor="end">ZX80</text><text x="1170" y="850" font-size="40" fill="#151515" text-anchor="end">Operating</text><text x="1170" y="892" font-size="40" fill="#151515" text-anchor="end">Manual</text></svg>`;}
 
 window.Art81 = { LOGO, BOX, BOXMM, zx81svg, rampackTop, rampackSvg, printerSvg, manual81, tvBW, recorder, zx80svg, manual80 };

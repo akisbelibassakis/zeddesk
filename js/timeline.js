@@ -34,9 +34,43 @@ const Timeline = (() => {
   const setSeen = () => { try { localStorage.setItem('zxTimelineSeen', '1'); } catch (e) { /* storage unavailable */ } };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+
+  // The title: "rainbow desk" drawn like the Sinclair logo (from a photo of it): wide, flat letters, thin strokes close together, built of
+  // horizontal bars, only the i and l tall. Strokes 10 thick on a letter 68 high (x-height 44), letters 64 wide.
+  const GLYPH = { r: ['M5,63 V29 H59', 64], a: ['M5,29 H59 V63 H5 V46 H59', 64], i: ['M5,29 V63', 10], n: ['M5,63 V29 H59 V63', 64], b: ['M5,5 V63 H59 V29 H5', 64],
+    o: ['M5,29 H59 V63 H5 Z', 64], w: ['M5,29 V63 H71 V29 M38,63 V38', 76], d: ['M59,5 V63 H5 V29 H59', 64], e: ['M59,63 H5 V29 H59 V46 H5', 64],
+    s: ['M59,29 H5 V46 H59 V63 H5', 64], k: ['M5,5 V63 M59,29 L18,46 L59,63', 64] };
+  function wordmark(width) {
+    let x = 0, paths = '', dots = '';
+    for (const ch of 'rainbow desk') {
+      if (ch === ' ') { x += 30; continue; }
+      const [d, w] = GLYPH[ch];
+      paths += `<path transform="translate(${x} 0)" d="${d}"/>`;
+      if (ch === 'i') dots += `<rect x="${x - .5}" y="3.5" width="11" height="11"/>`;
+      x += w + 10;
+    }
+    const vw = x - 10;
+    return `<svg class="tlword" viewBox="0 0 ${vw} 68" width="${width}" height="${(width * 68 / vw).toFixed(1)}" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="square">${paths}</g><g fill="currentColor">${dots}</g></svg>`;
+  }
+  const RAINBOW = '<svg class="tlrainbow" viewBox="0 0 40 40" aria-hidden="true"><path d="M40 4L4 40H12L40 12z" fill="#d9281d"/><path d="M40 13L13 40H21L40 21z" fill="#f5cf12"/><path d="M40 22L22 40H30L40 30z" fill="#4dae3e"/><path d="M40 31L31 40H40z" fill="#28a7b8"/></svg>';
+  const NOTE = '<b>How it works</b><ul><li>Click a box to unbox a computer and play.</li><li>Everything on the desk can be dragged.</li>'
+    + '<li>The magnifying glass brings the screen up close.</li><li>F12 brings you back here.</li></ul>'
+    + '<p><b>Full instructions for every machine are in its own manual</b> - the booklet on its desk.</p>';
+  const noteHeight = (w, fs) => { // how tall the note is at this width (measured off screen)
+    const t = document.createElement('div');
+    t.className = 'tlnote'; t.style.cssText = `position:fixed;visibility:hidden;left:0;top:0;width:${w}px;font-size:${fs}px`; t.innerHTML = NOTE;
+    document.body.appendChild(t);
+    const hgt = t.offsetHeight; t.remove(); return hgt;
+  };
+
   function build() {
     const W = innerWidth, H = innerHeight, portrait = W < H, low = !portrait && H < 500;
-    let h = `<div class="tlhead"><h1>Sinclair 1980 – 1987</h1><p>Unbox a computer to play: click its box.</p></div>`;
+    // the title in its frame (smaller where the screen is small); the note "How it works" pinned beside it, or behind a ? button
+    const hs = portrait ? Math.min(1, (W - 24) / 360) : low ? .55 : Math.max(1, Math.min(W / 1400, H / 950, 1.5));
+    let h = `<div class="tlhead" style="--s:${hs}"><h1 class="tlframe" aria-label="Rainbow Desk">${wordmark(Math.round(280 * hs))}${low ? '' : '<p>Sinclair emulators in one 80s room</p>'}${RAINBOW}</h1></div>`;
+    const noteW = portrait ? Math.min(W - 28, 520) : Math.min(360 * hs, W / 2 - 215 * hs - 28), noteFs = portrait ? 12.5 : 13 * hs;
+    const noteH = noteHeight(noteW, noteFs), noteTop = portrait ? Math.round(96 * hs) + 8 : Math.round(22 * hs);
+    let under = Infinity; // the top of the boxes under the note (landscape)
     const box = (m, x, y, w, ht) => {
       const [k, name, date, spec, model] = m, later = !model;
       return `<button class="tlbox${later ? ' later' : ''}" data-model="${model || ''}" data-box="${k}" style="left:${x}px;top:${y}px;width:${w}px;height:${ht}px"`
@@ -64,6 +98,7 @@ const Timeline = (() => {
         if (!low && ri === 1) h += evt(GAPS[4], x - 20, y0);   // between the QL, at the end of the first shelf, and the Spectrum+
         row.forEach((m, i) => {
           const [mw, mh] = A.BOXMM[m[0]], bw = mw * k, bh = mh * k;
+          if (ri === 0 && x < 28 + noteW + 14) under = Math.min(under, y0 - bh);
           h += box(m, x, y0 - bh, bw, bh) + cap(m, x + bw / 2 - 95, y0 + (low ? 11 : 22), 190, low);
           if (!low && i < row.length - 1) h += evt(GAPS[ri ? 5 + i : i], x + bw + gap / 2, y0);
           x += bw + gap;
@@ -72,7 +107,8 @@ const Timeline = (() => {
     } else {
       // a phone held upright: one long column, the year down the left, each box to scale beside its caption, and between two
       // boxes the line goes on to what happened in the world then
-      let y = 96;
+      let y = noteTop + noteH + 26;
+      h += `<div class="tlnote" style="left:${(W - noteW) / 2}px;top:${noteTop}px;width:${noteW}px;font-size:${noteFs}px">${NOTE}</div>`;
       const sc = Math.min(.24, (W - 190) / 575);
       MACHINES.forEach((m, i) => {
         const [mw, mh] = A.BOXMM[m[0]], bw = mw * sc, bh = mh * sc, rowH = Math.max(64, bh + 16);
@@ -83,10 +119,20 @@ const Timeline = (() => {
       });
       el.style.setProperty('--tlh', y + 30 + 'px');
     }
+    if (!portrait) {
+      if (!low && noteW >= 270 && noteTop + noteH + 4 <= under) { // room beside the title: pinned on the wall
+        h += `<div class="tlnote" style="left:28px;top:${noteTop}px;width:${noteW}px;font-size:${noteFs}px">${NOTE}</div>`;
+      } else { // no room: behind a ? button
+        const pw = Math.min(340, W - 28);
+        h += `<button class="tlq" aria-label="How it works" aria-expanded="false">?</button><div class="tlnote pop" hidden style="left:14px;top:52px;width:${pw}px;font-size:${low ? 12 : 13}px">${NOTE}</div>`;
+      }
+    }
     if (seen()) h += `<button class="tlclose" aria-label="Back to the desk">✕</button>`;
     el.innerHTML = `<div class="tlin">${h}</div>`;
     el.classList.toggle('portrait', portrait);
     for (const b of el.querySelectorAll('.tlbox')) b.onclick = () => unbox(b);
+    const q = el.querySelector('.tlq'), pop = el.querySelector('.tlnote.pop');
+    if (q) q.onclick = pop.onclick = e => { pop.hidden = e.currentTarget === pop || !pop.hidden; q.setAttribute('aria-expanded', String(!pop.hidden)); };
     const c = el.querySelector('.tlclose');
     if (c) c.onclick = close;
   }

@@ -376,23 +376,31 @@
   <!-- ===== the manual ===== -->
   <dialog id="manual" class="book">
     <div class="tabs">
+      <button class="ix ix1" data-ch="quick" aria-label="Quick guide">?<span> Quick guide</span></button><button class="ix ix2" data-ch="contents" aria-label="Contents">&#8801;<span> Contents</span></button>
       <button data-ch="using" style="--c:#d9281d">1<span> Using</span></button><button data-ch="desk" style="--c:#f5cf12;color:#111">2<span> The desk</span></button>
       <button data-ch="keys" style="--c:#4dae3e">3<span> Keyboard</span></button><button data-ch="games" style="--c:#28a7b8">4<span> Games</span></button>
       <button data-ch="saving" style="--c:#b84fc0">5<span> Saving</span></button><button data-ch="basic" style="--c:#e8812a">6<span> BASIC</span></button>
       <button data-ch="settings" style="--c:#3c8ed5">7<span> Settings</span></button><button data-ch="about" style="--c:#2b2b2b">8<span> About</span></button>
     </div>
     <div class="tabs tabs80">
+      <button class="ix ix1" data-ch="z80quick" aria-label="Quick guide">?<span> Quick guide</span></button><button class="ix ix2" data-ch="z80contents" aria-label="Contents">&#8801;<span> Contents</span></button>
       <button data-ch="z80using" style="--c:#f39a2b;color:#111">1<span> The ZX80</span></button><button data-ch="z80desk" style="--c:#2f78f5">2<span> The desk</span></button>
       <button data-ch="z80keys" style="--c:#1f5ee0">3<span> Keyboard</span></button><button data-ch="z80tape" style="--c:#f39a2b;color:#111">4<span> Tapes</span></button>
       <button data-ch="z80basic" style="--c:#2f78f5">5<span> BASIC</span></button><button data-ch="z80about" style="--c:#272834">6<span> About</span></button>
     </div>
     <div class="tabs tabs81">
+      <button class="ix ix1" data-ch="z81quick" aria-label="Quick guide">?<span> Quick guide</span></button><button class="ix ix2" data-ch="z81contents" aria-label="Contents">&#8801;<span> Contents</span></button>
       <button data-ch="z81using" style="--c:#2b4f9e">1<span> The ZX81</span></button><button data-ch="z81desk" style="--c:#3e6fc4">2<span> The desk</span></button>
       <button data-ch="z81keys" style="--c:#c8262b">3<span> Keyboard</span></button><button data-ch="z81games" style="--c:#1f3a78">4<span> Programs</span></button>
       <button data-ch="z81saving" style="--c:#6a87c0">5<span> Saving</span></button><button data-ch="z81basic" style="--c:#c8262b">6<span> BASIC</span></button>
       <button data-ch="z81about" style="--c:#2b2b2b">7<span> About</span></button>
     </div>
     <button class="bclose" aria-label="Close">&#10005;</button>
+    <button class="bsbtn" aria-label="Search this manual"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10l5 5" stroke="currentColor" stroke-width="2.4"/></svg></button>
+    <div class="bsbox">
+      <form class="bsearch" role="search"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10l5 5" stroke="currentColor" stroke-width="2.4"/></svg><input type="search" placeholder="Search this manual" aria-label="Search this manual" autocomplete="off" spellcheck="false"></form>
+      <div class="bres" hidden></div>
+    </div>
     <div class="pages">
       <article class="page quick" id="ch-quick">
         <h1>Quick start</h1>
