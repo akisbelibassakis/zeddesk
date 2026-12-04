@@ -53,12 +53,14 @@ const Timeline = (() => {
     return `<svg class="tlword" viewBox="0 0 ${vw} 68" width="${width}" height="${(width * 68 / vw).toFixed(1)}" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="square">${paths}</g><g fill="currentColor">${dots}</g></svg>`;
   }
   const RAINBOW = '<svg class="tlrainbow" viewBox="0 0 40 40" aria-hidden="true"><path d="M40 4L4 40H12L40 12z" fill="#d9281d"/><path d="M40 13L13 40H21L40 21z" fill="#f5cf12"/><path d="M40 22L22 40H30L40 30z" fill="#4dae3e"/><path d="M40 31L31 40H40z" fill="#28a7b8"/></svg>';
-  const NOTE = '<b>How it works</b><ul><li>Click a box to unbox a computer and play.</li><li>Everything on the desk can be dragged.</li>'
-    + '<li>The magnifying glass brings the screen up close.</li><li>F12 brings you back here.</li></ul>'
+  // the note's lines: no F12 on a phone (no keyboard); on a phone held upright the shelf is a long column
+  const coarse = matchMedia('(pointer: coarse)');
+  const note = portrait => '<b>How it works</b><ul><li>Click a box to unbox a computer and play.</li>' + (portrait ? '<li>Swipe up for more machines and models.</li>' : '')
+    + '<li>Everything on the desk can be dragged.</li><li>The magnifying glass brings the screen up close.</li>' + (coarse.matches ? '' : '<li>F12 brings you back here.</li>') + '</ul>'
     + '<p><b>Full instructions for every machine are in its own manual</b> - the booklet on its desk.</p>';
-  const noteHeight = (w, fs) => { // how tall the note is at this width (measured off screen)
+  const noteHeight = (w, fs, portrait) => { // how tall the note is at this width (measured off screen)
     const t = document.createElement('div');
-    t.className = 'tlnote'; t.style.cssText = `position:fixed;visibility:hidden;left:0;top:0;width:${w}px;font-size:${fs}px`; t.innerHTML = NOTE;
+    t.className = 'tlnote'; t.style.cssText = `position:fixed;visibility:hidden;left:0;top:0;width:${w}px;font-size:${fs}px`; t.innerHTML = note(portrait);
     document.body.appendChild(t);
     const hgt = t.offsetHeight; t.remove(); return hgt;
   };
@@ -69,7 +71,7 @@ const Timeline = (() => {
     const hs = portrait ? Math.min(1, (W - 24) / 360) : low ? .55 : Math.max(1, Math.min(W / 1400, H / 950, 1.5));
     let h = `<div class="tlhead" style="--s:${hs}"><h1 class="tlframe" aria-label="Rainbow Desk">${wordmark(Math.round(280 * hs))}${low ? '' : '<p>Sinclair emulators in one 80s room</p>'}${RAINBOW}</h1></div>`;
     const noteW = portrait ? Math.min(W - 28, 520) : Math.min(360 * hs, W / 2 - 215 * hs - 28), noteFs = portrait ? 12.5 : 13 * hs;
-    const noteH = noteHeight(noteW, noteFs), noteTop = portrait ? Math.round(96 * hs) + 8 : Math.round(22 * hs);
+    const noteH = noteHeight(noteW, noteFs, portrait), noteTop = portrait ? Math.round(96 * hs) + 8 : Math.round(22 * hs);
     let under = Infinity; // the top of the boxes under the note (landscape)
     const box = (m, x, y, w, ht) => {
       const [k, name, date, spec, model] = m, later = !model;
@@ -108,7 +110,7 @@ const Timeline = (() => {
       // a phone held upright: one long column, the year down the left, each box to scale beside its caption, and between two
       // boxes the line goes on to what happened in the world then
       let y = noteTop + noteH + 26;
-      h += `<div class="tlnote" style="left:${(W - noteW) / 2}px;top:${noteTop}px;width:${noteW}px;font-size:${noteFs}px">${NOTE}</div>`;
+      h += `<div class="tlnote" style="left:${(W - noteW) / 2}px;top:${noteTop}px;width:${noteW}px;font-size:${noteFs}px">${note(portrait)}</div>`;
       const sc = Math.min(.24, (W - 190) / 575);
       MACHINES.forEach((m, i) => {
         const [mw, mh] = A.BOXMM[m[0]], bw = mw * sc, bh = mh * sc, rowH = Math.max(64, bh + 16);
@@ -121,10 +123,10 @@ const Timeline = (() => {
     }
     if (!portrait) {
       if (!low && noteW >= 270 && noteTop + noteH + 4 <= under) { // room beside the title: pinned on the wall
-        h += `<div class="tlnote" style="left:28px;top:${noteTop}px;width:${noteW}px;font-size:${noteFs}px">${NOTE}</div>`;
+        h += `<div class="tlnote" style="left:28px;top:${noteTop}px;width:${noteW}px;font-size:${noteFs}px">${note(portrait)}</div>`;
       } else { // no room: behind a ? button
         const pw = Math.min(340, W - 28);
-        h += `<button class="tlq" aria-label="How it works" aria-expanded="false">?</button><div class="tlnote pop" hidden style="left:14px;top:52px;width:${pw}px;font-size:${low ? 12 : 13}px">${NOTE}</div>`;
+        h += `<button class="tlq" aria-label="How it works" aria-expanded="false">?</button><div class="tlnote pop" hidden style="left:14px;top:52px;width:${pw}px;font-size:${low ? 12 : 13}px">${note(portrait)}</div>`;
       }
     }
     if (seen()) h += `<button class="tlclose" aria-label="Back to the desk">✕</button>`;
