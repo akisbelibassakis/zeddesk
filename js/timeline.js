@@ -99,7 +99,8 @@ const Timeline = (() => {
     zx80: [218, [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, 11], [1, 9]] }, { x0: .17, x1: .86, y0: 0, y1: .52, base: 11, prof: [[0, 44], [.3, 44], [.52, 24]] }], 11],
     // flat and high at the back (the sockets), sloping down to the keyboard
     zx81: [167, [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, 27], [.22, 27], [.66, 13], [1, 11]] }], 13],
-    48: [233, wedge(30, 14), 22], plus: [319, wedge(38, 20), 29], 128: [344, wedge(41, 22), 31], plus2: [439, wedge(70, 40), 55], plus3: [440, wedge(50, 28), 39],
+    // the rear block (the heatsink, flat on top) stands up from the keyboard, which slopes down to a rounded lip (from two photos)
+    48: [233, [{ x0: 0, x1: 1, y0: 0, y1: .27, base: 0, prof: [[0, 30], [.27, 30]] }, { x0: 0, x1: 1, y0: .27, y1: 1, base: 0, prof: [[.27, 19], [1, 13]] }], 22], plus: [319, wedge(38, 20), 29], 128: [344, wedge(41, 22), 31], plus2: [439, wedge(70, 40), 55], plus3: [440, wedge(50, 28), 39],
   };
   const IF1_MM = 26, MD_BACK = 48, MD_FRONT = 36;   // the Interface 1's height, the Microdrive's heights (mm)
   const SIDES = { zx80: ['#eef0f2', '#d2d5da', '#c3c7cd'], plus2: ['#4a4b4f', '#2c2d30', '#38393c'] }, DARK = ['#2a2a2d', '#0c0c0d', '#232326'];
@@ -203,18 +204,34 @@ const Timeline = (() => {
     el.classList.add('opening');
     const isIF = m === 'if1', md = isIF ? document.getElementById('microdrive') : null, cab = isIF ? document.querySelector('.mdcable') : null, rs = reset();
     const hideDesk = on => { for (const e of [target, md, cab, rs]) if (e) e.style.visibility = on ? 'hidden' : ''; };
-    const r = b.getBoundingClientRect(), k = b.dataset.box, W = innerWidth, H = innerHeight;
-    const bw = Math.min(W * .5, H * .62 * r.width / r.height, 560), bh = bw * r.height / r.width, depth = Math.min(bw, bh) * .22;
+    const r = b.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    // the boxes: one, or for the Microdrive machine the Interface 1's and the Microdrive's, which stood stacked on the shelf
+    // (the stack's drawing: the Microdrive's box on top, 175 x 140 mm, the Interface 1's under it, 275 x 176 mm)
+    const defs = [];
+    if (!isIF) {
+      const bw = Math.min(W * .5, H * .62 * r.width / r.height, 560), bh = bw * r.height / r.width;
+      defs.push({ art: b.dataset.box, wall: WALL[b.dataset.box] || '#151515', bw, bh, x: (W - bw) / 2, y: (H - bh) / 2, from: r });
+    } else {
+      const port = W < H, sc = port ? Math.min(W * .86 / 275, H * .78 / 352, 1.9) : Math.min(W * .86 / 490, H * .55 / 176, 2.0), g = 36 * sc;
+      const ifw = 275 * sc, ifh = 176 * sc, mw = 175 * sc, mh = 140 * sc;
+      const ifx = port ? (W - ifw) / 2 : (W - ifw - mw - g) / 2, mx = port ? (W - mw) / 2 : ifx + ifw + g;
+      const top = port ? (H - ifh - mh - g) / 2 : 0, ify = port ? top + mh + g : (H - ifh) / 2, my = port ? top : (H - mh) / 2;
+      const sub = (fl, ft, fw, fh) => ({ left: r.left + r.width * fl, top: r.top + r.height * ft, width: r.width * fw, height: r.height * fh });
+      defs.push({ art: 'if1', wall: '#141414', bw: ifw, bh: ifh, x: ifx, y: ify, from: sub(0, 140 / 332, 1, 192 / 332) },
+        { art: 'mdrive', wall: '#141414', bw: mw, bh: mh, x: mx, y: my, from: sub(62 / 300, 0, 175 / 300, 140 / 332) });
+    }
+    for (const q of defs) q.depth = Math.min(q.bw, q.bh) * .22;
     const st = document.createElement('div');
     st.className = 'unbox';
-    st.innerHTML = `<div class="ubox" style="width:${bw}px;height:${bh}px;left:${(W - bw) / 2}px;top:${(H - bh) / 2}px;--d:${depth}px;--wall:${WALL[k] || '#151515'}">
+    st.innerHTML = defs.map(q => `<div class="ubox" style="width:${q.bw}px;height:${q.bh}px;left:${q.x}px;top:${q.y}px;--d:${q.depth}px;--wall:${q.wall}">
       <div class="ubase"><div class="utray"></div></div>
       <div class="uwall n"></div><div class="uwall s"></div><div class="uwall w"></div><div class="uwall e"></div>
-      <div class="ulid"><div class="ufront">${A.BOX[k]().replace('<svg', '<svg preserveAspectRatio="none"')}</div><div class="uinside"></div></div></div>
-      <div class="ushadow"></div><div class="uhint">click to skip</div>`;
+      <div class="ulid"><div class="ufront">${A.BOX[q.art]().replace('<svg', '<svg preserveAspectRatio="none"')}</div><div class="uinside"></div></div></div>`).join('')
+      + '<div class="ushadow"></div><div class="uhint">click to skip</div>';
     document.body.appendChild(st);
     b.style.visibility = 'hidden';
-    const box = st.querySelector('.ubox'), lid = st.querySelector('.ulid'), tray = st.querySelector('.utray');
+    st.querySelectorAll('.ubox').forEach((e, i) => Object.assign(defs[i], { box: e, lid: e.querySelector('.ulid'), tray: e.querySelector('.utray') }));
+    const depth = defs[0].depth;
     // the bodies: the one computer, or the Microdrive machine's Interface 1, 48K and Microdrive
     const stage = document.createElement('div');
     stage.className = 'unbox ustage';
@@ -243,22 +260,15 @@ const Timeline = (() => {
       rib.setAttribute('width', W); rib.setAttribute('height', H); rib.style.cssText = 'position:absolute;left:0;top:0;overflow:visible';
       rib.innerHTML = '<defs><pattern id="ribpl" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#1c1c1f"/><rect width="1.5" height="5" fill="#34343a"/></pattern></defs><path fill="url(#ribpl)" stroke="#0a0a0a" stroke-width="1.2"/>';
     }
-    // the bodies in the tray, scaled to fit, lying flat; out of sight until the lid is open (they stand higher than the closed lid)
-    const tw = bw * .84, th = bh * .8, trayItems = [];
-    if (!isIF) {
-      const f = Math.min(tw / B.w, th / B.d), wrap = document.createElement('div');
+    // the bodies in their trays, scaled to fit, lying flat; out of sight until the lid is open (they stand higher than the closed lid)
+    const trayItems = [];
+    for (const [i, q] of (isIF ? [IF, MD] : [B]).entries()) {
+      const d0 = defs[i], f = Math.min(d0.bw * .84 / q.w, d0.bh * .8 / q.d), wrap = document.createElement('div');
       wrap.style.cssText = 'position:absolute;left:50%;top:50%;transform-style:preserve-3d';
-      B.el.style.transform = `scale(${f})`; wrap.appendChild(B.el); tray.appendChild(wrap); trayItems.push({ B, f, wrap });
-    } else {
-      const f = Math.min(tw * .9 / (IF.w + MD.w + 30), th / IF.d);
-      for (const [q, x] of [[IF, -(MD.w + 30) / 2 * f], [MD, (IF.w + 30) / 2 * f]]) {
-        const wrap = document.createElement('div');
-        wrap.style.cssText = `position:absolute;left:calc(50% + ${x}px);top:50%;transform-style:preserve-3d`;
-        q.el.style.transform = `scale(${f})`; wrap.appendChild(q.el); tray.appendChild(wrap); trayItems.push({ B: q, f, wrap });
-      }
+      q.el.style.transform = `scale(${f})`; wrap.appendChild(q.el); d0.tray.appendChild(wrap); trayItems.push({ B: q, f, wrap, d: d0 });
     }
     for (const t of trayItems) t.B.el.style.visibility = 'hidden';
-    const fromShelf = `translate(${r.left + r.width / 2 - W / 2}px, ${r.top + r.height / 2 - H / 2}px) scale(${r.width / bw})`;
+    for (const q of defs) q.fromShelf = `translate(${q.from.left + q.from.width / 2 - q.x - q.bw / 2}px, ${q.from.top + q.from.height / 2 - q.y - q.bh / 2}px) scale(${q.from.width / q.bw})`;
     const steps = []; let raf = 0, revealT = 0;
     const run = (node, frames, opts) => { const a = node.animate(frames, Object.assign({ fill: 'forwards', easing: 'cubic-bezier(.45,0,.25,1)' }, opts)); steps.push(a); return a.finished; };
     const tween = (ms, fn) => new Promise(res => { const t0 = performance.now(); const step = n => { if (!st.isConnected) return res(); const u = Math.min(1, (n - t0) / ms); fn(u); if (u < 1) raf = requestAnimationFrame(step); else res(); }; raf = requestAnimationFrame(step); });
@@ -280,13 +290,13 @@ const Timeline = (() => {
     const inView = (Q, s, x, y, rz = 30) => { const a = rz * Math.PI / 180, hw = s * (Q.w * Math.cos(a) + Q.d * Math.sin(a)) / 2 + 8, hh = s * (Q.w * Math.sin(a) + Q.d * Math.cos(a)) / 2 + 8; return [Math.min(Math.max(x, hw), W - hw), Math.min(Math.max(y, hh), H - hh)]; };
     (async () => {
       // 1. off the shelf, to the middle, tipping back onto the table
-      await run(box, [{ transform: fromShelf + ' rotateX(0deg)' }, { offset: .55, transform: 'translate(0,-4%) scale(1.04) rotateX(8deg)' }, { transform: 'translate(0,4%) scale(1) rotateX(52deg)' }], { duration: 1100 });
-      // 2. the lid swings open on its back edge; what is in the tray shows once it is well open
-      revealT = setTimeout(() => { for (const t of trayItems) t.B.el.style.visibility = ''; }, 480);
-      await run(lid, [{ transform: 'translateZ(var(--d)) rotateX(0deg)' }, { transform: 'translateZ(var(--d)) rotateX(-128deg)' }], { duration: 850, easing: 'cubic-bezier(.3,.1,.2,1)' });
+      await Promise.all(defs.map(q => run(q.box, [{ transform: q.fromShelf + ' rotateX(0deg)' }, { offset: .55, transform: 'translate(0,-4%) scale(1.04) rotateX(8deg)' }, { transform: 'translate(0,4%) scale(1) rotateX(52deg)' }], { duration: 1100 })));
+      // 2. the lids swing open on their back edges (the Interface 1's first); what is in a tray shows once its lid is well open
+      revealT = setTimeout(() => { for (const t of trayItems) t.B.el.style.visibility = ''; }, 480 + 260 * (defs.length - 1));
+      await Promise.all(defs.map((q, i) => run(q.lid, [{ transform: 'translateZ(var(--d)) rotateX(0deg)' }, { transform: 'translateZ(var(--d)) rotateX(-128deg)' }], { duration: 850, delay: 260 * i, easing: 'cubic-bezier(.3,.1,.2,1)' })));
       for (const t of trayItems) t.B.el.style.visibility = '';
       // 3. the bodies lift out of the tray
-      await Promise.all(trayItems.map(t => run(t.B.el, [{ transform: `translateZ(0) scale(${t.f})` }, { transform: `translateZ(${depth * 2.2}px) scale(${t.f * 1.05})` }], { duration: 600 })));
+      await Promise.all(trayItems.map(t => run(t.B.el, [{ transform: `translateZ(0) scale(${t.f})` }, { transform: `translateZ(${t.d.depth * 2.2}px) scale(${t.f * 1.05})` }], { duration: 600 })));
       if (!st.isConnected) return;
       // 4. they come out into the room: the timeline and the box fade, the desk shows behind, the bodies fly to their places
       const starts = trayItems.map(t => { const q = t.B.el.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, s: t.f * 1.05 }; });

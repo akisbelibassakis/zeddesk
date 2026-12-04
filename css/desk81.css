@@ -142,7 +142,7 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 .uflying { position: fixed; z-index: 31; pointer-events: none; }
 .unbox.ustage { z-index: 31; }
 .unbox .ubody { backface-visibility: visible; }
-.unbox .ulabel { position: absolute; right: 6%; top: 8%; font: bold 11px Georgia, serif; letter-spacing: 1px; color: #bdbdc3; }
+.unbox .ulabel { white-space: nowrap; position: absolute; right: 6%; top: 8%; font: bold 11px Georgia, serif; letter-spacing: 1px; color: #bdbdc3; }
 
 /* the ZX80 on the same desk: its own machine and manual; no RAM pack, no printer */
 #desk81 .zx80m, #desk81 .manual80 { display: none; }

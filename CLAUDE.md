@@ -52,7 +52,7 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
   ZX81 = flat high back sloping to the keyboard, Spectrums = wedges; +2/+3/ZX80/ZX81 heights are estimates from photos) with the desk picture (a clone, ids kept)
   as its top face and its reset button; it stays hidden until the lid is open; sizes are fitted so it is wholly in the window on phones; at the end the real desk takes over under a 0.26 s melt; it lifts out of the tray, turns, flies and lands with its top flat to you. Microdrive machine:
   the Interface 1 is a long low slab (26 mm), the Microdrive a tall block (48/36 mm), the 48K sits ON the Interface 1 (lifts, slab slides in, comes down),
-  the Microdrive lands a hand away and slides in on its ribbon. Both go into one box tray (the shelf has one stacked box).
+  the Microdrive lands a hand away and slides in on its ribbon. The shelf has one stacked box; it splits into the two boxes (Interface 1 275 x 176 mm, Microdrive 175 x 140 mm) that open one after the other, each with its own body in its tray.
 
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests.
