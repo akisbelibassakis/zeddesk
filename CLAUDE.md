@@ -58,6 +58,12 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
   that time (`GAPS` in timeline.js; instead of the C5 / Amstrad text). Box pictures (not +2, +3, QL) are the desk's own machine pictures (`boxart/*.png`, screenshots of the desk
   at 2x, placed in the box art's perspective in art81.js). Unboxing: bodies stay `display:none` until the lids are fully open (180 degrees); two boxes for the Microdrive machine.
 
+- Unboxing box (owner-approved from mocks, js/timeline.js + css/desk81.css): the lid opens up and back on its rear hinge and STOPS AT 110 degrees (2 s, slow start), the camera
+  (`perspective-origin: 50% -300px`) is high so the lid never shows edge-on; the machine rests in raised polystyrene (grain, as tall as the machine all round, pockets follow the
+  machine's parts, half-circle finger notches each side, no accessories) and is uncovered as the lid rises, then lifts out and flies to its desk. Machines use 70% x 64% of the box.
+  OPEN POINTS (next session): check all machines + phone upright/sideways + the Microdrive pair (left edge of the Microdrive box looked cut), +2/+3/Spectrum+/128 bodies and
+  foam are still simple; real 3D models (Sketchfab/MakerWorld) were NOT used (no libraries allowed).
+
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests.
 - ZX80/ZX81 programs in the user's own libraries (folders and zips).

@@ -277,11 +277,39 @@ const Timeline = (() => {
     // the bodies in their trays, scaled to fit, lying flat; out of sight until the lid is open (they stand higher than the closed lid)
     const trayItems = [];
     for (const [i, q] of (isIF ? [IF, MD] : [B]).entries()) {
-      const d0 = defs[i], f = Math.min(d0.bw * .84 / q.w, d0.bh * .8 / q.d), wrap = document.createElement('div');
+      const d0 = defs[i], f = Math.min(d0.bw * .7 / q.w, d0.bh * .64 / q.d);   // never the whole box: foam is left all round
+      const wrap = document.createElement('div');
       wrap.style.cssText = 'position:absolute;left:50%;top:50%;transform-style:preserve-3d';
+      // the protective foam: a block round the machine, a pocket in its shape; it stands up round the back and the sides, lower in front
+      // (so the machine can be seen from the front)
+      const foam = document.createElement('div'), gap = 4, FOAM = '#f1efe8', SIDE = ['#dedbd1', '#cfccc1'];
+      foam.style.cssText = 'position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d';
+      const hm = Math.max(...q.parts.map(p => Math.max(...p.prof.map(r => r[1])))) * q.k * f, tw = d0.bw * .86, th = d0.bh * .86, mx = q.w * f / 2 + gap, my = q.d * f / 2 + gap;
+      const face = (css, bg) => { const e = document.createElement('div'); e.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;background:' + bg + ';' + css; foam.appendChild(e); };
+      const slab = (l, t, w, h, H, front, left, right) => {   // a block of foam: its top, and the faces that look towards you and the machine
+        face(`left:${l}px;top:${t}px;width:${w}px;height:${h}px;transform:translateZ(${H}px);border-radius:3px`, `radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.3px) 0 0/5px 5px,${FOAM}`);
+        if (front) face(`left:${l}px;top:${t + h}px;width:${w}px;height:${H}px;transform-origin:50% 0;transform:translateZ(${H}px) rotateX(-90deg)`, `linear-gradient(${SIDE[0]},${SIDE[1]})`);
+        if (left) face(`width:${h}px;height:${H}px;transform:matrix3d(0,1,0,0, 0,0,-1,0, -1,0,0,0, ${l},${t},${H},1)`, SIDE[1]);
+        if (right) face(`width:${h}px;height:${H}px;transform:matrix3d(0,1,0,0, 0,0,-1,0, -1,0,0,0, ${l + w},${t},${H},1)`, SIDE[1]);
+      };
+      slab(-tw / 2, -th / 2, tw / 2 - mx, th, hm * 1.08, true, false, true);               // left of the machine
+      slab(mx, -th / 2, tw / 2 - mx, th, hm * 1.08, true, true, false);                    // right of it
+      slab(-mx, -th / 2, 2 * mx, th / 2 - my, hm * 1.08, true, false, false);              // behind it
+      slab(-mx, my, 2 * mx, th / 2 - my, hm * 1.08, true, false, false);                    // in front of it, as tall
+      // a round finger notch cut into the foam at each side of the machine, to take hold of it
+      const nr = Math.min(q.d * f * .17, 28), hole = (x, side) => face(`left:${x - nr}px;top:${-nr}px;width:${2 * nr}px;height:${2 * nr}px;border-radius:50%;clip-path:inset(0 ${side < 0 ? 50 : 0}% 0 ${side < 0 ? 0 : 50}%);transform:translateZ(${hm * 1.08 + .6}px);box-shadow:inset 0 4px 9px rgba(0,0,0,.55)`, 'radial-gradient(circle at 50% 35%,#b9b6ab,#8d8a7f)');
+      hole(-mx, -1); hole(mx, 1);   // half circles, cut into the foam only (the centre is on the machine's edge)
+      // the pocket follows the machine: beside each part narrower than the whole, a ledge of foam up to part of its height
+      for (const p of q.parts) {
+        const ph = Math.max(...p.prof.map(r => r[1])) * q.k * f * .85, y0 = (p.y0 * q.d - q.d / 2) * f - gap, y1 = (p.y1 * q.d - q.d / 2) * f + gap;
+        const xl = (p.x0 * q.w - q.w / 2) * f - gap, xr = (p.x1 * q.w - q.w / 2) * f + gap;
+        if (xl + mx > 3) slab(-mx, y0, xl + mx, y1 - y0, ph, false, false, true);
+        if (mx - xr > 3) slab(xr, y0, mx - xr, y1 - y0, ph, false, true, false);
+      }
+      d0.tray.appendChild(foam);
+      wrap.style.transform = 'translateZ(1px)';
       q.el.style.transform = `scale(${f})`; wrap.appendChild(q.el); d0.tray.appendChild(wrap); trayItems.push({ B: q, f, wrap, d: d0 });
     }
-    for (const t of trayItems) t.wrap.style.display = 'none';   // until the lid is lifted well clear (the lid's big flat face sorts badly with the body while it is nearly closed)
     // the box is as deep as its computer is high (and a little more), so the closed lid covers it and the open lid shows it
     for (const t of trayItems) {
       const hmax = Math.max(...t.B.parts.map(p => Math.max(...p.prof.map(q => q[1])))) * t.B.k * t.f;
@@ -309,10 +337,9 @@ const Timeline = (() => {
     const inView = (Q, s, x, y, rz = 30) => { const a = rz * Math.PI / 180, hw = s * (Q.w * Math.cos(a) + Q.d * Math.sin(a)) / 2 + 8, hh = s * (Q.w * Math.sin(a) + Q.d * Math.cos(a)) / 2 + 8; return [Math.min(Math.max(x, hw), W - hw), Math.min(Math.max(y, hh), H - hh)]; };
     (async () => {
       // 1. off the shelf, to the middle, tipping back onto the table
-      await Promise.all(defs.map(q => run(q.box, [{ transform: q.fromShelf + ' rotateX(0deg)' }, { offset: .55, transform: 'translate(0,-4%) scale(1.04) rotateX(8deg)' }, { transform: 'translate(0,4%) scale(1) rotateX(52deg)' }], { duration: 1100 })));
+      await Promise.all(defs.map(q => run(q.box, [{ transform: q.fromShelf + ' rotateX(0deg)' }, { offset: .55, transform: 'translate(0,-4%) scale(1.04) rotateX(8deg)' }, { transform: 'translate(0,4%) scale(1) rotateX(45deg)' }], { duration: 1100 })));
       // 2. the lids swing open on their back edges, right back (180 degrees; the Interface 1's first); what is in a tray shows as its lid comes clear
-      for (const [i, t] of trayItems.entries()) setTimeout(() => { if (st.isConnected) { t.wrap.style.display = ''; t.wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 }); } }, 260 * i + 330);
-      await Promise.all(defs.map((q, i) => run(q.lid, [{ transform: 'translateZ(var(--d)) rotateX(0deg)' }, { transform: 'translateZ(var(--d)) rotateX(-180deg)' }], { duration: 950, delay: 260 * i, easing: 'cubic-bezier(.3,.1,.2,1)' })));
+      await Promise.all(defs.map((q, i) => run(q.lid, [{ transform: 'translateZ(calc(var(--d) + 3px)) rotateX(0deg)' }, { transform: 'translateZ(calc(var(--d) + 3px)) rotateX(110deg)' }], { duration: 2000, delay: 300 * i, easing: 'cubic-bezier(.45,.05,.35,1)' })));
       // 3. the bodies lift out of the tray
       await Promise.all(trayItems.map(t => run(t.B.el, [{ transform: `translateZ(0) scale(${t.f})` }, { transform: `translateZ(${t.d.depth * 2.2}px) scale(${t.f * 1.05})` }], { duration: 600 })));
       if (!st.isConnected) return;
