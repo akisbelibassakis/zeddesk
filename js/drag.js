@@ -146,7 +146,8 @@ const Drag = (() => {
       if (onCtl && e.pointerType === 'mouse') return;
       st = { id: e.pointerId, it, its, x0: e.clientX, y0: e.clientY, box: b, go: false, touch: e.pointerType !== 'mouse', onCtl,
         start: it.els.map(el => [px(el, 'left'), px(el, 'top')]), others: null, tgt: null, plan: null, want: null };
-      if (st.touch && onCtl) st.timer = setTimeout(() => { if (st && !st.go) lift(); }, 450);   // a long press picks it up, keys and all
+      // a long press picks it up, keys and all; not on a SHIFT key, which a finger holds down while the other hand types
+      if (st.touch && onCtl && !e.target.closest('.k81[data-k="CAPS"], .key.shift')) st.timer = setTimeout(() => { if (st && !st.go) lift(); }, 450);
     }
     function lift() {
       st.go = true; st.others = st.its.filter(i => i !== st.it).map(i => ({ it: i, box: boxOf(i) })).filter(o => o.box);

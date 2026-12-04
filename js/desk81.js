@@ -72,25 +72,41 @@ const Desk81 = (() => {
   function topShelf() { sizeShelf(top, top.offsetHeight || 70); }
   addEventListener('resize', topShelf);
 
-  // ---- the keyboard: a press on a key presses it on the ZX81; SHIFT clicked on its own stays down for the next key ----
+  // ---- the keyboard: a press on a key presses it on the ZX81 ----
+  // SHIFT works two ways, as a finger does on a real keyboard: held (a finger stays on it while others press keys: it stays down
+  // for every key until the finger lifts), or tapped on its own (a short touch with no key pressed meanwhile): it stays down for the next key
   let shiftLatched = false;
   const held = new Map(); // pointerId -> key name
+  const shiftFingers = new Map(); // pointerId -> { t: when it went down, used: a key was pressed meanwhile }
+  const unlatch = () => { if (shiftLatched) { shiftLatched = false; virtualKey('CAPS', false); } };
   el.addEventListener('pointerdown', e => {
     const k = e.target.closest('.k81');
     if (!k) return;
     e.preventDefault();
     const name = k.dataset.k;
-    if (name === 'CAPS') { shiftLatched = !shiftLatched; virtualKey('CAPS', shiftLatched); return; }
+    if (name === 'CAPS') {
+      if (shiftLatched) { unlatch(); return; } // a tap on a shift that is down lets it go
+      shiftFingers.set(e.pointerId, { t: performance.now(), used: false });
+      virtualKey('CAPS', true);
+      return;
+    }
+    for (const f of shiftFingers.values()) f.used = true;
     held.set(e.pointerId, name);
     if (name === 'ENTER') setTimeout(() => { enterCheck81 = zx81.frames + 20; }, 0);
     virtualKey(name, true);
   });
   const release = e => {
+    const f = shiftFingers.get(e.pointerId);
+    if (f) { // the finger on SHIFT lifts: a quick tap on its own keeps it down for the next key, otherwise it was held like a key
+      shiftFingers.delete(e.pointerId);
+      if (!f.used && performance.now() - f.t < 600 && e.type === 'pointerup') shiftLatched = true; else virtualKey('CAPS', false);
+      return;
+    }
     const name = held.get(e.pointerId);
     if (!name) return;
     held.delete(e.pointerId);
     virtualKey(name, false);
-    if (shiftLatched) { shiftLatched = false; virtualKey('CAPS', false); }
+    unlatch(); // the next key after a tapped SHIFT is done: it lets go
   };
   addEventListener('pointerup', release);
   addEventListener('pointercancel', release);
