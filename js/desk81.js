@@ -78,7 +78,11 @@ const Desk81 = (() => {
   let shiftLatched = false;
   const held = new Map(); // pointerId -> key name
   const shiftFingers = new Map(); // pointerId -> { t: when it went down, used: a key was pressed meanwhile }
-  const unlatch = () => { if (shiftLatched) { shiftLatched = false; virtualKey('CAPS', false); } };
+  // the key shows dark while it is down; the frame loop (Desk81.sync) does that too, but it stops while the catalogue is on the screen
+  const markKey = (name, on) => { for (const r of el.querySelectorAll('.k81[data-k="' + name + '"]')) r.classList.toggle('down', on); };
+  const unlatch = () => { if (shiftLatched) { shiftLatched = false; virtualKey('CAPS', false); markKey('CAPS', false); } };
+  // in a menu on the screen (the catalogue) SHIFT stays down while the list is moved through or deleted from (SHIFT + 5-8, 0)
+  const navigating = name => typeof screenMenu !== 'undefined' && screenMenu && '56780'.includes(name) && name.length === 1;
   el.addEventListener('pointerdown', e => {
     const k = e.target.closest('.k81');
     if (!k) return;
@@ -87,11 +91,11 @@ const Desk81 = (() => {
     if (name === 'CAPS') {
       if (shiftLatched) { unlatch(); return; } // a tap on a shift that is down lets it go
       shiftFingers.set(e.pointerId, { t: performance.now(), used: false });
-      virtualKey('CAPS', true);
+      virtualKey('CAPS', true); markKey('CAPS', true);
       return;
     }
     for (const f of shiftFingers.values()) f.used = true;
-    held.set(e.pointerId, name);
+    held.set(e.pointerId, name); markKey(name, true);
     if (name === 'ENTER') setTimeout(() => { enterCheck81 = zx81.frames + 20; }, 0);
     virtualKey(name, true);
   });
@@ -99,14 +103,14 @@ const Desk81 = (() => {
     const f = shiftFingers.get(e.pointerId);
     if (f) { // the finger on SHIFT lifts: a quick tap on its own keeps it down for the next key, otherwise it was held like a key
       shiftFingers.delete(e.pointerId);
-      if (!f.used && performance.now() - f.t < 600 && e.type === 'pointerup') shiftLatched = true; else virtualKey('CAPS', false);
+      if (!f.used && performance.now() - f.t < 600 && e.type === 'pointerup') shiftLatched = true; else { virtualKey('CAPS', false); markKey('CAPS', false); }
       return;
     }
     const name = held.get(e.pointerId);
     if (!name) return;
     held.delete(e.pointerId);
-    virtualKey(name, false);
-    unlatch(); // the next key after a tapped SHIFT is done: it lets go
+    virtualKey(name, false); markKey(name, false);
+    if (!(shiftLatched && navigating(name))) unlatch(); // the next key after a tapped SHIFT is done: it lets go (in the catalogue not while moving through the list)
   };
   addEventListener('pointerup', release);
   addEventListener('pointercancel', release);

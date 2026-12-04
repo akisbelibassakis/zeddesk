@@ -108,7 +108,12 @@ function screenMenuSpectrumKey(name, down) {
   const caps = menuCaps || (typeof latched !== 'undefined' && latched.has('CAPS'));
   const capsKeys = { 1: 'EDIT', 5: 'LEFT', 6: 'DOWN', 7: 'UP', 8: 'RIGHT', 0: 'DELETE', SPACE: 'BREAK' };
   const named = { ENTER: 'ENTER', DELETE: 'DELETE', BREAK: 'BREAK', EDIT: 'EDIT', UP: 'UP', DOWN: 'DOWN', LEFT: 'LEFT', RIGHT: 'RIGHT', SPACE: 'CHAR: ' };
+  // the ZX81's and ZX80's SHIFT signs, so every character printed on the keys can be typed into the search
+  const SIGNS81 = { Q: '"', U: '$', I: '(', O: ')', P: '"', J: '-', K: '+', L: '=', Z: ':', X: ';', C: '?', V: '/', B: '*', N: '<', M: '>' };
+  const SIGNS80 = { Y: '"', U: '$', I: '(', O: ')', P: '*', J: '-', K: '+', L: '=', Z: ':', X: ';', C: '?', V: '/', N: '<', M: '>' };
+  const signs = typeof on81 === 'function' && on81() ? (typeof on80 === 'function' && on80() ? SIGNS80 : SIGNS81) : null;
   if (caps && capsKeys[name]) menuKey(capsKeys[name]);
+  else if (caps && signs && signs[name]) menuKey('CHAR:' + signs[name]);
   else if (named[name]) menuKey(named[name]);
   else if (/^[A-Z0-9]$/.test(name)) menuKey('CHAR:' + name.toLowerCase());
   return true;
