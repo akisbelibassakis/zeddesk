@@ -96,6 +96,12 @@ function buildKeyboard() {
   }
 }
 
+function unlatchBoth() { // both shifts latched (Extended mode asked for): let go of them
+  if (!(latched.has('CAPS') && latched.has('SYM'))) return;
+  for (const s of ['CAPS', 'SYM']) { latched.delete(s); virtualKey(s, false); }
+  document.querySelectorAll('.latched').forEach(k => k.classList.toggle('latched', false));
+}
+
 function attachKey(el, name, isShift) {
   let down = false;
   const press = e => {
@@ -106,6 +112,9 @@ function attachKey(el, name, isShift) {
       if (latched.has(name)) { latched.delete(name); virtualKey(name, false); }
       else { latched.add(name); virtualKey(name, true); }
       el.classList.toggle('latched', latched.has(name));
+      // CAPS SHIFT + SYMBOL SHIFT together is the Extended mode key: the ROM sees both held and switches mode, and a real finger then lets go
+      // (with both shifts still down the next key would be ignored: the ROM reads at most two keys at a time), so let go for the user
+      if (latched.has('CAPS') && latched.has('SYM')) setTimeout(unlatchBoth, 250);
       return;
     }
     down = true;

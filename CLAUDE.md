@@ -72,6 +72,8 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - Manuals (retro.js): open on the Quick guide (not the last page); two index tabs (cream "? Quick guide", tan "≡ Contents") above the chapter tabs, in every book; search box above the book (`.bsbox`; phone upright: left of the close
   button; short phone sideways: behind a magnifier button) searches `allPages()` = the current machine's booklet only, lists "Chapter N - Title · page", click = turn + yellow `<mark>`s (cleared on repagination/close).
 
+- On-screen shifts latch (retro.js attachKey); both latched = Extended mode key: the ROM switches mode, then both are released after 250 ms (`unlatchBoth`), because with two shifts down the ROM ignores the next key.
+
 ## Left for 2.0
 - README: ZX80/ZX81, ROM credits, new files, tests (partly done: opening screen and manuals added).
 - Icon and og image in the Rainbow Desk look; the logos on the desk machines themselves (index.html inline SVG, 10 copies of the old logo) could take the new flat logo too (owner asked only for the boxes).
