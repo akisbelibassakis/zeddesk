@@ -166,7 +166,7 @@ const Timeline = (() => {
     sh.style.cssText = `position:absolute;left:${-w / 2}px;top:${-d / 2}px;width:${w}px;height:${d}px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 70%)`;
     const zr = zref * k;
     let ground = -zr;
-    return { el, sh, w, d, k, zr,
+    return { el, sh, w, d, k, zr, parts,
       setGround(g) { ground = g; },
       // where it stands with its top (seen from above) as the desk's own picture, at the desk's place (cx, cy)
       rest(cx, cy) { return { x: cx, y: cy, z: -zr, rx: 0, rz: 0, s: 1 }; },
@@ -281,7 +281,12 @@ const Timeline = (() => {
       wrap.style.cssText = 'position:absolute;left:50%;top:50%;transform-style:preserve-3d';
       q.el.style.transform = `scale(${f})`; wrap.appendChild(q.el); d0.tray.appendChild(wrap); trayItems.push({ B: q, f, wrap, d: d0 });
     }
-    for (const t of trayItems) t.wrap.style.display = 'none';
+    for (const t of trayItems) t.wrap.style.display = 'none';   // until the lid is lifted well clear (the lid's big flat face sorts badly with the body while it is nearly closed)
+    // the box is as deep as its computer is high (and a little more), so the closed lid covers it and the open lid shows it
+    for (const t of trayItems) {
+      const hmax = Math.max(...t.B.parts.map(p => Math.max(...p.prof.map(q => q[1])))) * t.B.k * t.f;
+      t.d.depth = Math.max(t.d.depth, hmax * 1.3 + 6); t.d.box.style.setProperty('--d', t.d.depth + 'px');
+    }
     for (const q of defs) q.fromShelf = `translate(${q.from.left + q.from.width / 2 - q.x - q.bw / 2}px, ${q.from.top + q.from.height / 2 - q.y - q.bh / 2}px) scale(${q.from.width / q.bw})`;
     const steps = []; let raf = 0;
     const run = (node, frames, opts) => { const a = node.animate(frames, Object.assign({ fill: 'forwards', easing: 'cubic-bezier(.45,0,.25,1)' }, opts)); steps.push(a); return a.finished; };
@@ -305,9 +310,9 @@ const Timeline = (() => {
     (async () => {
       // 1. off the shelf, to the middle, tipping back onto the table
       await Promise.all(defs.map(q => run(q.box, [{ transform: q.fromShelf + ' rotateX(0deg)' }, { offset: .55, transform: 'translate(0,-4%) scale(1.04) rotateX(8deg)' }, { transform: 'translate(0,4%) scale(1) rotateX(52deg)' }], { duration: 1100 })));
-      // 2. the lids swing open on their back edges, right back (180 degrees; the Interface 1's first); only then does what is in a tray show
+      // 2. the lids swing open on their back edges, right back (180 degrees; the Interface 1's first); what is in a tray shows as its lid comes clear
+      for (const [i, t] of trayItems.entries()) setTimeout(() => { if (st.isConnected) { t.wrap.style.display = ''; t.wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 }); } }, 260 * i + 330);
       await Promise.all(defs.map((q, i) => run(q.lid, [{ transform: 'translateZ(var(--d)) rotateX(0deg)' }, { transform: 'translateZ(var(--d)) rotateX(-180deg)' }], { duration: 950, delay: 260 * i, easing: 'cubic-bezier(.3,.1,.2,1)' })));
-      for (const t of trayItems) { t.wrap.style.display = ''; t.wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 }); }
       // 3. the bodies lift out of the tray
       await Promise.all(trayItems.map(t => run(t.B.el, [{ transform: `translateZ(0) scale(${t.f})` }, { transform: `translateZ(${t.d.depth * 2.2}px) scale(${t.f * 1.05})` }], { duration: 600 })));
       if (!st.isConnected) return;

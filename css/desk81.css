@@ -138,10 +138,10 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 .unbox .umach > *, .uflying > * { pointer-events: none; }
 .umach.z81 svg, .uflying.z81 svg { display: block; width: 100%; height: auto; }
 .unbox .uwall { background: var(--wall); filter: brightness(.8); }
-.unbox .uwall.n { left: 0; top: 0; width: 100%; height: var(--d); transform-origin: top; transform: rotateX(-90deg); }
-.unbox .uwall.s { left: 0; bottom: 0; width: 100%; height: var(--d); transform-origin: bottom; transform: rotateX(90deg); filter: brightness(1.05); }
-.unbox .uwall.w { left: 0; top: 0; width: var(--d); height: 100%; transform-origin: left; transform: rotateY(90deg); filter: brightness(.65); }
-.unbox .uwall.e { right: 0; top: 0; width: var(--d); height: 100%; transform-origin: right; transform: rotateY(-90deg); filter: brightness(.65); }
+.unbox .uwall.n { left: 0; top: 0; width: 100%; height: var(--d); transform-origin: top; transform: rotateX(90deg); }
+.unbox .uwall.s { left: 0; bottom: 0; width: 100%; height: var(--d); transform-origin: bottom; transform: rotateX(-90deg); filter: brightness(1.05); }
+.unbox .uwall.w { left: 0; top: 0; width: var(--d); height: 100%; transform-origin: left; transform: rotateY(-90deg); filter: brightness(.65); }
+.unbox .uwall.e { right: 0; top: 0; width: var(--d); height: 100%; transform-origin: right; transform: rotateY(90deg); filter: brightness(.65); }
 .unbox .ulid { inset: 0; transform-origin: 50% 0; transform: translateZ(var(--d)); }
 .unbox .ulid > div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .unbox .ufront { transform: translateZ(.5px); }
