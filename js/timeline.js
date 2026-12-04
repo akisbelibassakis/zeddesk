@@ -90,58 +90,74 @@ const Timeline = (() => {
   const WALL = { zx80: '#dfe4ea', zx81: '#17181c', spec48: '#151515', md: '#141414', plus: '#121212', 128: '#c91b18', plus2: '#101010', plus3: '#101010' };
   const machineEl = m => m === 'zx81' ? document.querySelector('#desk81 .zx81') : m === 'zx80' ? document.querySelector('#desk81 .zx80m')
     : document.getElementById(m === 'plus' || m === '128' ? 'spectrumPlus' : m === 'plus2' || m === 'plus3' ? 'spectrumPlus2' : 'spectrum48');
-  // real sizes in mm: [width, height at the back, height at the front] (the case's footprint comes from the picture's own shape).
-  // The +2, +3, ZX80 and ZX81 heights are estimates.
-  const BODY = { zx80: [218, 45, 28], zx81: [167, 40, 24], 48: [233, 30, 14], plus: [319, 38, 20], 128: [344, 41, 22], plus2: [439, 70, 40], plus3: [440, 50, 28], if1: [233, 30, 14] };
+  // real sizes in mm. A shape is a list of parts: x0..x1 across and y0..y1 from back to front (fractions of the picture), `base`
+  // the height of its underside, `prof` the height of its top at points [y, height] along its depth. The footprint's depth comes
+  // from the picture's own shape. The +2, +3, ZX80 and ZX81 heights are estimates (the ZX80 and ZX81 from photos).
+  const wedge = (hb, hf) => [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, hb], [1, hf]] }];
+  const BODY = {
+    // a thin plate (the keyboard) with the case raised on its back half, not so wide as the plate
+    zx80: [218, [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, 11], [1, 9]] }, { x0: .17, x1: .86, y0: 0, y1: .52, base: 11, prof: [[0, 44], [.3, 44], [.52, 24]] }], 11],
+    // flat and high at the back (the sockets), sloping down to the keyboard
+    zx81: [167, [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, 27], [.22, 27], [.66, 13], [1, 11]] }], 13],
+    48: [233, wedge(30, 14), 22], plus: [319, wedge(38, 20), 29], 128: [344, wedge(41, 22), 31], plus2: [439, wedge(70, 40), 55], plus3: [440, wedge(50, 28), 39],
+  };
   const IF1_MM = 26, MD_BACK = 48, MD_FRONT = 36;   // the Interface 1's height, the Microdrive's heights (mm)
   const SIDES = { zx80: ['#eef0f2', '#d2d5da', '#c3c7cd'], plus2: ['#4a4b4f', '#2c2d30', '#38393c'] }, DARK = ['#2a2a2d', '#0c0c0d', '#232326'];
   const reset = () => document.getElementById('btnReset');
-  const sizeOf = e => ({ w: e.offsetWidth, h: e.offsetHeight });
-  // a copy of a thing on the desk, at its size there, in a wrapper carrying the sizes its CSS needs
+  // a copy of a thing on the desk, at its size there, in a wrapper carrying the sizes its CSS needs (ids stay: pictures refer to them)
   function copyOf(target) {
     const wrap = document.createElement('div'), from = target.parentElement, cs = getComputedStyle(from);
     wrap.className = target.closest('#desk81') ? 'umach z81' : 'umach ' + from.className;
     for (const v of ['--p', '--q', '--P', '--W', '--cq']) { const x = cs.getPropertyValue(v); if (x) wrap.style.setProperty(v, x); }
     const c = target.cloneNode(true);
     c.removeAttribute('id'); c.hidden = false;
-    for (const e of c.querySelectorAll('[id]')) e.removeAttribute('id');
     Object.assign(c.style, { position: 'static', left: '', top: '', margin: 0, width: target.offsetWidth + 'px', height: target.offsetHeight + 'px', visibility: 'visible' });
     Object.assign(wrap.style, { width: target.offsetWidth + 'px', height: target.offsetHeight + 'px', position: 'absolute', left: 0, top: 0, transform: 'none' });
     wrap.appendChild(c);
     return wrap;
   }
-  // a body: footprint w x d px (centred on its own origin), back height hb, front height hf (px), the top face showing `face`
-  // (a node w x d px) stretched along the slope; `rb` = the reset button on its left side [x, y, w, h] in footprint px
-  function makeBody({ w, d, hb, hf, face, shade, rb, label }) {
-    const L = Math.hypot(d, hb - hf), th = Math.asin((hb - hf) / L), mid = (hb + hf) / 2;
+  // a body of footprint w x d px (centred on its own origin), made of the parts of `parts` (heights in mm, k px per mm); tex() gives a
+  // new node w x d showing the picture of the thing seen from above (a part's own `node()` can give another); rb: the reset button on
+  // its left side [x, y, w, h]; zref: the height (mm) whose level is the desk's picture plane when it has landed
+  function makeBody({ w, d, k, parts, tex, shade, rb, zref }) {
     const el = document.createElement('div');
     el.className = 'ubody';
     el.style.cssText = `position:absolute;left:${-w / 2}px;top:${-d / 2}px;width:${w}px;height:${d}px;transform-style:preserve-3d`;
-    const side = x => `transform-origin:0 0;transform:matrix3d(0,1,0,0, 0,0,-1,0, -1,0,0,0, ${x},0,${hb},1);clip-path:polygon(0 0,100% ${hb - hf}px,100% 100%,0 100%)`;
-    el.innerHTML = `<div style="position:absolute;inset:0;background:#0b0b0c"></div>
-      <div class="utop" style="position:absolute;left:0;top:${d - L}px;width:${w}px;height:${L}px;overflow:hidden;transform-origin:50% 100%;transform:translateZ(${hf}px) rotateX(${-th}rad);border-radius:3px"><div style="width:${w}px;height:${d}px;transform-origin:0 0;transform:scale(1,${L / d});position:relative"></div></div>
-      <div style="position:absolute;left:0;top:${d}px;width:${w}px;height:${hf}px;transform-origin:50% 0;transform:translateZ(${hf}px) rotateX(-90deg);background:linear-gradient(${shade[0]},${shade[1]});border-top:1px solid rgba(255,255,255,.25)"></div>
-      <div style="position:absolute;left:0;top:0;width:${w}px;height:${hb}px;transform-origin:50% 0;transform:rotateX(90deg);background:${shade[1]}"></div>
-      <div style="position:absolute;left:0;top:0;width:${d}px;height:${hb}px;${side(0)};background:linear-gradient(${shade[2]},${shade[1]})"></div>
-      <div style="position:absolute;left:0;top:0;width:${d}px;height:${hb}px;${side(w)};background:linear-gradient(${shade[2]},${shade[1]})"></div>`;
-    el.querySelector('.utop > div').appendChild(face);
-    if (label) { const t = document.createElement('div'); t.className = 'ulabel'; t.textContent = label; el.querySelector('.utop > div').appendChild(t); }
-    if (rb) {
-      const b = document.createElement('div');
-      b.style.cssText = `position:absolute;left:${rb[0]}px;top:${rb[1]}px;width:${rb[2]}px;height:${rb[3]}px;border-radius:2px;background:linear-gradient(90deg,#4a4a4f,#202023);box-shadow:0 0 2px rgba(0,0,0,.6);transform:translateZ(${hf * .45}px)`;
-      el.appendChild(b);
+    const add = (css, child) => { const e = document.createElement('div'); e.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;' + css; if (child) e.appendChild(child); el.appendChild(e); return e; };
+    add(`width:${w}px;height:${d}px;background:#0b0b0c`);
+    for (const p of parts) {
+      const X0 = p.x0 * w, X1 = p.x1 * w, W = X1 - X0, Y0 = p.y0 * d, Y1 = p.y1 * d, base = p.base * k, prof = p.prof.map(([y, h]) => [y * d, h * k]);
+      const hmax = Math.max(...prof.map(q => q[1])), wall = `linear-gradient(${shade[2]},${shade[1]})`;
+      for (let i = 1; i < prof.length; i++) {   // the top, a sloping face for each stretch of the profile
+        const [ya, ha] = prof[i - 1], [yb, hb] = prof[i], dy = yb - ya, dh = hb - ha, L = Math.hypot(dy, dh);
+        const f = add(`width:${W}px;height:${L}px;overflow:hidden;transform:matrix3d(1,0,0,0, 0,${dy / L},${dh / L},0, 0,${-dh / L},${dy / L},0, ${X0},${ya},${ha},1)`);
+        const node = p.node ? p.node(W, L) : null;
+        if (node) { f.style.background = 'linear-gradient(#2c2c30,#18181b)'; f.appendChild(node); }
+        else {
+          const inner = document.createElement('div');
+          inner.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${d}px;transform-origin:0 0;transform:scale(1,${L / dy}) translate(${-X0}px,${-ya}px)`;
+          inner.appendChild(tex()); f.appendChild(inner);
+        }
+      }
+      const poly = prof.map(q => `${q[0] - Y0}px ${hmax - q[1]}px`).concat([`${Y1 - Y0}px ${hmax - base}px`, `0 ${hmax - base}px`]).join(',');
+      for (const x of [X0, X1]) add(`width:${Y1 - Y0}px;height:${hmax - base}px;transform:matrix3d(0,1,0,0, 0,0,-1,0, -1,0,0,0, ${x},${Y0},${hmax},1);clip-path:polygon(${poly});background:${wall}`);
+      const h0 = prof[0][1] - base, h1 = prof[prof.length - 1][1] - base;
+      if (h0 > .5) add(`left:${X0}px;top:${Y0}px;width:${W}px;height:${h0}px;transform-origin:50% 0;transform:translateZ(${base}px) rotateX(90deg);background:${shade[1]}`);
+      if (h1 > .5) add(`left:${X0}px;top:${Y1}px;width:${W}px;height:${h1}px;transform-origin:50% 0;transform:translateZ(${prof[prof.length - 1][1]}px) rotateX(-90deg);background:linear-gradient(${shade[0]},${shade[1]});border-top:1px solid rgba(255,255,255,.25)`);
     }
+    if (rb) add(`left:${rb[0]}px;top:${rb[1]}px;width:${rb[2]}px;height:${rb[3]}px;border-radius:2px;background:linear-gradient(90deg,#4a4a4f,#202023);box-shadow:0 0 2px rgba(0,0,0,.6);transform:translateZ(${Math.min(...parts[0].prof.map(q => q[1])) * k * .5}px)`);
     const sh = document.createElement('div');
     sh.className = 'ushade';
     sh.style.cssText = `position:absolute;left:${-w / 2}px;top:${-d / 2}px;width:${w}px;height:${d}px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 70%)`;
-    let ground = 0;
-    return { el, sh, th, mid, w, d, hb, hf,
+    const zr = zref * k;
+    let ground = -zr;
+    return { el, sh, w, d, k, zr,
       setGround(g) { ground = g; },
-      // where the body stands when it is flat on the desk with its top facing you at the desk's own place (cx, cy)
-      rest(cx, cy, lift = 0) { return { x: cx, y: cy + mid * Math.sin(th), z: -mid * Math.cos(th) + lift, rx: th * 180 / Math.PI, rz: 0, s: 1 }; },
+      // where it stands with its top (seen from above) as the desk's own picture, at the desk's place (cx, cy)
+      rest(cx, cy) { return { x: cx, y: cy, z: -zr, rx: 0, rz: 0, s: 1 }; },
       pose({ x, y, z, rx, rz, s }) {
         el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${s})`;
-        const h = Math.max(0, z - ground + mid * Math.cos(th));
+        const h = Math.max(0, z - ground + zr);
         sh.style.transform = `translate3d(${x + h * .25 + 10 * s}px,${y + h * .35 + 8 * s}px,${ground}px) rotateZ(${rz}deg) scale(${s * (1.02 + h / 900)})`;
         sh.style.opacity = Math.max(.25, .9 / (1 + h / 600)); sh.style.filter = `blur(${6 + h / 12}px)`;
       } };
@@ -156,19 +172,23 @@ const Timeline = (() => {
     }
     return keys[keys.length - 1][1];
   }
+  // the picture of a thing on the desk as the top of a body (the case starts `iy` below the picture's top, `ix` from its left)
+  const picture = (target, w, d, ix, iy) => () => {
+    const holder = document.createElement('div'), c = copyOf(target);
+    holder.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${d}px;overflow:hidden`;
+    Object.assign(c.style, { left: -ix + 'px', top: -iy + 'px' });
+    holder.appendChild(c);
+    return holder;
+  };
   // the body of one computer from its place on the desk (the real thing there, measured); band: the top part of the picture that
   // is not the case (the Interface 1's band behind the 48K)
   function bodyOf(m, target, band = 0) {
-    const [mm, hb, hf] = BODY[m], r = target.getBoundingClientRect(), z = target.closest('#desk81');
+    const [mm, parts, zref] = BODY[m], r = target.getBoundingClientRect(), z = target.closest('#desk81');
     const ins = z ? .025 : 0, ix = r.width * ins, iy = r.height * ins + band, w = r.width - 2 * ix, d = r.height - iy - r.height * ins, k = w / mm;
-    const holder = document.createElement('div');
-    holder.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${d}px;overflow:hidden`;
-    const c = copyOf(target); Object.assign(c.style, { left: -ix + 'px', top: -iy + 'px' });
-    holder.appendChild(c);
     const rs = reset(), rr = rs && rs.getBoundingClientRect();
     const rb = !z && rr && rr.width ? [rr.left - r.left - ix, rr.top - r.top - iy, rr.width, rr.height] : null;
-    const B = makeBody({ w, d, hb: hb * k, hf: hf * k, face: holder, shade: SIDES[m] || DARK, rb });
-    B.cx = r.left + r.width / 2; B.cy = r.top + iy + d / 2; B.k = k;
+    const B = makeBody({ w, d, k, parts, tex: picture(target, w, d, ix, iy), shade: SIDES[m] || DARK, rb, zref });
+    B.cx = r.left + r.width / 2; B.cy = r.top + iy + d / 2;
     return B;
   }
   let skip = null;
@@ -199,20 +219,23 @@ const Timeline = (() => {
     const stage = document.createElement('div');
     stage.className = 'unbox ustage';
     let bodies = [], B = null, SP = null, IF = null, MD = null, rib = null;
-    if (!isIF) { B = bodyOf(m, target); B.setGround(-B.mid * Math.cos(B.th)); bodies = [B]; }
+    if (!isIF) { B = bodyOf(m, target); B.setGround(-B.zr); bodies = [B]; }
     else {
       const sp = target.getBoundingClientRect(), mr = md.getBoundingClientRect(), band = (target.querySelector('.if1band') || { offsetHeight: 27 }).offsetHeight;
       SP = bodyOf('48', target, band);                       // the 48K without the Interface 1's band: the case starts below it
-      const kk = SP.k, ifd = sp.height * .86, ifw = sp.width, ifh = IF1_MM * kk;
-      const ff = document.createElement('div');
-      ff.style.cssText = `width:${ifw}px;height:${ifd}px;background:linear-gradient(#2c2c30,#18181b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)`;
-      IF = makeBody({ w: ifw, d: ifd, hb: ifh, hf: ifh, face: ff, shade: ['#2b2b2f', '#0d0d0e', '#26262a'], label: 'ZX Interface 1' });
-      const mf = document.createElement('div'); mf.style.cssText = `position:relative;width:${mr.width}px;height:${mr.height}px;overflow:hidden`; mf.appendChild(copyOf(md));
-      MD = makeBody({ w: mr.width, d: mr.height, hb: MD_BACK * kk, hf: MD_FRONT * kk, face: mf, shade: DARK });
+      const kk = SP.k, ifd = sp.height * .86, ifw = sp.width, ifm = IF1_MM, ifh = ifm * kk;
+      // the Interface 1: a long low slab, the band of its back showing as on the desk, the wedge with its name raised at the back
+      const slab = (Wd, L) => { const h = document.createElement('div'); h.style.cssText = `position:absolute;left:0;top:0;width:${Wd}px;height:${L}px;overflow:hidden`; h.appendChild(picture(target, ifw, band, 0, 0)()); h.firstChild.style.height = band + 'px'; return h; };
+      const tag = () => { const t = document.createElement('div'); t.className = 'ulabel'; t.textContent = 'ZX Interface 1'; return t; };
+      const parts = [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, ifm], [1, ifm]], node: slab },
+        { x0: .51, x1: .865, y0: -14 / ifd, y1: 26 / ifd, base: ifm, prof: [[-14 / ifd, ifm + 12], [26 / ifd, ifm + 5]], node: tag }];
+      IF = makeBody({ w: ifw, d: ifd, k: kk, parts, tex: () => document.createElement('div'), shade: ['#2b2b2f', '#0d0d0e', '#26262a'], zref: 22 });
+      const mf = picture(md, mr.width, mr.height, 0, 0);
+      MD = makeBody({ w: mr.width, d: mr.height, k: kk, parts: wedge(MD_BACK, MD_FRONT), tex: mf, shade: DARK, zref: 40 });
       MD.cx = mr.left + mr.width / 2; MD.cy = mr.top + mr.height / 2;
       IF.cx = sp.left + sp.width / 2; IF.cy = sp.top + ifd / 2;
       // the 48K stands on the Interface 1; the desk is the Interface 1's height lower
-      const G = -SP.mid * Math.cos(SP.th) - ifh;
+      const G = -SP.zr - ifh;
       for (const q of [IF, SP, MD]) q.setGround(G);
       SP.ifh = ifh; SP.G = G; SP.sp = sp;
       bodies = [IF, SP, MD];
@@ -220,12 +243,12 @@ const Timeline = (() => {
       rib.setAttribute('width', W); rib.setAttribute('height', H); rib.style.cssText = 'position:absolute;left:0;top:0;overflow:visible';
       rib.innerHTML = '<defs><pattern id="ribpl" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#1c1c1f"/><rect width="1.5" height="5" fill="#34343a"/></pattern></defs><path fill="url(#ribpl)" stroke="#0a0a0a" stroke-width="1.2"/>';
     }
-    // the bodies in the tray, scaled to fit, lying flat
+    // the bodies in the tray, scaled to fit, lying flat; out of sight until the lid is open (they stand higher than the closed lid)
     const tw = bw * .84, th = bh * .8, trayItems = [];
     if (!isIF) {
       const f = Math.min(tw / B.w, th / B.d), wrap = document.createElement('div');
       wrap.style.cssText = 'position:absolute;left:50%;top:50%;transform-style:preserve-3d';
-      B.el.style.transform = `scale(${f})`; wrap.appendChild(B.el); tray.appendChild(wrap); trayItems.push({ B, f, wrap, x: 0 });
+      B.el.style.transform = `scale(${f})`; wrap.appendChild(B.el); tray.appendChild(wrap); trayItems.push({ B, f, wrap });
     } else {
       const f = Math.min(tw * .9 / (IF.w + MD.w + 30), th / IF.d);
       for (const [q, x] of [[IF, -(MD.w + 30) / 2 * f], [MD, (IF.w + 30) / 2 * f]]) {
@@ -234,14 +257,15 @@ const Timeline = (() => {
         q.el.style.transform = `scale(${f})`; wrap.appendChild(q.el); tray.appendChild(wrap); trayItems.push({ B: q, f, wrap });
       }
     }
+    for (const t of trayItems) t.B.el.style.visibility = 'hidden';
     const fromShelf = `translate(${r.left + r.width / 2 - W / 2}px, ${r.top + r.height / 2 - H / 2}px) scale(${r.width / bw})`;
-    const steps = []; let raf = 0;
+    const steps = []; let raf = 0, revealT = 0;
     const run = (node, frames, opts) => { const a = node.animate(frames, Object.assign({ fill: 'forwards', easing: 'cubic-bezier(.45,0,.25,1)' }, opts)); steps.push(a); return a.finished; };
     const tween = (ms, fn) => new Promise(res => { const t0 = performance.now(); const step = n => { if (!st.isConnected) return res(); const u = Math.min(1, (n - t0) / ms); fn(u); if (u < 1) raf = requestAnimationFrame(step); else res(); }; raf = requestAnimationFrame(step); });
     const finish = () => {
       if (!st.isConnected) return;
       steps.forEach(a => { try { a.cancel(); } catch (e) { /* done */ } });
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); clearTimeout(revealT);
       st.remove(); stage.remove();
       hideDesk(false); b.style.visibility = '';
       el.hidden = true; el.classList.remove('fade', 'opening', 'dim');
@@ -251,11 +275,16 @@ const Timeline = (() => {
     setTimeout(() => { addEventListener('pointerdown', skip, true); addEventListener('keydown', skip, true); }, 50);
     hideDesk(true);
     el.classList.add('dim');
+    // how big a body may be in the air (turned by rz) and still be wholly in the window; and keeping its centre where it fits
+    const fitS = (Q, rz = 30) => { const a = rz * Math.PI / 180, sw = Q.w * Math.cos(a) + Q.d * Math.sin(a), sh = Q.w * Math.sin(a) + Q.d * Math.cos(a); return Math.min(1.7, .86 * W / sw, .74 * H / sh); };
+    const inView = (Q, s, x, y, rz = 30) => { const a = rz * Math.PI / 180, hw = s * (Q.w * Math.cos(a) + Q.d * Math.sin(a)) / 2 + 8, hh = s * (Q.w * Math.sin(a) + Q.d * Math.cos(a)) / 2 + 8; return [Math.min(Math.max(x, hw), W - hw), Math.min(Math.max(y, hh), H - hh)]; };
     (async () => {
       // 1. off the shelf, to the middle, tipping back onto the table
       await run(box, [{ transform: fromShelf + ' rotateX(0deg)' }, { offset: .55, transform: 'translate(0,-4%) scale(1.04) rotateX(8deg)' }, { transform: 'translate(0,4%) scale(1) rotateX(52deg)' }], { duration: 1100 });
-      // 2. the lid swings open on its back edge
+      // 2. the lid swings open on its back edge; what is in the tray shows once it is well open
+      revealT = setTimeout(() => { for (const t of trayItems) t.B.el.style.visibility = ''; }, 480);
       await run(lid, [{ transform: 'translateZ(var(--d)) rotateX(0deg)' }, { transform: 'translateZ(var(--d)) rotateX(-128deg)' }], { duration: 850, easing: 'cubic-bezier(.3,.1,.2,1)' });
+      for (const t of trayItems) t.B.el.style.visibility = '';
       // 3. the bodies lift out of the tray
       await Promise.all(trayItems.map(t => run(t.B.el, [{ transform: `translateZ(0) scale(${t.f})` }, { transform: `translateZ(${depth * 2.2}px) scale(${t.f * 1.05})` }], { duration: 600 })));
       if (!st.isConnected) return;
@@ -264,34 +293,38 @@ const Timeline = (() => {
       stage.append(...bodies.flatMap(q => [q.sh, q.el]));
       if (rib) stage.appendChild(rib);
       document.body.appendChild(stage);
-      for (const q of bodies) { q.el.style.animation = 'none'; }
       trayItems.forEach(t => { t.B.el.getAnimations().forEach(a => a.cancel()); });
       el.classList.add('fade');
       run(st, [{ opacity: 1 }, { opacity: 0 }], { duration: 450 });
       const tilt = 52;
-      const fit = Math.max(1.1, Math.min(1.7, W * .6 / (isIF ? IF.w : B.w)));
       if (!isIF) {
-        const a = starts[0], fin = B.rest(B.cx, B.cy);
-        const keys = [[0, { x: a.x, y: a.y, z: 40, rx: tilt, rz: 0, s: a.s }], [.22, { x: W * .5, y: H * .42, z: 100, rx: 60, rz: -30, s: fit }], [.45, { x: W * .52, y: H * .42, z: 120, rx: 50, rz: -10, s: fit * .95 }],
-          [.7, { x: lerp(W * .5, B.cx, .6), y: lerp(H * .45, B.cy, .6), z: 70, rx: 30, rz: -2, s: Math.max(1.05, fit * .6) }], [.88, { x: B.cx, y: B.cy - 6, z: 22, rx: 12, rz: 0, s: 1.04 }], [1, fin]];
+        const a = starts[0], fin = B.rest(B.cx, B.cy), fit = fitS(B), z0 = -B.zr;
+        const [hx, hy] = inView(B, fit, W * .5, H * .42), [mx, my] = inView(B, Math.max(.9, fit * .6), lerp(W * .5, B.cx, .6), lerp(H * .45, B.cy, .6), 2);
+        const keys = [[0, { x: a.x, y: a.y, z: 40, rx: tilt, rz: 0, s: a.s }], [.22, { x: hx, y: hy, z: 100, rx: 60, rz: -30, s: fit }], [.45, { x: hx, y: hy, z: 120, rx: 50, rz: -10, s: fit * .95 }],
+          [.7, { x: mx, y: my, z: z0 + 70, rx: 30, rz: -2, s: Math.max(.9, fit * .6) }], [.88, { x: B.cx, y: B.cy - 6, z: z0 + 22, rx: 10, rz: 0, s: 1.02 }], [1, fin]];
         await tween(3200, u => B.pose(track(keys, u)));
       } else {
-        const spr = SP.rest(SP.cx, SP.cy), G = SP.G, ifh = SP.ifh, lift = ifh * 1.8, sp = SP.sp;
+        const spr = SP.rest(SP.cx, SP.cy), G = SP.G, ifh = SP.ifh, lift = ifh * 1.8, sp = SP.sp, fit = fitS(IF);
+        const [ix, iy] = inView(IF, fit * .75, W * .5, H * .5), [mx, my] = inView(MD, fit * .9, W * .3, H * .66);
         const ifFin = { x: IF.cx, y: IF.cy, z: G, rx: 0, rz: 0, s: 1 };
-        const mdFin = { x: MD.cx, y: MD.cy + MD.mid * Math.sin(MD.th), z: G, rx: MD.th * 180 / Math.PI, rz: 0, s: 1 };
-        const ifk = [[0, { x: starts[0].x, y: starts[0].y, z: 40, rx: tilt, rz: 0, s: starts[0].s }], [.16, { x: W * .45, y: H * .5, z: 100, rx: 56, rz: 6, s: fit * .75 }], [.38, { x: W * .45, y: H * .5, z: 90, rx: 50, rz: 2, s: fit * .7 }],
-          [.5, { ...ifFin, x: IF.cx - 260 }], [.64, ifFin]];
-        const spk = [[0, { ...spr, z: spr.z - ifh }], [.4, { ...spr, z: spr.z - ifh }], [.5, { ...spr, y: spr.y - 10, z: spr.z + lift, rx: spr.rx + 7, s: 1.03 }], [.66, { ...spr, y: spr.y - 10, z: spr.z + lift, rx: spr.rx + 7, s: 1.03 }], [.8, spr]];
-        const mdk = [[0, { x: starts[1].x, y: starts[1].y, z: 40, rx: tilt, rz: 0, s: starts[1].s }], [.15, { x: W * .3, y: H * .66, z: 110, rx: 56, rz: -16, s: fit * .9 }], [.4, { x: W * .3 + 10, y: H * .68, z: 100, rx: 48, rz: -8, s: fit * .8 }],
-          [.6, { ...mdFin, x: MD.cx - 100, y: MD.cy + 40, z: G + 50, rx: 28, rz: -4, s: 1.25 }], [.76, { ...mdFin, x: MD.cx - 70 }], [.93, mdFin]];
+        const mdFin = { x: MD.cx, y: MD.cy, z: G, rx: 0, rz: 0, s: 1 };
+        const ifk = [[0, { x: starts[0].x, y: starts[0].y, z: 40, rx: tilt, rz: 0, s: starts[0].s }], [.16, { x: ix, y: iy, z: 100, rx: 56, rz: 6, s: fit * .75 }], [.38, { x: ix, y: iy, z: 90, rx: 50, rz: 2, s: fit * .7 }],
+          [.5, { ...ifFin, x: IF.cx - Math.min(260, IF.cx * .5) }], [.64, ifFin]];
+        const spk = [[0, { ...spr, z: spr.z - ifh }], [.4, { ...spr, z: spr.z - ifh }], [.5, { ...spr, y: spr.y - 10, z: spr.z + lift, rx: 7, s: 1.03 }], [.66, { ...spr, y: spr.y - 10, z: spr.z + lift, rx: 7, s: 1.03 }], [.8, spr]];
+        const back = Math.max(0, Math.min(100, MD.cx - MD.w / 2 - 6));   // a hand away, as far as the window allows
+        const mdk = [[0, { x: starts[1].x, y: starts[1].y, z: 40, rx: tilt, rz: 0, s: starts[1].s }], [.15, { x: mx, y: my, z: 110, rx: 56, rz: -16, s: fit * .9 }], [.4, { x: mx + 10, y: my + 4, z: 100, rx: 48, rz: -8, s: fit * .8 }],
+          [.6, { ...mdFin, x: MD.cx - back, y: MD.cy + 40, z: G + 50, rx: 28, rz: -4, s: 1.2 }], [.76, { ...mdFin, x: MD.cx - back * .7 }], [.93, mdFin]];
         const mdTop = md.getBoundingClientRect().top, ribY = mdTop + 75, hh = 52;
         await tween(5400, u => {
           IF.pose(track(ifk, u)); SP.pose(track(spk, u)); MD.pose(track(mdk, u));
           // the ribbon from the Microdrive's plug to the computer's side, its slack shrinking as the Microdrive slides in
-          const plugX = track(mdk, u).x + MD.w / 2 - 2, portX = sp.left + 2, gap = portX - plugX, sag = Math.min(30, gap * .43), mx = (plugX + portX) / 2, tp = ribY - hh / 2, bt = ribY + hh / 2;
-          rib.querySelector('path').setAttribute('d', u > .7 && gap > 40 ? `M${plugX} ${tp} C${mx} ${tp + sag} ${mx} ${tp + sag} ${portX} ${tp} L${portX} ${bt} C${mx} ${bt + sag} ${mx} ${bt + sag} ${plugX} ${bt} Z` : '');
+          const plugX = track(mdk, u).x + MD.w / 2 - 2, portX = sp.left + 2, gap = portX - plugX, sag = Math.min(30, gap * .43), mxx = (plugX + portX) / 2, tp = ribY - hh / 2, bt = ribY + hh / 2;
+          rib.querySelector('path').setAttribute('d', u > .7 && gap > 40 ? `M${plugX} ${tp} C${mxx} ${tp + sag} ${mxx} ${tp + sag} ${portX} ${tp} L${portX} ${bt} C${mxx} ${bt + sag} ${mxx} ${bt + sag} ${plugX} ${bt} Z` : '');
         });
       }
+      // the desk's own picture takes over: the real things show under the bodies, which melt away
+      hideDesk(false);
+      await run(stage, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' });
       finish();
     })().catch(finish);
   }

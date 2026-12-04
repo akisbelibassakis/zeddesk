@@ -214,3 +214,5 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #desk81.zoomed.portrait .zoom81 { z-index: 5; }
 #desk81.zoomed:is(.portrait, .landscape) .pack81 { opacity: 0; }
 #desk81.landscape .printer81 { z-index: 2; } /* phone sideways: the printer stands under the shelf, its paper rises in front of it */
+/* the same on the copies of the machines used in the unboxing (js/timeline.js), which are outside #desk81 */
+.umach .k81, .umach .pk81 { fill: transparent; }
