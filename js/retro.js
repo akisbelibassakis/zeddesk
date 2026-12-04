@@ -495,6 +495,7 @@ function paginate() {
         piece = n.cloneNode(false);
         box = piece;
         if (n.box !== n) { box = n.box.cloneNode(false); piece.append(box); }
+        if (n.tHead) piece.prepend(n.tHead.cloneNode(true)); // the column titles again on the next page
         add(piece);
         box.append(item);
       }

@@ -553,6 +553,55 @@
           <tr><td><kbd>Home</kbd></td><td><kbd>Num *</kbd></td><td>Sound off / on</td></tr>
           <tr><td><kbd>End</kbd></td><td><kbd>Num /</kbd></td><td>Colour, black &amp; white, green screen</td></tr>
         </table>
+        <!-- keytable:spectrum -->
+<h2>What every key does</h2>
+<p>Each key gives different things in different modes. At the start of a line the cursor is a <b>K</b> and a letter key types the whole <b>keyword</b> printed on it: <b>P</b> is PRINT, <b>Z</b> is COPY. After that the cursor is an <b>L</b>, and the keys type letters and numbers.</p>
+<p>Holding <b>SYMBOL SHIFT</b> gives the red sign or word on the key. <b>Extended mode</b> (E: <b>CAPS SHIFT</b> and <b>SYMBOL SHIFT</b> together, or Tab) gives the green word above the key, and with SYMBOL SHIFT the red word below it. Then the cursor goes back to L.</p>
+<h3>The letter keys</h3>
+<table class="keycmds"><thead><tr><th>Key</th><th>Keyword (K)</th><th>SYMBOL SHIFT</th><th>E mode</th><th>E mode + SYMBOL SHIFT</th></tr></thead>
+<tr><td><kbd>Q</kbd></td><td>PLOT</td><td>≤</td><td>SIN</td><td>ASN</td></tr>
+<tr><td><kbd>W</kbd></td><td>DRAW</td><td>&lt;&gt;</td><td>COS</td><td>ACS</td></tr>
+<tr><td><kbd>E</kbd></td><td>REM</td><td>≥</td><td>TAN</td><td>ATN</td></tr>
+<tr><td><kbd>R</kbd></td><td>RUN</td><td>&lt;</td><td>INT</td><td>VERIFY</td></tr>
+<tr><td><kbd>T</kbd></td><td>RAND</td><td>&gt;</td><td>RND</td><td>MERGE</td></tr>
+<tr><td><kbd>Y</kbd></td><td>RETURN</td><td>AND</td><td>STR$</td><td>[</td></tr>
+<tr><td><kbd>U</kbd></td><td>IF</td><td>OR</td><td>CHR$</td><td>]</td></tr>
+<tr><td><kbd>I</kbd></td><td>INPUT</td><td>AT</td><td>CODE</td><td>IN</td></tr>
+<tr><td><kbd>O</kbd></td><td>POKE</td><td>;</td><td>PEEK</td><td>OUT</td></tr>
+<tr><td><kbd>P</kbd></td><td>PRINT</td><td>"</td><td>TAB</td><td>©</td></tr>
+<tr><td><kbd>A</kbd></td><td>NEW</td><td>STOP</td><td>READ</td><td>~</td></tr>
+<tr><td><kbd>S</kbd></td><td>SAVE</td><td>NOT</td><td>RESTORE</td><td>|</td></tr>
+<tr><td><kbd>D</kbd></td><td>DIM</td><td>STEP</td><td>DATA</td><td>\</td></tr>
+<tr><td><kbd>F</kbd></td><td>FOR</td><td>TO</td><td>SGN</td><td>{</td></tr>
+<tr><td><kbd>G</kbd></td><td>GOTO</td><td>THEN</td><td>ABS</td><td>}</td></tr>
+<tr><td><kbd>H</kbd></td><td>GOSUB</td><td>↑</td><td>SQR</td><td>CIRCLE</td></tr>
+<tr><td><kbd>J</kbd></td><td>LOAD</td><td>-</td><td>VAL</td><td>VAL$</td></tr>
+<tr><td><kbd>K</kbd></td><td>LIST</td><td>+</td><td>LEN</td><td>SCREEN$</td></tr>
+<tr><td><kbd>L</kbd></td><td>LET</td><td>=</td><td>USR</td><td>ATTR</td></tr>
+<tr><td><kbd>Z</kbd></td><td>COPY</td><td>:</td><td>LN</td><td>BEEP</td></tr>
+<tr><td><kbd>X</kbd></td><td>CLEAR</td><td>£</td><td>EXP</td><td>INK</td></tr>
+<tr><td><kbd>C</kbd></td><td>CONT</td><td>?</td><td>LPRINT</td><td>PAPER</td></tr>
+<tr><td><kbd>V</kbd></td><td>CLS</td><td>/</td><td>LLIST</td><td>FLASH</td></tr>
+<tr><td><kbd>B</kbd></td><td>BORDER</td><td>*</td><td>BIN</td><td>BRIGHT</td></tr>
+<tr><td><kbd>N</kbd></td><td>NEXT</td><td>,</td><td>INKEY$</td><td>OVER</td></tr>
+<tr><td><kbd>M</kbd></td><td>PAUSE</td><td>.</td><td>PI</td><td>INVERSE</td></tr>
+</table>
+<h3>The number keys</h3>
+<p>With CAPS SHIFT: the word printed above the key. In E mode a colour key gives the PAPER colour, with CAPS SHIFT the INK colour; 8 and 9 give BRIGHT and, with CAPS SHIFT, FLASH. In G mode (CAPS SHIFT + 9, and again to leave) the keys 1 to 8 give block pictures.</p>
+<table class="keycmds"><thead><tr><th>Key</th><th>CAPS SHIFT</th><th>SYMBOL SHIFT</th><th>E mode</th><th>E mode + CAPS SHIFT</th><th>E mode + SYMBOL SHIFT</th></tr></thead>
+<tr><td><kbd>1</kbd></td><td>EDIT</td><td>!</td><td>PAPER blue</td><td>INK blue</td><td>DEF FN</td></tr>
+<tr><td><kbd>2</kbd></td><td>CAPS LOCK</td><td>@</td><td>PAPER red</td><td>INK red</td><td>FN</td></tr>
+<tr><td><kbd>3</kbd></td><td>TRUE VIDEO</td><td>#</td><td>PAPER magenta</td><td>INK magenta</td><td>LINE</td></tr>
+<tr><td><kbd>4</kbd></td><td>INV. VIDEO</td><td>$</td><td>PAPER green</td><td>INK green</td><td>OPEN #</td></tr>
+<tr><td><kbd>5</kbd></td><td>&larr;</td><td>%</td><td>PAPER cyan</td><td>INK cyan</td><td>CLOSE #</td></tr>
+<tr><td><kbd>6</kbd></td><td>&darr;</td><td>&amp;</td><td>PAPER yellow</td><td>INK yellow</td><td>MOVE</td></tr>
+<tr><td><kbd>7</kbd></td><td>&uarr;</td><td>'</td><td>PAPER white</td><td>INK white</td><td>ERASE</td></tr>
+<tr><td><kbd>8</kbd></td><td>&rarr;</td><td>(</td><td>BRIGHT 0</td><td>FLASH 0</td><td>POINT</td></tr>
+<tr><td><kbd>9</kbd></td><td>GRAPHICS</td><td>)</td><td>BRIGHT 1</td><td>FLASH 1</td><td>CAT</td></tr>
+<tr><td><kbd>0</kbd></td><td>DELETE</td><td>_</td><td>PAPER black</td><td>INK black</td><td>FORMAT</td></tr>
+</table>
+<p>Other keys: <kbd>ENTER</kbd> ends the line; <kbd>SPACE</kbd> is a space, and with CAPS SHIFT it is BREAK.</p>
+<!-- /keytable:spectrum -->
         <div class="pn">4</div>
       </article>
       <article class="page" id="ch-games">
@@ -800,6 +849,53 @@
           <tr><td>. and ,</td><td>The ZX81's . and , (SHIFT + .)</td></tr>
           <tr><td>' ; - = /</td><td>" ; - = /</td></tr>
         </table>
+        <!-- keytable:zx81 -->
+<h2>What every key does</h2>
+<p>In <b>K</b> the letter keys type the keyword printed above them. In <b>F</b> (SHIFT + NEW LINE) they type the function word printed under them. <b>SHIFT</b> gives the sign or word printed on the key. These are the words on the keys:</p>
+<table class="keycmds"><thead><tr><th>Key</th><th>Keyword (K)</th><th>SHIFT</th><th>FUNCTION (F)</th></tr></thead>
+<tr><td><kbd>Q</kbd></td><td>PLOT</td><td>""</td><td>SIN</td></tr>
+<tr><td><kbd>W</kbd></td><td>UNPLOT</td><td>OR</td><td>COS</td></tr>
+<tr><td><kbd>E</kbd></td><td>REM</td><td>STEP</td><td>TAN</td></tr>
+<tr><td><kbd>R</kbd></td><td>RUN</td><td>&lt;=</td><td>INT</td></tr>
+<tr><td><kbd>T</kbd></td><td>RAND</td><td>&lt;&gt;</td><td>RND</td></tr>
+<tr><td><kbd>Y</kbd></td><td>RETURN</td><td>&gt;=</td><td>STR$</td></tr>
+<tr><td><kbd>U</kbd></td><td>IF</td><td>$</td><td>CHR$</td></tr>
+<tr><td><kbd>I</kbd></td><td>INPUT</td><td>(</td><td>CODE</td></tr>
+<tr><td><kbd>O</kbd></td><td>POKE</td><td>)</td><td>PEEK</td></tr>
+<tr><td><kbd>P</kbd></td><td>PRINT</td><td>"</td><td>TAB</td></tr>
+<tr><td><kbd>A</kbd></td><td>NEW</td><td>STOP</td><td>ARCSIN</td></tr>
+<tr><td><kbd>S</kbd></td><td>SAVE</td><td>LPRINT</td><td>ARCCOS</td></tr>
+<tr><td><kbd>D</kbd></td><td>DIM</td><td>SLOW</td><td>ARCTAN</td></tr>
+<tr><td><kbd>F</kbd></td><td>FOR</td><td>FAST</td><td>SGN</td></tr>
+<tr><td><kbd>G</kbd></td><td>GOTO</td><td>LLIST</td><td>ABS</td></tr>
+<tr><td><kbd>H</kbd></td><td>GOSUB</td><td>**</td><td>SQR</td></tr>
+<tr><td><kbd>J</kbd></td><td>LOAD</td><td>−</td><td>VAL</td></tr>
+<tr><td><kbd>K</kbd></td><td>LIST</td><td>+</td><td>LEN</td></tr>
+<tr><td><kbd>L</kbd></td><td>LET</td><td>=</td><td>USR</td></tr>
+<tr><td><kbd>Z</kbd></td><td>COPY</td><td>:</td><td>LN</td></tr>
+<tr><td><kbd>X</kbd></td><td>CLEAR</td><td>;</td><td>EXP</td></tr>
+<tr><td><kbd>C</kbd></td><td>CONT</td><td>?</td><td>AT</td></tr>
+<tr><td><kbd>V</kbd></td><td>CLS</td><td>/</td><td>&nbsp;</td></tr>
+<tr><td><kbd>B</kbd></td><td>SCROLL</td><td>*</td><td>INKEY$</td></tr>
+<tr><td><kbd>N</kbd></td><td>NEXT</td><td>&lt;</td><td>NOT</td></tr>
+<tr><td><kbd>M</kbd></td><td>PAUSE</td><td>&gt;</td><td>π</td></tr>
+<tr><td><kbd>.</kbd></td><td>&nbsp;</td><td>,</td><td>&nbsp;</td></tr>
+</table>
+<p>The number keys give their digit; with SHIFT:</p>
+<table class="keycmds"><thead><tr><th>Key</th><th>SHIFT</th></tr></thead>
+<tr><td><kbd>1</kbd></td><td>EDIT</td></tr>
+<tr><td><kbd>2</kbd></td><td>AND</td></tr>
+<tr><td><kbd>3</kbd></td><td>THEN</td></tr>
+<tr><td><kbd>4</kbd></td><td>TO</td></tr>
+<tr><td><kbd>5</kbd></td><td>&larr;</td></tr>
+<tr><td><kbd>6</kbd></td><td>&darr;</td></tr>
+<tr><td><kbd>7</kbd></td><td>&uarr;</td></tr>
+<tr><td><kbd>8</kbd></td><td>&rarr;</td></tr>
+<tr><td><kbd>9</kbd></td><td>GRAPHICS</td></tr>
+<tr><td><kbd>0</kbd></td><td>RUBOUT</td></tr>
+</table>
+<p>NEW LINE ends the line. SPACE with SHIFT is BREAK.</p>
+<!-- /keytable:zx81 -->
         <div class="pn">4</div>
       </article>
       <article class="page" id="ch-z81games" data-in="zx81">
@@ -871,8 +967,11 @@
         <p>The book that came with the ZX81, <i>ZX81 BASIC Programming</i>, was written by Steven Vickers (Sinclair Research, 1981), its cover painted by John Harris; the cover on the desk is drawn after it. This booklet is new, written for the emulator. The original book is kept at the Internet Archive (archive.org/details/zx-81-basic-programming), and is still the best way into ZX81 BASIC.</p>
         <p>Programs come through <b>ZXDB</b> and <b>ZXInfo</b> (zxinfo.dk), from the <b>World of Spectrum</b> archive at archive.org.</p>
         <p>A fan project, not made, endorsed or supported by Sinclair Research, Amstrad or Sky; ZX81 and Sinclair are trademarks of their owners.</p>
-        <h2>The author</h2>
-        <p>The emulator is written by Akis Belibassakis; the story of how it came about is in the note at the end of the ZX Spectrum's manual, on the Spectrum's desk. Source code: github.com/akisbelibassakis/zx-spectrum</p>
+        <p>The emulator is written by Akis Belibassakis. Source code: github.com/akisbelibassakis/zx-spectrum</p>
+        <h2>A note from the author</h2>
+        <p class="memoir">I was a teenager in the 1980s when a ZX Spectrum came into my life. Rubber keys, the family television, long hours typing in program listings from magazines, line by line, hunting for the one mistyped character, and long minutes of screeching tape, waiting to see whether this time the game would load. Those evenings taught me what a computer could be, and a little of who I would become.</p>
+        <p class="memoir">This emulator is my way of switching it on once more. I hope it brings back a few memories for you too.</p>
+        <p class="sign">Akis Belibassakis</p>
         <div class="pn">8</div>
       </article>
       <article class="page blank" data-in="zx81" aria-hidden="true"></article>
@@ -938,6 +1037,53 @@
           <tr><td>Arrow keys</td><td>The cursor arrows (SHIFT + 5 to 8)</td></tr>
           <tr><td>Esc</td><td>BREAK (SHIFT + SPACE)</td></tr>
         </table>
+        <!-- keytable:zx80 -->
+<h2>What every key does</h2>
+<p>At the start of a line (the cursor is <b>K</b>) a letter key types the keyword printed above it. <b>SHIFT</b> gives the sign printed on the key. These are the words on the keys:</p>
+<table class="keycmds"><thead><tr><th>Key</th><th>Keyword (K)</th><th>SHIFT</th></tr></thead>
+<tr><td><kbd>Q</kbd></td><td>NEW</td><td>&nbsp;</td></tr>
+<tr><td><kbd>W</kbd></td><td>LOAD</td><td>&nbsp;</td></tr>
+<tr><td><kbd>E</kbd></td><td>SAVE</td><td>&nbsp;</td></tr>
+<tr><td><kbd>R</kbd></td><td>RUN</td><td>&nbsp;</td></tr>
+<tr><td><kbd>T</kbd></td><td>CONT</td><td>&nbsp;</td></tr>
+<tr><td><kbd>Y</kbd></td><td>REM</td><td>"</td></tr>
+<tr><td><kbd>U</kbd></td><td>IF</td><td>$</td></tr>
+<tr><td><kbd>I</kbd></td><td>INPUT</td><td>(</td></tr>
+<tr><td><kbd>O</kbd></td><td>PRINT</td><td>)</td></tr>
+<tr><td><kbd>P</kbd></td><td>&nbsp;</td><td>*</td></tr>
+<tr><td><kbd>A</kbd></td><td>LIST</td><td>&nbsp;</td></tr>
+<tr><td><kbd>S</kbd></td><td>STOP</td><td>&nbsp;</td></tr>
+<tr><td><kbd>D</kbd></td><td>DIM</td><td>&nbsp;</td></tr>
+<tr><td><kbd>F</kbd></td><td>FOR</td><td>&nbsp;</td></tr>
+<tr><td><kbd>G</kbd></td><td>GOTO</td><td>&nbsp;</td></tr>
+<tr><td><kbd>H</kbd></td><td>POKE</td><td>**</td></tr>
+<tr><td><kbd>J</kbd></td><td>RAND</td><td>−</td></tr>
+<tr><td><kbd>K</kbd></td><td>LET</td><td>+</td></tr>
+<tr><td><kbd>L</kbd></td><td>&nbsp;</td><td>=</td></tr>
+<tr><td><kbd>Z</kbd></td><td>&nbsp;</td><td>:</td></tr>
+<tr><td><kbd>X</kbd></td><td>CLEAR</td><td>;</td></tr>
+<tr><td><kbd>C</kbd></td><td>CLS</td><td>?</td></tr>
+<tr><td><kbd>V</kbd></td><td>GOSUB</td><td>/</td></tr>
+<tr><td><kbd>B</kbd></td><td>RET</td><td>OR</td></tr>
+<tr><td><kbd>N</kbd></td><td>NEXT</td><td>&lt;</td></tr>
+<tr><td><kbd>M</kbd></td><td>&nbsp;</td><td>&gt;</td></tr>
+<tr><td><kbd>.</kbd></td><td>&nbsp;</td><td>,</td></tr>
+</table>
+<p>The number keys give their digit; with SHIFT they give the words printed over them:</p>
+<table class="keycmds"><thead><tr><th>Key</th><th>SHIFT</th></tr></thead>
+<tr><td><kbd>1</kbd></td><td>NOT</td></tr>
+<tr><td><kbd>2</kbd></td><td>AND</td></tr>
+<tr><td><kbd>3</kbd></td><td>THEN</td></tr>
+<tr><td><kbd>4</kbd></td><td>TO</td></tr>
+<tr><td><kbd>5</kbd></td><td>&larr;</td></tr>
+<tr><td><kbd>6</kbd></td><td>&darr;</td></tr>
+<tr><td><kbd>7</kbd></td><td>&uarr;</td></tr>
+<tr><td><kbd>8</kbd></td><td>&rarr;</td></tr>
+<tr><td><kbd>9</kbd></td><td>HOME</td></tr>
+<tr><td><kbd>0</kbd></td><td>RUBOUT</td></tr>
+</table>
+<p>NEW LINE ends the line (SHIFT + NEW LINE is EDIT). SPACE with SHIFT is BREAK.</p>
+<!-- /keytable:zx80 -->
         <div class="pn">4</div>
       </article>
       <article class="page" id="ch-z80tape" data-in="zx80">
@@ -969,8 +1115,11 @@
         <p>The ZX80's 4K ROM was written by John Grant of Nine Tiles, who keep its copyright; it is distributed with Amstrad's permission for emulators.</p>
         <p>The book that came with the ZX80, the <i>ZX80 Operating Manual</i>, subtitled <i>A Course in BASIC Programming</i>, was written by Hugo Davenport (Science of Cambridge, 1980); the cover on the desk is drawn after its second edition. This booklet is new, written for the emulator; the original is kept at the Internet Archive (archive.org/details/NH2021_zx80-operating-manual.pdf).</p>
         <p>A fan project, not made, endorsed or supported by Sinclair Research, Amstrad or Sky; ZX80 and Sinclair are trademarks of their owners.</p>
-        <h2>The author</h2>
-        <p>The emulator is written by Akis Belibassakis; the story of how it came about is in the note at the end of the ZX Spectrum's manual. Source code: github.com/akisbelibassakis/zx-spectrum</p>
+        <p>The emulator is written by Akis Belibassakis. Source code: github.com/akisbelibassakis/zx-spectrum</p>
+        <h2>A note from the author</h2>
+        <p class="memoir">I was a teenager in the 1980s when a ZX Spectrum came into my life. Rubber keys, the family television, long hours typing in program listings from magazines, line by line, hunting for the one mistyped character, and long minutes of screeching tape, waiting to see whether this time the game would load. Those evenings taught me what a computer could be, and a little of who I would become.</p>
+        <p class="memoir">This emulator is my way of switching it on once more. I hope it brings back a few memories for you too.</p>
+        <p class="sign">Akis Belibassakis</p>
         <div class="pn">7</div>
       </article>
       <article class="page blank" data-in="zx80" aria-hidden="true"></article>

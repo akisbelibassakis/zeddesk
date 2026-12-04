@@ -418,9 +418,9 @@ button { font-family: Tahoma, sans-serif; }
 .book.tabslim .tabs button { width: 40px; padding: 7px 0 7px 8px; }
 .book.tabslim .tabs button span { display: none; }
 /* small pages: a two-column table puts each name above its text */
-.book.compact .page table:not(.keys2):not(.basickeys):not(.modes) tr { display: block; border-bottom: 1px solid #ccc; }
-.book.compact .page table:not(.keys2):not(.basickeys):not(.modes) td { display: block; width: auto; border: 0; padding: 3px 4px; }
-.book.compact .page table:not(.keys2):not(.basickeys):not(.modes) td:first-child { padding-bottom: 0; font-weight: bold; }
+.book.compact .page table:not(.keys2):not(.basickeys):not(.modes):not(.keycmds) tr { display: block; border-bottom: 1px solid #ccc; }
+.book.compact .page table:not(.keys2):not(.basickeys):not(.modes):not(.keycmds) td { display: block; width: auto; border: 0; padding: 3px 4px; }
+.book.compact .page table:not(.keys2):not(.basickeys):not(.modes):not(.keycmds) td:first-child { padding-bottom: 0; font-weight: bold; }
 .page p.cont { text-indent: 0; } /* the rest of a paragraph, carried over from the page before */
 
 /* menus drawn on the Spectrum's screen (screenmenu.js): over the picture, only while one is open */
@@ -734,3 +734,11 @@ body.d48 .room > *, #desk81 > * { touch-action: none; }
 .book.tabslim.searching .bsbox { display: block; }
 .book.tabslim .bsbtn { display: block; position: absolute; left: -46px; top: 8px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: #f3e6d2; color: #333; box-shadow: 1px 2px 4px rgba(0,0,0,.5); }
 .book.tabslim .bsbtn svg { display: block; margin: auto; }
+
+/* "What every key does": the words on the keys, a compact table in the keyboard chapters */
+.page h3 { font: bold 13px Helvetica, Arial, sans-serif; margin: 12px 0 2px; text-align: left; }
+.book .page table.keycmds { font-size: 12px; margin: 4px 0 10px; }
+.book .page table.keycmds th { padding: 3px 8px 3px 0; border-bottom: 1px solid #333; font-size: 10.5px; font-weight: bold; text-align: left; color: #444; vertical-align: bottom; }
+.book .page table.keycmds td { width: auto; padding: 2px 8px 2px 0; border: 0; border-bottom: 1px solid #e3e0d6; line-height: 1.25; }
+.book .page table.keycmds td:first-child { width: 2.4em; }
+.book .page table.keycmds tr:last-child td { border-bottom: 0; }
