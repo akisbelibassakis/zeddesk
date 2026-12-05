@@ -351,6 +351,13 @@ for (const ch of chapters) {
     if (box) { n.box = box; n.items = [...box.children]; }
   }
 }
+// the text of an element as it shows: without what is hidden in it (words for the other machines' booklets, data-for)
+function shownText(el) {
+  let t = '';
+  const walk = n => { for (const c of n.childNodes) { if (c.nodeType === 3) t += c.data; else if (c.nodeType === 1 && !c.hidden) walk(c); } };
+  walk(el);
+  return t;
+}
 // the pages of the booklet on show: the ZX81's (data-in="zx81") or the Spectrums'
 const inBook = p => (p.dataset.in || '') === (['zx81', 'zx80'].includes(manual.dataset.book) ? manual.dataset.book : '');
 const allPages = () => [...pagesBox.querySelectorAll('.page')].filter(inBook);
@@ -429,7 +436,7 @@ function paginate() {
       if (ch.dataset.in) p.dataset.in = ch.dataset.in;
       // the running head, as in the 1982 booklet: "Chapter 6" at the top of every page after the first
       // ("6. Title", or the ZX80's and ZX81's "Chapter 6 - Title"; the ZX80's book heads its pages with the title instead)
-      const num = ((ch.querySelector('h1') || {}).textContent || '').replace(/\s+/g, ' ').trim().match(/^(?:Chapter )?(\d+)\.? ?-? ?(.*)$/);
+      const num = (ch.querySelector('h1') ? shownText(ch.querySelector('h1')) : '').replace(/\s+/g, ' ').trim().match(/^(?:Chapter )?(\d+)\.? ?-? ?(.*)$/);
       p.innerHTML = (num ? '<div class="rh" data-t="' + num[2].replace(/"/g, '&quot;') + '">Chapter ' + num[1] + '</div>' : '') + '<div class="pn"></div>';
       const last = text().pop(), keep = last && last.tagName === 'H2' && text().length > 1 ? last : null;
       page.hidden = true;
@@ -579,7 +586,7 @@ function findHits(words) {
     if (page.classList.contains('blank') || page.classList.contains('contents')) continue;
     for (const b of page.querySelectorAll(HIT_BLOCKS)) {
       if (b.querySelector(HIT_BLOCKS) || b.closest('[data-for][hidden]')) continue; // the smallest block; not text of other machines' booklets
-      const text = b.textContent.replace(/\s+/g, ' '), f = fold(text);
+      const text = shownText(b).replace(/\s+/g, ' '), f = fold(text);
       if (words.every(w => f.includes(w))) hits.push({ page, block: b, text, at: Math.min(...words.map(w => f.indexOf(w))) });
     }
   }
@@ -587,7 +594,7 @@ function findHits(words) {
 }
 const chapterName = page => { // "Chapter 4 - Programs on tape", as the contents page has it
   const b = manual.querySelector('.toc button[data-ch="' + page.dataset.ch + '"]');
-  return b ? [...b.querySelectorAll('.cn, .ct')].map(n => n.textContent.trim()).join(' ').replace(/\.$/, '') : chapter(page.dataset.ch).matches('.quick') ? 'Quick guide' : '';
+  return b ? [...b.querySelectorAll('.cn, .ct')].map(n => shownText(n).trim()).join(' ').replace(/\.$/, '') : chapter(page.dataset.ch).matches('.quick') ? 'Quick guide' : '';
 };
 let hitList = [], searchTimer = 0;
 const hideResults = () => { sres.hidden = true; };
