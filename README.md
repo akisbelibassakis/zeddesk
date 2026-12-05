@@ -108,6 +108,8 @@ Not yet: the QL (version 2.1, with the Minerva ROM), the +2A, drive B, the Inter
 | `test/drag-test.js` | The geometry of dragging: nearest free place and swapping places: `node test/drag-test.js` |
 | `test/printer-test.js` | The ZX Printer on the 48K: COPY prints the screen as 176 rows of 256 dots: `node test/printer-test.js` |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installable app: offline cache, app details and icons |
+| `tools/desk-diagrams.js`, `desk-items.js`, `desk-shapes.js`, `measure-desks.js`, `desk-layouts.json` | The desk diagrams and numbered lists in the booklets, drawn from the real desks |
+| `tools/key-tables.js` | The "What every key does" tables in the booklets |
 | `serve.js` | Tiny static file server: `node serve.js [port]` |
 | `installer/` | Windows installer: `build.ps1` makes `dist\ZX-Spectrum-Setup.exe` with IExpress; `install.ps1` / `uninstall.ps1` install for the current user without admin rights |
 | `manual/` | The manual's TV-screen figures, taken from the emulator in black and white (`fig-menu128.png`, `fig-menuplus2.png`, `fig-menuplus3.png`: the menus) (`fig-catalogue.png` and `fig-search.png` from the catalogue in the browser) |

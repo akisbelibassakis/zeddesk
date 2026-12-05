@@ -83,7 +83,14 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 
 - ZX80/ZX81 keys in the catalogue: the frame loop (and `Desk81.sync`, the key highlight) stops while a menu is on the screen, so desk81.js marks pressed keys itself (`markKey`); a tapped SHIFT stays down while the list is moved through (SHIFT + 5-8, 0; `navigating`), and drops after any other key. SHIFT signs are typeable in the search (`SIGNS81`/`SIGNS80` in screenmenu.js). The Spectrum's SYMBOL SHIFT signs are not (yet).
 
+- Manuals, per machine (owner-approved from mocks): Chapter 1 of every booklet combines the machine (history, price, what is special, checked on the web) and "Using the emulator"; each Spectrum model has its own title and machine text in the one Spectrum chapter (data-for). Chapter 2 has a desk diagram + numbered list per machine, generated: `node tools/measure-desks.js` (needs Playwright + `node serve.js`; writes `tools/desk-layouts.json`), then `node tools/desk-diagrams.js` (writes into index.html between `<!-- desk:NAME -->` markers; words in `tools/desk-items.js`, shapes in `tools/desk-shapes.js`). "What every key does" tables: `node tools/key-tables.js`.
+- About chapter in six parts: What this is / The people behind the machine (dedication to Sir Clive Sinclair, 1940-2021, then that machine's designers) / What the emulator stands on / The small print / The emulator / A note from the author. Names checked on the web; the year of the knighthood was not confirmed, so it is not given.
+- "Keep it on your desk" (install as an app: Chrome or Edge, Safari on a Mac, Android, iPhone or iPad) is the last section of Chapter 1 (in a `div.together` so it never splits across pages) and the Quick start points to it. The Windows installer is deliberately NOT mentioned in the manuals yet.
+- Search/running heads read the text as it shows (`shownText` in retro.js), not hidden data-for text.
+
 ## Left for 2.0
+- Extra machine chapters (owner said yes): 128 menu and sound, +3 disks and +3 BASIC, Microdrive commands; chapter numbers must then differ per machine (renumber visible chapters in setManualBook, cross-references as spans).
+- TV channels for every machine (proposal pending).
 - README: ZX80/ZX81, ROM credits, new files, tests (partly done: opening screen and manuals added).
 - Icon and og image in the Rainbow Desk look; the logos on the desk machines themselves (index.html inline SVG, 10 copies of the old logo) could take the new flat logo too (owner asked only for the boxes).
 - ZX80/ZX81 programs in the user's own libraries (folders and zips).
