@@ -742,3 +742,5 @@ body.d48 .room > *, #desk81 > * { touch-action: none; }
 .book .page table.keycmds td { width: auto; padding: 2px 8px 2px 0; border: 0; border-bottom: 1px solid #e3e0d6; line-height: 1.25; }
 .book .page table.keycmds td:first-child { width: 2.4em; }
 .book .page table.keycmds tr:last-child td { border-bottom: 0; }
+
+.page p.plain { text-align: left; text-indent: 0; } /* a short line in a justified booklet: not spread out */
