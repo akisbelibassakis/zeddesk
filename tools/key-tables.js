@@ -98,7 +98,7 @@ for (const id of ['ch-z81about', 'ch-z80about']) {
   const a = html.indexOf('id="' + id + '"'), e = html.indexOf('</article>', a);
   let ch = html.slice(a, e);
   if (ch.includes('A note from the author')) continue;
-  ch = ch.replace(/<h2>The author<\/h2>\s*<p>[^<]*<\/p>/, '<p>The emulator is written by Akis Belibassakis. Source code: github.com/akisbelibassakis/zx-spectrum</p>\n        ' + note);
+  ch = ch.replace(/<h2>The author<\/h2>\s*<p>[^<]*<\/p>/, '<p>The emulator is written by Akis Belibassakis. Source code: github.com/akisbelibassakis/zeddesk</p>\n        ' + note);
   html = html.slice(0, a) + ch + html.slice(e);
 }
 fs.writeFileSync(path.join(root, 'index.html'), html);

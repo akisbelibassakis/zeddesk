@@ -14,7 +14,7 @@ Where (pick one):
 Hi Thomas and the ZXDB team,
 
 I've made a ZX Spectrum emulator that runs in the browser, set on an 80s desk with a TV, a Datacorder and a
-Multiface: https://akisbelibassakis.github.io/zx-spectrum/ (source: https://github.com/akisbelibassakis/zx-spectrum).
+Multiface: https://akisbelibassakis.github.io/zeddesk/ (source: https://github.com/akisbelibassakis/zeddesk).
 
 It has a small software catalogue drawn on the Spectrum's screen. It searches through
 `https://api.zxinfo.dk/v5/search/<title>?mode=compact&size=30&contenttype=SOFTWARE&machinetype=ZXSPECTRUM`,
@@ -39,8 +39,8 @@ Akis Belibassakis
 
 Hi Thomas,
 
-I've made a ZX Spectrum emulator that runs in the browser: https://akisbelibassakis.github.io/zx-spectrum/
-(source: https://github.com/akisbelibassakis/zx-spectrum). Its software catalogue searches ZXInfo with:
+I've made a ZX Spectrum emulator that runs in the browser: https://akisbelibassakis.github.io/zeddesk/
+(source: https://github.com/akisbelibassakis/zeddesk). Its software catalogue searches ZXInfo with:
 
 ```
 GET https://api.zxinfo.dk/v5/search/<title>?mode=compact&size=30&contenttype=SOFTWARE&machinetype=ZXSPECTRUM
