@@ -1,9 +1,9 @@
 // Intro 2: full screen, no TV. Tape stripes fill the screen (red/cyan = tone, blue/yellow = data) and the zeddesk title
 // "loads" into the middle in rows, like a Spectrum loading screen; then the rainbow stripes slide in under it.
-// Phases (seconds): white screen with the copyright line 0-1.2, tape tone 1.2-2.1, data 2.1-3.9 (the title loads in rows),
-// rainbow stripes 3.9-4.7, fade 4.7-5.0. Text is drawn with the Spectrum's own ROM font (window.ZX48_ROM, char 127 = the (c) sign).
+// Phases (seconds): white screen with the copyright line 0-2.0 (the tag "Remember the 80s?" shows from 0.3), tape tone 2.0-2.7,
+// data 2.7-4.3 (the title loads in rows), rainbow stripes 4.3-5.0 (fade over the last 0.3). Text is drawn with the Spectrum's own ROM font (window.ZX48_ROM, char 127 = the (c) sign).
 exports.INSTALL = `(() => {
-  const P = { copy: 1.2, tone: 2.1, data: 3.9, rb: 0.8, end: 5.0 };
+  const P = { copy: 2.0, tone: 2.7, data: 4.3, rb: 0.7, end: 5.0, tag: 0.3 };
   const o = document.createElement('div'); o.id = 'intro2';
   o.style.cssText = 'position:fixed;inset:0;z-index:99997;background:#fff;overflow:hidden';
   const port = innerHeight > innerWidth;
@@ -11,6 +11,7 @@ exports.INSTALL = `(() => {
   o.innerHTML = '<canvas id="i2c" style="position:absolute;inset:0;width:100%;height:100%"></canvas>' +
     '<div id="i2p" style="position:absolute;left:50%;top:50%;width:' + pw + 'px;height:' + ph + 'px;margin:' + (-ph / 2) + 'px 0 0 ' + (-pw / 2) + 'px;background:#fff;overflow:hidden">' +
     '<canvas id="i2t" width="256" height="192" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated"></canvas>' +
+    '<canvas id="i2g" width="256" height="192" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:none"></canvas>' +
     '<div id="i2l" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:' + ph * .06 + 'px;clip-path:inset(0 0 100% 0)"></div></div>';
   document.body.appendChild(o);
   const word = document.querySelector('.tlword').outerHTML.replace(/width="[^"]*"/, 'width="' + pw * .9 + '"').replace(/height="[^"]*"/, '');
@@ -26,10 +27,12 @@ exports.INSTALL = `(() => {
   const tg = o.querySelector('#i2t').getContext('2d'); tg.fillStyle = '#000';
   const text = String.fromCharCode(127) + ' 1982 Sinclair Research Ltd';
   [...text].forEach((ch, i) => { const b = 0x3d00 + (ch.charCodeAt(0) - 32) * 8; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (rom[b + y] & (0x80 >> x)) tg.fillRect(8 + i * 8 + x, 176 + y, 1, 1); });
+  const gg = o.querySelector('#i2g').getContext('2d'); gg.fillStyle = '#000';
+  [['Remember', 72], ['the 80s?', 92]].forEach(([line, y0]) => [...line].forEach((ch, i) => { const b = 0x3d00 + (ch.charCodeAt(0) - 32) * 8; const x0 = 128 - line.length * 8 + i * 16; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (rom[b + y] & (0x80 >> x)) gg.fillRect(x0 + x * 2, y0 + y * 2, 2, 2); }));
   const paper = o.querySelector('#i2p');
   window.__i2 = t => {
     // border
-    const copy = t < P.copy; paper.style.background = copy ? '#fff' : '#000'; o.querySelector('#i2t').style.display = copy ? '' : 'none';
+    const copy = t < P.copy; paper.style.background = copy ? '#fff' : '#000'; o.querySelector('#i2t').style.display = copy ? '' : 'none'; o.querySelector('#i2g').style.display = copy && t >= P.tag ? '' : 'none';
     let tone = t >= P.copy && t < P.tone, data = t >= P.tone && t < P.data;
     g.clearRect(0, 0, W, H);
     if (tone || data) {
@@ -59,7 +62,7 @@ if (require.main === module) {
       await run('i2-'+n,V,async p=>{
         await p.evaluate(exports.INSTALL);
         if(which==='mock'){
-          for (const t of [0.6,1.6,3.0,4.7]) { await p.evaluate(t=>window.__i2(t),t); await p.screenshot({path:S+`m2-${n}-${t}.png`}); }
+          for (const t of [0.2,1.2,3.0,4.7]) { await p.evaluate(t=>window.__i2(t),t); await p.screenshot({path:S+`m2-${n}-${t}.png`}); }
         } else { await p.evaluate(()=>window.__i2start()); await p.waitForTimeout(5600); }
       },{...O,timeline:1,q:'?timeline'});
     }
