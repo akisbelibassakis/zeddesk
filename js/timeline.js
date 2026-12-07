@@ -316,11 +316,13 @@ const Timeline = (() => {
       const kk = SP.k, ifd = sp.height * .86, ifw = sp.width, ifm = IF1_MM, ifh = ifm * kk;
       // the Interface 1: a long low slab, the band of its back showing as on the desk, the wedge with its name raised at the back
       const slab = (Wd, L) => { const h = document.createElement('div'); h.style.cssText = `position:absolute;left:0;top:0;width:${Wd}px;height:${L}px;overflow:hidden`; h.appendChild(picture(target, ifw, band, 0, 0)()); h.firstChild.style.height = band + 'px'; return h; };
-      // the lettering is sized to the raised tag (W wide, L long), so on a small screen it still fits and is not cut at the left edge
+      // the lettering is the desk's own (css/retro.css .if1wedge): Arial, 0.18 units high on a tag 3.98 units wide, 0.2 from the left and
+      // 0.16 from the bottom, so it keeps the same size relative to the tag when the desk takes over. Drawn as SVG text with a fixed
+      // length (textLength): whatever font the phone has, it is never wider than that (it was cut to 'nterface 1' with a serif font)
       const tag = (W, L) => {
-        const t = document.createElement('div'); t.className = 'ulabel'; t.textContent = 'ZX Interface 1';
-        const fs = Math.min(11, W * .8 / 9.6);   // about 9.6 letter heights across the text
-        t.style.cssText = `font-size:${fs}px;letter-spacing:.06em;right:auto;left:${W * .1}px;top:${Math.max(0, (L - fs * 1.2) / 2)}px`;
+        const t = document.createElement('div'); t.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%';
+        const u = W / 3.98;
+        t.innerHTML = `<svg width="${W}" height="${L}" viewBox="0 0 ${W} ${L}" style="position:absolute;left:0;top:0"><text x="${u * .2}" y="${L - u * .16 - u * .03}" font-size="${u * .18}" font-family="Arial,Helvetica,sans-serif" fill="#f2f2f2" textLength="${u * 1.34}" lengthAdjust="spacingAndGlyphs">ZX Interface 1</text></svg>`;
         return t;
       };
       const parts = [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, ifm], [1, ifm]], node: slab },
