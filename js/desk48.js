@@ -148,14 +148,16 @@ const Desk48 = (() => {
   function port(W, H, T) {
     const tw0 = W - 8, h = H - T, R = refine(allR(), tw0, tw0);
     const tvh0 = tw0 * R.tv, mh0 = tw0 * R.spec, h10 = (tw0 - 2 * GAP) / rowF(ROW1, R), h20 = (tw0 - 3 * GAP) / rowF(ROW2, R);
-    const f = Math.min(1, (h - 8 - 3 * GAP) / (tvh0 + mh0 + h10 + h20)), tw = tw0 * f, x0 = (W - tw) / 2;
+    const btn0 = ROW2.includes('mf') ? 12 * (h20 / R.mf) / 124 + 3 : 0;   // the Multiface's red button stands above its case: keep room for it
+    const f = Math.min(1, (h - 8 - 3 * GAP - btn0) / (tvh0 + mh0 + h10 + h20)), tw = tw0 * f, x0 = (W - tw) / 2;
     const tvh = tw * R.tv, mh = tw * R.spec, h1 = h10 * f, h2 = h20 * f;
     SZ.tv(tw); SZ.spec(tw);
     put(tv, x0, T + 4);
     putGroup(x0, T + h - 4 - mh);
-    const y0 = T + 4 + tvh, gap = T + h - 4 - mh - y0, ry = y0 + (gap - h1 - h2 - GAP) / 2;
+    const btn = ROW2.includes('mf') ? 12 * (h2 / R.mf) / 124 + 3 : 0;
+    const y0 = T + 4 + tvh, gap = T + h - 4 - mh - y0, ry = y0 + (gap - h1 - h2 - GAP - btn) / 2;
     placeRow(ROW1, R, x0, ry, h1, tw);
-    placeRow(ROW2, R, x0, ry + h1 + GAP, h2, tw);
+    placeRow(ROW2, R, x0, ry + h1 + GAP + btn, h2, tw);
   }
   // the things split into two rows of one height each, as tall as they can be: every way of dividing them is tried (the
   // order within a row stays the one of the list); the printer, the Multiface and the joystick come out bigger than
@@ -177,16 +179,16 @@ const Desk48 = (() => {
     const mh = mw * R.spec, tvh = tw * R.tv, x0 = W - mw - 4, room = h - 8 - mh - GAP;
     let part = bestRows(items, R, mw, room);
     for (let i = 0; i < 2; i++) { for (const k of items) R[k] = ratioOf(k, part.h / R[k]); part = bestRows(items, R, mw, room); }   // paddings in pixels: measure again at the width each gets
-    // the Multiface's red button stands 12 units above its case: when the Multiface is in the top row, that room is kept free so the
-    // button does not go under the shelf (and can be tapped)
-    const btnRoom = pt => pt.a.includes('mf') ? 12 * (pt.h / R.mf) / 124 + 3 : 0;
-    const btn = btnRoom(part);
-    if (btn) { part = bestRows(items, R, mw, room - btn); for (const k of items) R[k] = ratioOf(k, part.h / R[k]); }
+    // the Multiface's red button stands 12 units above its case: room is kept free for it, above its row (top row) or in the gap
+    // between the two rows (bottom row), so it never goes under the shelf or a neighbour and can be tapped
+    const btnRoom = pt => pt.a.includes('mf') || pt.b.includes('mf') ? 12 * (pt.h / R.mf) / 124 + 3 : 0;
+    let btn = btnRoom(part);
+    if (btn) { part = bestRows(items, R, mw, room - btn); for (const k of items) R[k] = ratioOf(k, part.h / R[k]); btn = btnRoom(part); }
     put(tv, 4, T + 4 + (h - 8 - tvh) / 2);
     putGroup(x0, T + h - 4 - mh);
-    const y0 = T + 4 + (btn ? btnRoom(part) : 0) + (room - (btn ? btnRoom(part) : 0) - 2 * part.h - GAP) / 2;
+    const y0 = T + 4 + (room - btn - 2 * part.h - GAP) / 2 + (part.a.includes('mf') ? btn : 0);
     placeRow(part.a, R, x0, y0, part.h, mw);
-    placeRow(part.b, R, x0, y0 + part.h + GAP, part.h, mw);
+    placeRow(part.b, R, x0, y0 + part.h + GAP + (part.b.includes('mf') ? btn : 0), part.h, mw);
   }
 
   // phone, up close: only the television's screen in its frame (the bezel) and only the 48K's keyboard (.kbd), the rest
