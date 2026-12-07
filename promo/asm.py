@@ -1,7 +1,7 @@
 import subprocess,sys,json
 import os
 S=os.environ.get('PROMO_OUT',os.path.dirname(os.path.abspath(__file__))+'/out')+'/'
-import numpy as np,wave,random
+import numpy as np,wave,random,os
 def tape_wav(states,ss,dur,path):
     sr=44100;n=int(dur*sr);y=np.zeros(n);random.seed(3)
     for i in range(int(dur*10)):
@@ -59,9 +59,13 @@ def asm(segs,out,audio,W=1920,H=1080,xf=0.3,crop=None,narr=None):
     for p,st,d in tapes:
         a=load(p);o=int(st*sr);mix[o:o+len(a)]+=a[:N-o]
     spoken=[]
+    voice=os.environ.get('VOICE')   # e.g. bf_emma (Kokoro, needs KOKORO_PY and KOKORO_MODELS); else espeak-ng
+    if voice and narr:
+        import json;lj=S+'lines.json';json.dump([[S+f'say{k}_raw.wav',t] for k,(si,off,t) in enumerate(narr)],open(lj,'w'))
+        subprocess.check_call([os.environ['KOKORO_PY'],os.path.dirname(os.path.abspath(__file__))+'/say.py',voice,os.environ['KOKORO_MODELS'],lj])
     for k,(si,off,text) in enumerate(narr or []):
         wv=S+f'say{k}.wav';raw=S+f'say{k}_raw.wav'
-        subprocess.check_call(['espeak-ng','-v','en-gb-x-rp','-s','150','-p','35','-g','4','-w',raw,text])
+        if not voice: subprocess.check_call(['espeak-ng','-v','en-gb-x-rp','-s','150','-p','35','-g','4','-w',raw,text])
         subprocess.check_call(['ffmpeg','-v','error','-y','-i',raw,'-ar','44100','-ac','1','-af','highpass=f=120,acompressor=threshold=-18dB:ratio=3,volume=2.2',wv])
         a=load(wv);st=starts[si]+off;o=int(st*sr)
         room=lens[si]-off
