@@ -14,7 +14,7 @@ run('mm',{width:1920,height:1080},async p=>{
   await cap(p,'');
   await p.waitForTimeout(16000);
   await p.screenshot({path:S+'mmq1.png',clip:{x:450,y:110,width:700,height:520}});
-  for(const k of ['Space','Enter','Space']){await p.keyboard.press(k);await p.waitForTimeout(1800);}
+  for(const k of ['Space','Digit1','Enter','Space']){await p.keyboard.press(k);await p.waitForTimeout(1800);}
   await p.waitForTimeout(2000);
   await p.screenshot({path:S+'mmq2.png',clip:{x:450,y:110,width:700,height:520}});
   await p.keyboard.down('KeyP');await p.waitForTimeout(1200);await p.keyboard.press('Space');await p.waitForTimeout(1500);await p.keyboard.up('KeyP');
