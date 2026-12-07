@@ -39,7 +39,7 @@ const Desk81 = (() => {
   // the shelf's boxes: a click brings that computer to the desk (a Spectrum's box: the Spectrum desk, on its channel)
   function fillShelf(boxes) {
     const sign = document.createElement('button'); // the sign at the shelf's end: back to the timeline
-    sign.className = 'tlsign'; sign.textContent = '1980 – 1987'; sign.dataset.tip = 'The timeline of Sinclair\'s computers (F12)';
+    sign.className = 'tlsign'; sign.textContent = 'TIMELINE'; sign.dataset.tip = 'The timeline of Sinclair\'s computers (F12)';
     sign.onclick = () => Timeline.open();
     boxes.parentNode.appendChild(sign);
     for (const [b, m, tip] of SHELF) {
