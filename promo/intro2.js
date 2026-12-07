@@ -1,14 +1,16 @@
 // Intro 2: full screen, no TV. Tape stripes fill the screen (red/cyan = tone, blue/yellow = data) and the zeddesk title
 // "loads" into the middle in rows, like a Spectrum loading screen; then the rainbow stripes slide in under it.
-// Used by intro2.js (recording) and by the mock frames. Phases (seconds): tone 0-1.2, data 1.2-3.4, rainbow 3.4-4.2.
+// Phases (seconds): white screen with the copyright line 0-1.2, tape tone 1.2-2.1, data 2.1-3.9 (the title loads in rows),
+// rainbow stripes 3.9-4.7, fade 4.7-5.0. Text is drawn with the Spectrum's own ROM font (window.ZX48_ROM, char 127 = the (c) sign).
 exports.INSTALL = `(() => {
-  const P = { tone: 1.2, data: 3.4, end: 4.4 };
+  const P = { copy: 1.2, tone: 2.1, data: 3.9, rb: 0.8, end: 5.0 };
   const o = document.createElement('div'); o.id = 'intro2';
   o.style.cssText = 'position:fixed;inset:0;z-index:99997;background:#fff;overflow:hidden';
   const port = innerHeight > innerWidth;
   const ph = port ? innerWidth * .84 * 3 / 4 : innerHeight * .8, pw = ph * 4 / 3;
   o.innerHTML = '<canvas id="i2c" style="position:absolute;inset:0;width:100%;height:100%"></canvas>' +
-    '<div id="i2p" style="position:absolute;left:50%;top:50%;width:' + pw + 'px;height:' + ph + 'px;margin:' + (-ph / 2) + 'px 0 0 ' + (-pw / 2) + 'px;background:#000;overflow:hidden">' +
+    '<div id="i2p" style="position:absolute;left:50%;top:50%;width:' + pw + 'px;height:' + ph + 'px;margin:' + (-ph / 2) + 'px 0 0 ' + (-pw / 2) + 'px;background:#fff;overflow:hidden">' +
+    '<canvas id="i2t" width="256" height="192" style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated"></canvas>' +
     '<div id="i2l" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:' + ph * .06 + 'px;clip-path:inset(0 0 100% 0)"></div></div>';
   document.body.appendChild(o);
   const word = document.querySelector('.tlword').outerHTML.replace(/width="[^"]*"/, 'width="' + pw * .9 + '"').replace(/height="[^"]*"/, '');
@@ -20,9 +22,15 @@ exports.INSTALL = `(() => {
   const rb = l.querySelector('#i2r'); rb.style.clipPath = 'inset(0 100% 0 0)';
   const c = o.querySelector('#i2c'), W = c.width = innerWidth, H = c.height = innerHeight, g = c.getContext('2d');
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rom = Uint8Array.from(atob(window.ZX48_ROM), ch => ch.charCodeAt(0));
+  const tg = o.querySelector('#i2t').getContext('2d'); tg.fillStyle = '#000';
+  const text = String.fromCharCode(127) + ' 1982 Sinclair Research Ltd';
+  [...text].forEach((ch, i) => { const b = 0x3d00 + (ch.charCodeAt(0) - 32) * 8; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (rom[b + y] & (0x80 >> x)) tg.fillRect(8 + i * 8 + x, 176 + y, 1, 1); });
+  const paper = o.querySelector('#i2p');
   window.__i2 = t => {
     // border
-    let tone = t < P.tone, data = t >= P.tone && t < P.data;
+    const copy = t < P.copy; paper.style.background = copy ? '#fff' : '#000'; o.querySelector('#i2t').style.display = copy ? '' : 'none';
+    let tone = t >= P.copy && t < P.tone, data = t >= P.tone && t < P.data;
     g.clearRect(0, 0, W, H);
     if (tone || data) {
       let y = 0, k = 0; seed = 7 + Math.floor(t * 30);
@@ -36,7 +44,7 @@ exports.INSTALL = `(() => {
     const f = Math.max(0, Math.min(1, (t - P.tone) / (P.data - P.tone)));
     const rows = Math.round(f * 24) / 24;
     o.querySelector('#i2l').style.clipPath = 'inset(0 0 ' + (100 - rows * 100) + '% 0)';
-    const r = Math.max(0, Math.min(1, (t - P.data) / .8));
+    const r = Math.max(0, Math.min(1, (t - P.data) / P.rb));
     rb.style.clipPath = 'inset(0 ' + (100 - r * 100) + '% 0 0)';
     o.style.opacity = t > P.end - .3 ? Math.max(0, (P.end - t) / .3) : 1;
   };
@@ -51,8 +59,8 @@ if (require.main === module) {
       await run('i2-'+n,V,async p=>{
         await p.evaluate(exports.INSTALL);
         if(which==='mock'){
-          for (const t of [0.5,1.9,2.8,4.2]) { await p.evaluate(t=>window.__i2(t),t); await p.screenshot({path:S+`m2-${n}-${t}.png`}); }
-        } else { await p.evaluate(()=>window.__i2start()); await p.waitForTimeout(5200); }
+          for (const t of [0.6,1.6,3.0,4.7]) { await p.evaluate(t=>window.__i2(t),t); await p.screenshot({path:S+`m2-${n}-${t}.png`}); }
+        } else { await p.evaluate(()=>window.__i2start()); await p.waitForTimeout(5600); }
       },{...O,timeline:1,q:'?timeline'});
     }
   })();
