@@ -31,6 +31,17 @@ const sc={
    for(const k of ['Digit1','Enter','Space']){await p.keyboard.press(k);await p.waitForTimeout(1500);}
    await p.keyboard.down('KeyP');await p.waitForTimeout(1200);await p.keyboard.press('Space');await p.waitForTimeout(2500);await p.keyboard.up('KeyP');
   },O);},
+ async g(){await run('po-g',V,async p=>{
+   await p.locator('.glass48').tap().catch(()=>{});await p.waitForTimeout(3000);
+   await p.keyboard.press('F2');await p.waitForTimeout(1200);
+   await p.keyboard.type('manic miner 4',{delay:100});await p.keyboard.press('Enter');
+   await p.waitForTimeout(4000);await p.keyboard.press('Enter');await p.waitForTimeout(2000);
+   await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowDown');await p.waitForTimeout(500);
+   await p.keyboard.press('Enter');await p.waitForTimeout(14000);
+   for(const k of ['Space','Digit1','Enter']){await p.keyboard.press(k,{delay:300});await p.waitForTimeout(2500);}
+   await p.keyboard.down('KeyP');await p.waitForTimeout(1200);await p.keyboard.press('Space');await p.waitForTimeout(2500);await p.keyboard.up('KeyP');await p.waitForTimeout(500);
+   await p.keyboard.down('KeyO');await p.waitForTimeout(1500);await p.keyboard.up('KeyO');await p.waitForTimeout(800);
+  },O);},
  async d(){await run('po-d',V,async p=>{
    await p.evaluate(()=>{
     const h=document.createElement('div');h.innerHTML=document.querySelector('.tlword').outerHTML.replace(/width="[^"]*"/,'width="420"').replace(/height="[^"]*"/,'');

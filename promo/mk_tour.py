@@ -1,9 +1,9 @@
 from asm import *
 mmend=clipdur('mm')
-segs=[('tr-a',1.5,6.5,1),('tr-b',2.5,10,1.2),('to-zx80',1,11,1),('to-zx81',1,15,1),('to-48',1,10,1),
+segs=[('tr-a',1.5,7.5,1),('tr-b',2.5,10,1.2),('to-zx80',1,11,1),('to-zx81',1,15,1),('to-48',1,10,1),
  ('mm',2.5,4,1),('mm',14.2,10,1,1),('mm',25.6,13,1,1),('mm',mmend-7,7,1),
- ('to-models',0.5,21,1),('to-md',0.5,12.5,1),('to-tools',0.5,21.5,1),('tr-f',2.6,8,1)]
-narr=[(0,0.2,'Welcome to Zeddesk. Sinclair\'s home computers, from nineteen eighty to nineteen eighty seven, in one eighties room.'),
+ ('to-models',0.5,21,1),('to-md',0.5,12.5,1),('to-tools',0.5,21.5,1),('tr-f',2.6,9.0,1)]
+narr=[(0,0.2,'Welcome to Zeddesk. Sinclair\'s home computers, from 1980 to 1987, in one room.'),
  (1,0.3,'Every computer comes in its own box. Open it, and it lands on your desk.'),
  (2,0.4,'Nineteen eighty. The ZX80. A computer for one hundred pounds. Type a line, run it, and it answers.'),
  (3,0.4,'Nineteen eighty one. The ZX81. It has the RAM pack, and the ZX Printer. Type a line, run it, and send it to the printer.'),
