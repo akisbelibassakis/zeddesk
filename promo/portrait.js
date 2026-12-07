@@ -27,8 +27,8 @@ const sc={
    await cap(p,'Real tape loading. Turn the sound up!',300,1);
    await p.waitForTimeout(25000);
    await p.keyboard.press('F9');await p.keyboard.press('F9');await cap(p,'',300,1);
-   await p.waitForTimeout(16000);
-   for(const k of ['Space','Digit1','Enter','Space']){await p.keyboard.press(k);await p.waitForTimeout(1800);}
+   await p.waitForTimeout(4000);
+   for(const k of ['Digit1','Enter','Space']){await p.keyboard.press(k);await p.waitForTimeout(1500);}
    await p.keyboard.down('KeyP');await p.waitForTimeout(1200);await p.keyboard.press('Space');await p.waitForTimeout(2500);await p.keyboard.up('KeyP');
   },O);},
  async d(){await run('po-d',V,async p=>{
