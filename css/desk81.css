@@ -138,10 +138,13 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #timeline .tlyear { position: absolute; left: 10px; width: 56px; font: bold 18px Georgia, serif; color: #3a2a1a; }
 #timeline .tlline { position: absolute; left: 62px; width: 3px; background: #6a4426; }
 /* the sign at the end of the shelf that brings the timeline back */
-.shelf81 .tlsign { position: absolute; right: 12px; bottom: 14px; padding: 3px 8px; border: 0; border-radius: 3px; cursor: pointer;
-  background: #3a2a1a; color: #f0e2c8; font: bold 11px Georgia, serif; letter-spacing: 1px; box-shadow: 2px 3px 4px #0006; }
-.shelf81 .tlsign:hover { background: #5a3e24; }
-@media (orientation: portrait) { .shelf81 .tlsign { bottom: 10px; font-size: 9px; padding: 2px 5px; } }
+/* four rainbow stripes at 45 degrees across the right-hand end, as on a Spectrum's case; --st is one stripe's width */
+.shelf81 .tlsign { --st: 10px; position: absolute; right: 12px; bottom: 10px; padding: 7px calc(var(--st) * 4 + 14px) 7px 14px; border: 0; border-radius: 3px; cursor: pointer;
+  background: linear-gradient(135deg, #3a2a1a calc(100% - var(--st) * 4), #d9281d calc(100% - var(--st) * 4) calc(100% - var(--st) * 3), #f5cf12 calc(100% - var(--st) * 3) calc(100% - var(--st) * 2),
+    #4dae3e calc(100% - var(--st) * 2) calc(100% - var(--st)), #3c8ed5 calc(100% - var(--st)));
+  color: #f0e2c8; font: bold 15px Georgia, serif; letter-spacing: 2px; box-shadow: 2px 3px 4px #0006; }
+.shelf81 .tlsign:hover { filter: brightness(1.25); }
+@media (orientation: portrait), (max-height: 520px) { .shelf81 .tlsign { --st: 4px; bottom: 8px; padding: 3px calc(var(--st) * 4 + 7px) 3px 7px; font-size: 10px; letter-spacing: 1px; } }
 
 /* the unboxing (js/timeline.js) */
 .unbox { position: fixed; inset: 0; z-index: 30; perspective: 1500px; perspective-origin: 50% 30%; pointer-events: none; }
