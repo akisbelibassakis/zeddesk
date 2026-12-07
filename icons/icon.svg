@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- black, with the Spectrum's rainbow running up to the right and "zedesk" in the letters of the font "Spec" by Blue91233 (CC BY 3.0) -->
+  <!-- black, with the Spectrum's rainbow running up to the right and "ZX" in the Spectrum's own 8x8 font (from the ROM) -->
   <rect width="512" height="512" fill="#141414"/>
   <g transform="translate(250 512) skewX(-35)">
-    <rect x="0" y="-230" width="46" height="230" fill="#d9281d"/>
-    <rect x="46" y="-230" width="46" height="230" fill="#f5cf12"/>
-    <rect x="92" y="-230" width="46" height="230" fill="#4dae3e"/>
-    <rect x="138" y="-230" width="46" height="230" fill="#3c8ed5"/>
+    <rect x="0" y="-300" width="46" height="300" fill="#d9281d"/>
+    <rect x="46" y="-300" width="46" height="300" fill="#f5cf12"/>
+    <rect x="92" y="-300" width="46" height="300" fill="#4dae3e"/>
+    <rect x="138" y="-300" width="46" height="300" fill="#3c8ed5"/>
   </g>
-  <g fill="#f2f2f2"><path transform="translate(59.7 215.3) scale(0.06 -0.06)" d="M0 0V545H2000V727H0V909H2182V364H182V182H2182V0Z"/><path transform="translate(201.5 215.3) scale(0.06 -0.06)" d="M1818 545V727H182V545ZM0 0V909H2000V364H182V182H2000V0Z"/><path transform="translate(332.3 215.3) scale(0.06 -0.06)" d="M1818 182V727H182V182ZM0 0V909H1818V1455H2000V0Z"/><path transform="translate(65.1 338.6) scale(0.06 -0.06)" d="M1818 545V727H182V545ZM0 0V909H2000V364H182V182H2000V0Z"/><path transform="translate(196.0 338.6) scale(0.06 -0.06)" d="M0 0V182H1818V364H0V909H2000V727H182V545H2000V0Z"/><path transform="translate(326.9 338.6) scale(0.06 -0.06)" d="M0 0V1455H182V545H1455V909H1636V545H2000V0H1818V364H182V0Z"/></g>
+  <path fill="#f2f2f2" d="M102 118h22v22h-22zM124 118h22v22h-22zM146 118h22v22h-22zM168 118h22v22h-22zM190 118h22v22h-22zM212 118h22v22h-22zM190 140h22v22h-22zM168 162h22v22h-22zM146 184h22v22h-22zM124 206h22v22h-22zM102 228h22v22h-22zM124 228h22v22h-22zM146 228h22v22h-22zM168 228h22v22h-22zM190 228h22v22h-22zM212 228h22v22h-22zM278 118h22v22h-22zM388 118h22v22h-22zM300 140h22v22h-22zM366 140h22v22h-22zM322 162h22v22h-22zM344 162h22v22h-22zM322 184h22v22h-22zM344 184h22v22h-22zM300 206h22v22h-22zM366 206h22v22h-22zM278 228h22v22h-22zM388 228h22v22h-22z"/>
 </svg>
