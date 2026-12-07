@@ -11,7 +11,7 @@ Run from this folder, with `NODE_PATH` pointing to Playwright if it is installed
 - Music: a chiptune made in code (`music.py`, no copyright). Tape screech: made in code from the border stripes (`states.py` + `asm.py`).
 - Captions: drawn in the page (`lib.js` `cap`), English, large. End card drawn in the page from the real "zeddesk" outline.
 - Game shown: Manic Miner 4 (free fan sequel, from the catalogue). Horace in the Mystic Woods was tried first.
-- The end cards show NO web address yet (owner has not chosen the domain; the repo will be `/zeddesk`). Add the address line in `trailer.js` and `portrait.js` (search for `Free in your browser`).
+- The end cards show https://akisbelibassakis.github.io/zeddesk/ (owner's choice; the repo is to be renamed to `zeddesk`). Change it in `trailer.js` and `portrait.js` (search for `Free in your browser`).
 
 ## How to remake
 1. Record clips (each script records its scenes to `out/clips/*.webm`; an optional argument picks one scene):
