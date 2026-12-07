@@ -127,6 +127,8 @@ button { font-family: Tahoma, sans-serif; cursor: pointer; }
 .chan.on { transform: translateY(calc(.25 * var(--cq))); box-shadow: 0 1px 0 #111; color: #ffb648; text-shadow: 0 0 6px #ff9a1e; }
 /* the number window (a phone held upright: with left and right arrows; its seven bars are drawn by js/retro.js) and SOURCE (the +3's monitor only) */
 .chsel { display: none; }
+.ctl { display: contents; } /* the +2's set boxes the knobs and buttons (tvs.css) */
+.s21logo, .s21badge { display: none; }
 .digwin { background: #120a08; border: 1px solid #000; border-radius: calc(.5 * var(--cq)); padding: calc(.45 * var(--cq)); box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255,255,255,.13); cursor: pointer; }
 .seg7 { display: block; width: calc(1.8 * var(--cq)); height: calc(2.9 * var(--cq)); }
 .seg7 polygon { fill: #2b1308; }

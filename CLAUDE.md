@@ -92,6 +92,8 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - One Spectrum object per model, made on first tuning and kept (`spectrums`, `spectrumFor`, `romStore` shared ROMs in main.js; `zx` is the one on the desk, reassigned in `setModel`; only it is run, others wait paused; ZX80/ZX81 are no longer reset on channel change). `setModel(m, true)` = start it afresh (a file loaded into it). Loading a Spectrum ROM discards the other machines (they start again when tuned).
 - Opening screen: a highlighted computer (starts on the 48K): arrow keys move it, up/down the other shelf (a phone's column: up/down along it), Enter unboxes, hover moves it; QL says "coming in 2.1".
 
+- +2 TV (owner-approved from a photo of a Sony Trinitron KV-21XRTA of 1986; brand kept fictional: SPECTROVISION, three dots + COLOUR 21): champagne-silver cabinet, thick flat black bezel, long silver flap + a small black control panel (VOLUME, COLOUR, ZOOM, POWER) along the bottom, no side speakers (owner removed them), no channel buttons (the remote has 1-9). `MM.tv` 440 mm for the +2 in desk48.js keeps the computer the same size as before (the screen is 2% smaller on a 1400 x 900 window: everything shares one scale limited by the window height). Phone up close: the +2's remote stands between the glass and the joystick (desk48.js `phoneZoom`, `if (p2)`).
+
 ## Left for 2.0
 - Extra machine chapters (owner said yes): 128 menu and sound, +3 disks and +3 BASIC, Microdrive commands; chapter numbers must then differ per machine (renumber visible chapters in setManualBook, cross-references as spans).
 - README: ZX80/ZX81, ROM credits, new files, tests (partly done: opening screen and manuals added).

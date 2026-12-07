@@ -220,6 +220,17 @@ const Desk48 = (() => {
     SZ.tv(tw); SZ.specCase(sw);
     put(tv, fx - f1.l * tw / 1000, fy - f1.t * tw / 1000);
     putSpec(kx - k1.l * sw / 1000, ky - k1.t * sw / 1000);
+    if (p2) { // the +2: the remote stands between the glass and the joystick in the free band (its keys work the set: power, channels, volume)
+      const zone = portrait ? [W * .1, W * .9] : [kx, kx + kw], bandTop = portrait ? fy + fh : T + 4, bandBot = portrait ? ky : ky - 4, zh2 = bandBot - bandTop - 8;
+      const rh = Math.max(60, Math.min(zh2 * .96, portrait ? 190 : 170)); SZ.rem(rh / 2.16);
+      mag = Math.max(40, Math.min(zh2 * .7, portrait ? 100 : 86)); mx = zone[0] + (zone[1] - zone[0]) * .17 - mag / 2; my = bandTop + (zh2 - mag) / 2 + 4;
+      SZ.glass(mag); put(glass, mx, my);
+      put(remote, (zone[0] + zone[1]) / 2 - remote.offsetWidth / 2, bandTop + 4 + (zh2 - remote.offsetHeight) / 2);
+      const jw = Math.min(mag * 1.25, (zone[1] - zone[0]) * .3); SZ.joy(jw);
+      put(joy, zone[0] + (zone[1] - zone[0]) * .83 - jw / 2, my + mag / 2 - joy.offsetHeight / 2);
+      clips = true;
+      return;
+    }
     SZ.glass(mag); put(glass, mx, my);
     // a small joystick beside the glass: a click plugs it in (and changes its kind), which shows the touch stick and FIRE
     const jw = mag * 1.25; SZ.joy(jw);
@@ -259,7 +270,7 @@ const Desk48 = (() => {
     if (!on || drag.dragging) return;
     // the Microdrive machine: the computer, the Interface 1's Microdrive and its cable are one group, so many computer widths wide
     gf = 1; MM.spec = p3 ? 440 : p2 ? 439 : is128 ? 344 : plus ? 319 : 233;   // mm: the +3 (440 x 174), the +2 (439 x 174), the 128K (344 x 151), the Spectrum+ (319 x 149), the 48K (233 x 144)
-    MM.tv = p3 ? 365 : p2 ? 560 : 380;       // mm: the +3's 14-inch monitor (365), the +2's 21-inch set (560), the 14-inch set (380)
+    MM.tv = p3 ? 365 : p2 ? 440 : 380;       // mm: the +3's 14-inch monitor (365), the +2's 21-inch set (440: a squarer cabinet than before, the same screen), the 14-inch set (380)
     if (if1) { document.body.classList.add('d48'); SZ.specCase(1000); gf = desk.offsetWidth / 1000; MM.spec *= gf; }
     const W = room.clientWidth, H = room.clientHeight, T = shelfPx(), kind = phoneKind();
     clips = null;

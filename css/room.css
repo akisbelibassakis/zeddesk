@@ -674,6 +674,7 @@ body.d48 .glass48 { display: block; }
 .room.zoomed :is(#rack, .manualbook) { translate: -110vw 0; }
 .room.zoomed :is(.recwrap, .multiface) { translate: 110vw 0; }
 .room.zoomed :is(.printer81, .remote48) { translate: 0 110vh; }
+.room.zoomed:not([data-kind="pc"]) .remote48 { translate: 0 0; z-index: 6; }   /* on a phone the +2's remote stands between the glass and the joystick */
 .room.zoomed[data-kind="pc"] .joystick { translate: 0 110vh; }   /* on a phone it stays, small, beside the glass */
 .room.zoomed:not([data-kind="pc"]) .joystick { z-index: 6; }
 body.d48z #shelfTop { translate: 0 -110%; }
