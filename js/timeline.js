@@ -316,7 +316,13 @@ const Timeline = (() => {
       const kk = SP.k, ifd = sp.height * .86, ifw = sp.width, ifm = IF1_MM, ifh = ifm * kk;
       // the Interface 1: a long low slab, the band of its back showing as on the desk, the wedge with its name raised at the back
       const slab = (Wd, L) => { const h = document.createElement('div'); h.style.cssText = `position:absolute;left:0;top:0;width:${Wd}px;height:${L}px;overflow:hidden`; h.appendChild(picture(target, ifw, band, 0, 0)()); h.firstChild.style.height = band + 'px'; return h; };
-      const tag = () => { const t = document.createElement('div'); t.className = 'ulabel'; t.textContent = 'ZX Interface 1'; return t; };
+      // the lettering is sized to the raised tag (W wide, L long), so on a small screen it still fits and is not cut at the left edge
+      const tag = (W, L) => {
+        const t = document.createElement('div'); t.className = 'ulabel'; t.textContent = 'ZX Interface 1';
+        const fs = Math.min(11, W * .8 / 9.6);   // about 9.6 letter heights across the text
+        t.style.cssText = `font-size:${fs}px;letter-spacing:.06em;right:auto;left:${W * .1}px;top:${Math.max(0, (L - fs * 1.2) / 2)}px`;
+        return t;
+      };
       const parts = [{ x0: 0, x1: 1, y0: 0, y1: 1, base: 0, prof: [[0, ifm], [1, ifm]], node: slab },
         { x0: .51, x1: .865, y0: -14 / ifd, y1: 26 / ifd, base: ifm, prof: [[-14 / ifd, ifm + 12], [26 / ifd, ifm + 5]], node: tag }];
       IF = makeBody({ w: ifw, d: ifd, k: kk, parts, tex: () => document.createElement('div'), shade: ['#2b2b2f', '#0d0d0e', '#26262a'], zref: 22 });
