@@ -72,7 +72,7 @@ async function fetchBytes(url, { signal, onProgress, firstWait = 30000, stallWai
 }
 
 async function searchZXDB(text, signal) {
-  const url = ZXINFO + encodeURIComponent(text) + '?mode=compact&size=30&contenttype=SOFTWARE&machinetype=' + (deskMedia() === 'tapes80' ? 'ZX80' : deskMedia() === 'tapes81' ? 'ZX81' : 'ZXSPECTRUM');
+  const url = ZXINFO + encodeURIComponent(text) + '?mode=compact&size=100&availability=Available&contenttype=SOFTWARE&machinetype=' + (deskMedia() === 'tapes80' ? 'ZX80' : deskMedia() === 'tapes81' ? 'ZX81' : 'ZXSPECTRUM');
   const data = JSON.parse(new TextDecoder().decode(await fetchBytes(url, { signal, firstWait: 20000 })));
   return data.hits.hits.map(h => {
     const s = h._source;
@@ -507,8 +507,9 @@ const catalogue = {
         const why = local.length ? '' : !g.available ? g.availability : !g.files.length ? (deskMedia() === 'tapes' ? 'No tape or snapshot' : 'No ' + medium(1) + ' release') : !files.length ? 'Not in the archive (after 2017)' : '';
         return { ...g, files: g.available ? files : [], local, own: local.length > 0, loadable: !why, why };
       });
+      const shownZXDB = zxdb.filter(g => g.own || g.loadable).slice(0, 40); // only what can really be loaded here: nothing missing, denied or not in the archive
       const others = mine.filter(m => !used.has(m)).slice(0, 300).map(libEntry);
-      this.games = [...zxdb.filter(g => g.own), ...others, ...zxdb.filter(g => !g.own)];
+      this.games = [...shownZXDB.filter(g => g.own), ...others, ...shownZXDB.filter(g => !g.own)];
       this.sel = 0; this.top = 0;
       const yours = this.games.filter(g => g.own).length;
       this.status = this.games.length ? this.games.length + ' found' + (yours ? ', ' + yours + ' yours' : '') : '!Nothing found';
