@@ -66,6 +66,20 @@ const Timeline = (() => {
     const noteW = portrait ? Math.min(W - 28, 520) : Math.min(360 * hs, W / 2 - 215 * hs - 28), noteFs = portrait ? 12.5 : 13 * hs;
     const noteH = noteHeight(noteW, noteFs, portrait), noteTop = portrait ? Math.round(96 * hs) + 8 : Math.round(22 * hs);
     let under = Infinity; // the top of the boxes under the note (landscape)
+    // the shelves' measures (landscape): also used to see how big the pinned note can be
+    const top = low ? 46 : Math.max(84, H * .1), rows = [MACHINES.slice(0, 5), MACHINES.slice(5)];
+    const capH = low ? 24 : 70, evH = low ? 0 : 52, shelfH = (H - top - 2 * (capH + evH) - 46) / 2, gap = low ? 14 : 30;
+    const k = Math.min((W - 60 - gap * 4) / 1891, (shelfH - 12) / 387);
+    // the pinned note is always shown on a computer: if it would touch the boxes of the first shelf it is made smaller (to 72%)
+    let nf = 1;
+    if (!portrait && !low) {
+      const touches = f => { // the top of the first shelf's boxes that stand under a note f times the size
+        let x = (W - (rows[0].reduce((t, m) => t + A.BOXMM[m[0]][0] * k, 0) + gap * 4)) / 2, u = Infinity;
+        for (const m of rows[0]) { const bw = A.BOXMM[m[0]][0] * k; if (x < 28 + noteW * f + 14) u = Math.min(u, top + shelfH - A.BOXMM[m[0]][1] * k); x += bw + gap; }
+        return u;
+      };
+      for (; nf > .72 && noteTop + noteHeight(noteW * nf, noteFs * nf, portrait) + 4 > touches(nf); nf -= .04);
+    }
     const box = (m, x, y, w, ht) => {
       const [k, name, date, spec, model] = m, later = !model;
       return `<button class="tlbox${later ? ' later' : ''}" data-model="${model || ''}" data-box="${k}" style="left:${x}px;top:${y}px;width:${w}px;height:${ht}px"`
@@ -78,9 +92,6 @@ const Timeline = (() => {
     if (!portrait) {
       // two shelves, 1980-84 and 1984-87; the boxes to scale (real sizes in mm: Art81.BOXMM); between two boxes a thin line runs
       // down from the plank to what happened in the world then
-      const top = low ? 46 : Math.max(84, H * .1), rows = [MACHINES.slice(0, 5), MACHINES.slice(5)];
-      const capH = low ? 24 : 70, evH = low ? 0 : 52, shelfH = (H - top - 2 * (capH + evH) - 46) / 2, gap = low ? 14 : 30;
-      const k = Math.min((W - 60 - gap * 4) / 1891, (shelfH - 12) / 387);
       const evt = (g, x, y) => {
         const off = Math.min(Math.max(x - 88, 6), W - 182) - x;
         return `<div class="tlev" style="left:${x}px;top:${y + 16}px;height:${capH + 24}px"><span style="left:${off}px">${g}</span></div>`;
@@ -114,10 +125,9 @@ const Timeline = (() => {
       });
       el.style.setProperty('--tlh', y + 30 + 'px');
     }
-    if (!portrait && !low && !coarse.matches && W >= 1100) h += '<div class="keyhint"><kbd>&larr;</kbd><kbd>&rarr;</kbd> choose &nbsp; <kbd>&uarr;</kbd><kbd>&darr;</kbd> other shelf &nbsp; <kbd>Enter</kbd> unbox</div>';
     if (!portrait) {
-      if (!low && noteW >= 270 && noteTop + noteH + 4 <= under) { // room beside the title: pinned on the wall
-        h += `<div class="tlnote" style="left:28px;top:${noteTop}px;width:${noteW}px;font-size:${noteFs}px">${note(portrait)}</div>`;
+      if (!low && noteW * nf >= 240 && noteTop + noteHeight(noteW * nf, noteFs * nf, portrait) + 4 <= under) { // room beside the title: pinned on the wall
+        h += `<div class="tlnote" style="left:28px;top:${noteTop}px;width:${noteW * nf}px;font-size:${noteFs * nf}px">${note(portrait)}</div>`;
       } else { // no room: behind a ? button
         const pw = Math.min(340, W - 28);
         h += `<button class="tlq" aria-label="How it works" aria-expanded="false">?</button><div class="tlnote pop" hidden style="left:14px;top:52px;width:${pw}px;font-size:${low ? 12 : 13}px">${note(portrait)}</div>`;

@@ -41,7 +41,7 @@ for ($i = 0; $i -lt 4; $i++) {
 }
 $g.ResetClip()
 $font = New-Object Drawing.Font 'Arial', 52, ([Drawing.FontStyle]::Bold), ([Drawing.GraphicsUnit]::Pixel)
-$g.DrawString('ZX', $font, [Drawing.Brushes]::White, 26, 30)
+$g.DrawString('Zed', $font, [Drawing.Brushes]::White, 26, 30)
 $g.Dispose()
 $ms = New-Object IO.MemoryStream; $bmp.Save($ms, [Drawing.Imaging.ImageFormat]::Png); $png = $ms.ToArray()
 $ico = New-Object IO.MemoryStream; $w = New-Object IO.BinaryWriter $ico

@@ -261,5 +261,3 @@ html.upscale { --vh100: calc(100vh * var(--k) - var(--shelf)); }
 #timeline .tlcap .nr { display: inline-block; min-width: 17px; height: 17px; margin-right: 5px; border-radius: 9px; background: #3a2a1a; color: #f0e2c8; font: bold 11px/17px Arial, sans-serif; text-align: center; vertical-align: 1px; }
 #timeline .tlcap.small .nr { min-width: 12px; height: 12px; font-size: 8px; line-height: 12px; border-radius: 6px; margin-right: 3px; }
 #timeline .tlcap.sel .nr { background: #c8262b; }
-#timeline .keyhint { position: absolute; z-index: 6; right: 70px; top: 18px; font: 13px Georgia, serif; color: #3a2a1a; background: rgba(251,243,214,.8); padding: 5px 14px; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-#timeline .keyhint kbd { font: bold 11px Arial, sans-serif; border: 1px solid #6a5640; border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; background: #fff; margin: 0 2px; }
