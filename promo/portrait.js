@@ -48,7 +48,7 @@ const sc={
     const o=document.createElement('div');
     o.style.cssText='position:fixed;inset:0;background:#000;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff;font:600 30px Inter,system-ui,sans-serif;text-align:center;padding:0 24px';
     h.firstChild.style.color='#fff';o.appendChild(h);
-    o.insertAdjacentHTML('beforeend','<svg viewBox="0 0 200 22" width="420"><g transform="skewX(-45)"><rect x="40" width="30" height="22" fill="#d9281d"/><rect x="72" width="30" height="22" fill="#f5cf12"/><rect x="104" width="30" height="22" fill="#4dae3e"/><rect x="136" width="30" height="22" fill="#28a7b8"/></g></svg><div>Free in your browser</div><div style="font-size:16px;color:#aaa;margin-top:20px">A fan project. Not made or endorsed by Sky, Sinclair Research or Amstrad.</div>');
+    o.insertAdjacentHTML('beforeend','<svg viewBox="0 0 200 22" width="420"><g transform="skewX(-45)"><rect x="40" width="30" height="22" fill="#d9281d"/><rect x="72" width="30" height="22" fill="#f5cf12"/><rect x="104" width="30" height="22" fill="#4dae3e"/><rect x="136" width="30" height="22" fill="#28a7b8"/></g></svg><div>Free in your browser</div><div style="font-size:19px;color:#9fd;word-break:break-all">https://akisbelibassakis.github.io/zeddesk/</div><div style="font-size:16px;color:#aaa;margin-top:20px">A fan project. Not made or endorsed by Sky, Sinclair Research or Amstrad.</div>');
     document.body.appendChild(o);});
    await p.waitForTimeout(9000);},{...O,timeline:1,q:'?timeline'});}
 };
