@@ -30,7 +30,7 @@ exports.INSTALL = `(() => {
   const gg = o.querySelector('#i2g').getContext('2d'); gg.fillStyle = '#000';
   [['Remember', 72], ['the 80s?', 92]].forEach(([line, y0]) => [...line].forEach((ch, i) => { const b = 0x3d00 + (ch.charCodeAt(0) - 32) * 8; const x0 = 128 - line.length * 8 + i * 16; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (rom[b + y] & (0x80 >> x)) gg.fillRect(x0 + x * 2, y0 + y * 2, 2, 2); }));
   const paper = o.querySelector('#i2p');
-  // quick 80s slides (drawn here, no pictures): 8 slides of 0.2375 s
+  // quick 80s slides (drawn here, no pictures): 10 slides of 0.19 s
   const sl = document.createElement('canvas'); sl.id = 'i2s'; sl.width = W; sl.height = H; sl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:none'; o.appendChild(sl);
   const sg = sl.getContext('2d');
   const txtw = (txt, cx, cy, sc, col) => { sg.fillStyle = col; const w = txt.length * 8 * sc; [...txt].forEach((ch, i) => { const b = 0x3d00 + (ch.charCodeAt(0) - 32) * 8; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (rom[b + y] & (0x80 >> x)) sg.fillRect(Math.round(cx - w / 2 + (i * 8 + x) * sc), Math.round(cy + y * sc), sc, sc); }); };
@@ -83,11 +83,13 @@ exports.INSTALL = `(() => {
     ['#0000cd', 'ROLLER DISCO', (b, X, Y) => { const T = (x1, y1, x2, y2, w, c) => { sg.strokeStyle = c || '#000'; sg.lineCap = 'round'; sg.lineWidth = w * b; sg.beginPath(); sg.moveTo(X + x1 * b, Y + y1 * b); sg.lineTo(X + x2 * b, Y + y2 * b); sg.stroke(); };
       T(0, -4, 1, 4, 5); T(0, -4, -10, -9, 2.2); T(0, -4, 9, -1, 2.2); T(1, 4, -6, 11, 2.6); T(1, 4, 9, 9, 2.6); C(X, Y - 10 * b, 3.6 * b, '#000'); for (const [x, y] of [[-8, 13], [-4, 13], [9, 12], [13, 12]]) C(X + x * b, Y + y * b, 1.7 * b, '#cdcd00'); R(X - 18 * b, Y + 15 * b, 36 * b, b, '#fff'); C(X + 12 * b, Y - 13 * b, 3 * b, '#fff'); for (let i = 0; i < 8; i++) R(X + (9 + Math.cos(i * .8) * 5) * b, Y + (-13 + Math.sin(i * .8) * 5) * b, .8 * b, .8 * b, '#cdcd00'); }],
   ];
-  window.__slide = k => { sl.style.display = ''; slide(k); };
-  const slide = k => { const [bg, label, draw] = SL[k]; sg.fillStyle = bg; sg.fillRect(0, 0, W, H); const b = Math.round(Math.min(W, H) / 40); const sc = /PUNK|BIG HAIR|BREAKDANCE|AEROBICS|KEYTAR|ROLLER/.test(label) ? .72 : 1; draw(b * sc, W / 2, H * (sc < 1 ? .45 : .38)); txtw(label, W / 2, H * .78, Math.round(b * .55), bg == '#fff' || bg == '#cdcd00' || bg == '#00cdcd' || bg == '#00cd00' ? '#000' : '#fff'); };
+  window.__slide = k => { sl.style.display = ''; slide(SL[k]); };
+  const ORDER = ['CUBE', 'PUNK', 'BOOMBOX', 'SHUTTLE', 'BREAKDANCE', 'BERLIN', 'KEYTAR', 'HALLEY', 'ROLLER DISCO', 'PALM'];   // the ten used, in this order
+  const SEL = ORDER.map(l => [...SL].reverse().find(e => e[1].startsWith(l)));
+  const slide = e => { const [bg, label, draw] = e; sg.fillStyle = bg; sg.fillRect(0, 0, W, H); const b = Math.round(Math.min(W, H) / 40); const sc = /PUNK|BIG HAIR|BREAKDANCE|AEROBICS|KEYTAR|ROLLER/.test(label) ? .72 : 1; draw(b * sc, W / 2, H * (sc < 1 ? .45 : .38)); txtw(label, W / 2, H * .78, Math.round(b * .55), bg == '#fff' || bg == '#cdcd00' || bg == '#00cdcd' || bg == '#00cd00' ? '#000' : '#fff'); };
   window.__i2 = t => {
     // border
-    sl.style.display = t < P.slides ? '' : 'none'; if (t < P.slides) slide(Math.floor(t / (P.slides / 8)));
+    sl.style.display = t < P.slides ? '' : 'none'; if (t < P.slides) slide(SEL[Math.min(SEL.length - 1, Math.floor(t / (P.slides / SEL.length)))]);
     const copy = t < P.copy; paper.style.background = copy ? '#fff' : '#000'; o.querySelector('#i2t').style.display = copy ? '' : 'none'; o.querySelector('#i2g').style.display = copy && t >= P.tag ? '' : 'none'; o.querySelector('#i2t').style.visibility = t >= P.cr ? 'visible' : 'hidden';
     let tone = t >= P.copy && t < P.tone, data = t >= P.tone && t < P.data;
     g.clearRect(0, 0, W, H);
@@ -118,7 +120,7 @@ if (require.main === module) {
       await run('i2-'+n,V,async p=>{
         await p.evaluate(exports.INSTALL);
         if(which==='mock'){
-          for (const t of [0.1,0.35,0.6,0.85,1.1,1.35,1.6,1.8,2.6,3.6,5.5,6.9]) { await p.evaluate(t=>window.__i2(t),t); await p.screenshot({path:S+`m2-${n}-${t}.png`}); }
+          for (const t of [0.1,0.29,0.48,0.67,0.86,1.05,1.24,1.43,1.62,1.8,2.6,3.6,5.5,6.9]) { await p.evaluate(t=>window.__i2(t),t); await p.screenshot({path:S+`m2-${n}-${t}.png`}); }
         } else { await p.evaluate(()=>window.__i2start()); await p.waitForTimeout(7600); }
       },{...O,timeline:1,q:'?timeline'});
     }
