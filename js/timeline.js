@@ -35,17 +35,15 @@ const Timeline = (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 
-  // The title: "zedesk" in the letters of "Sinclair logo" by Michal Nowak (FontStruct, CC BY-SA 3.0, fonts/sinclair-logo/): the font's outlines
-  // (y up, baseline 0, ascender 875) drawn as paths, with a mask that makes every gap 36 units wider so they stay open at this size.
-  const GLYPH = {"z": "M0 0V438H1125V500H0V688H1313V250H188V188H1313V0Z", "e": "M1125 438V500H188V438ZM0 0V688H1313V250H188V188H1313V0Z", "d": "M1125 188V500H188V188ZM0 0V688H1125V875H1313V0Z", "s": "M0 0V188H1125V250H0V688H1313V500H188V438H1313V0Z", "k": "M0 0V875H188V500L563 688H1313V500H563L250 344L563 188H1313V0H563L188 188V0Z"};
+  // The title: "zedesk" in the letters of the font "Spec" by Blue91233 (FontStruct, CC BY 3.0, fonts/spec/): the font's outlines (y up,
+  // baseline 0, ascender 1455, 2000 units to the em) drawn as paths [outline, advance].
+  const GLYPH = {"z": ["M0 0V545H2000V727H0V909H2182V364H182V182H2182V0Z", 2363], "e": ["M1818 545V727H182V545ZM0 0V909H2000V364H182V182H2000V0Z", 2181], "d": ["M1818 182V727H182V182ZM0 0V909H1818V1455H2000V0Z", 2181], "s": ["M0 0V182H1818V364H0V909H2000V727H182V545H2000V0Z", 2181], "k": ["M0 0V1455H182V545H1455V909H1636V545H2000V0H1818V364H182V0Z", 2181]};
   function wordmark(width) {
-    const GAP = 36, SP = 110, A = 1313 + SP, word = 'zedesk', vw = word.length * A - SP;
-    let body = '';
-    [...word].forEach((ch, i) => {
-      const t = `translate(${i * A} 875) scale(1 -1)`;
-      body += `<mask id="twm${i}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="12000" height="1300"><g transform="${t}"><path d="${GLYPH[ch]}" fill="#fff" stroke="#000" stroke-width="${GAP}"/></g></mask><g mask="url(#twm${i})"><path transform="${t}" d="${GLYPH[ch]}"/></g>`;
-    });
-    return `<svg class="tlword" viewBox="0 0 ${vw} 875" width="${width}" height="${(width * 875 / vw).toFixed(1)}" fill="currentColor" aria-hidden="true">${body}</svg>`;
+    const word = 'zedesk', H = 1455;
+    let x = 0, body = '';
+    for (const ch of word) { body += `<path transform="translate(${x} ${H}) scale(1 -1)" d="${GLYPH[ch][0]}"/>`; x += GLYPH[ch][1]; }
+    const vw = x - 181;   // the last letter's own width, no space after it
+    return `<svg class="tlword" viewBox="0 0 ${vw} ${H}" width="${width}" height="${(width * H / vw).toFixed(1)}" fill="currentColor" aria-hidden="true">${body}</svg>`;
   }
   const RAINBOW = '<svg class="tlrainbow" viewBox="0 0 40 40" aria-hidden="true"><path d="M40 4L4 40H12L40 12z" fill="#d9281d"/><path d="M40 13L13 40H21L40 21z" fill="#f5cf12"/><path d="M40 22L22 40H30L40 30z" fill="#4dae3e"/><path d="M40 31L31 40H40z" fill="#28a7b8"/></svg>';
   // the note's lines: no F12 on a phone (no keyboard); on a phone held upright the shelf is a long column

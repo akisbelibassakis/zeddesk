@@ -1,13 +1,13 @@
 ﻿The font file in this archive was created using Fontstruct the free, online
 font-building tool.
-This font was created by Michał Nowak.
+This font was created by “Blue91233”.
 This font has a homepage where this archive and other versions may be found:
-https://fontstruct.com/fontstructions/show/245226
+https://fontstruct.com/fontstructions/show/1448628
 [ancestry]
 Try Fontstruct at https://fontstruct.com
 It’s easy and it’s fun.
 
-Fontstruct is copyright ©2009-2026 Rob Meek
+Fontstruct is copyright ©2017-2026 Rob Meek
 
 LEGAL NOTICE:
 In using this font you must comply with the licensing terms described in the
