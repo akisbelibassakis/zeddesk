@@ -3,7 +3,7 @@
 // Phases (seconds): white screen with the copyright line 0-2.0 (the tag "Remember the 80s?" shows from 0.3), tape tone 2.0-2.7,
 // data 2.7-4.3 (the title loads in rows), rainbow stripes 4.3-5.0 (fade over the last 0.3). Text is drawn with the Spectrum's own ROM font (window.ZX48_ROM, char 127 = the (c) sign).
 exports.INSTALL = `(() => {
-  const P = { copy: 2.0, tone: 2.7, data: 4.3, rb: 0.7, end: 5.0, tag: 0.3 };
+  const P = { slides: 1.9, tag: 1.9, cr: 3.3, copy: 4.1, tone: 4.8, data: 6.4, rb: 0.7, end: 7.1 };
   const o = document.createElement('div'); o.id = 'intro2';
   o.style.cssText = 'position:fixed;inset:0;z-index:99997;background:#fff;overflow:hidden';
   const port = innerHeight > innerWidth;
@@ -30,9 +30,25 @@ exports.INSTALL = `(() => {
   const gg = o.querySelector('#i2g').getContext('2d'); gg.fillStyle = '#000';
   [['Remember', 72], ['the 80s?', 92]].forEach(([line, y0]) => [...line].forEach((ch, i) => { const b = 0x3d00 + (ch.charCodeAt(0) - 32) * 8; const x0 = 128 - line.length * 8 + i * 16; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (rom[b + y] & (0x80 >> x)) gg.fillRect(x0 + x * 2, y0 + y * 2, 2, 2); }));
   const paper = o.querySelector('#i2p');
+  // quick 80s slides (drawn here, no pictures): 8 slides of 0.2375 s
+  const sl = document.createElement('canvas'); sl.id = 'i2s'; sl.width = W; sl.height = H; sl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:none'; o.appendChild(sl);
+  const sg = sl.getContext('2d');
+  const txtw = (txt, cx, cy, sc, col) => { sg.fillStyle = col; const w = txt.length * 8 * sc; [...txt].forEach((ch, i) => { const b = 0x3d00 + (ch.charCodeAt(0) - 32) * 8; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (rom[b + y] & (0x80 >> x)) sg.fillRect(Math.round(cx - w / 2 + (i * 8 + x) * sc), Math.round(cy + y * sc), sc, sc); }); };
+  const SL = [
+    ['#0000cd', 'ARCADE', (b, X, Y) => { ['..#.....#..', '...#...#...', '..#######..', '.##.###.##.', '###########', '#.#######.#', '#.#.....#.#', '...##.##...'].forEach((r, y) => [...r].forEach((c, x) => { if (c == '#') { sg.fillStyle = '#fff'; sg.fillRect(X + (x - 5.5) * b, Y + (y - 4) * b, b, b); } })); }],
+    ['#cd0000', 'TAPE', (b, X, Y) => { sg.fillStyle = '#fff'; sg.fillRect(X - 14 * b, Y - 8 * b, 28 * b, 18 * b); sg.fillStyle = '#000'; sg.fillRect(X - 12 * b, Y - 6 * b, 24 * b, 7 * b); sg.fillStyle = '#fff'; sg.fillRect(X - 8 * b, Y - 4 * b, 16 * b, 3 * b); for (const dx of [-7, 7]) { sg.fillStyle = '#000'; sg.fillRect(X + (dx - 3) * b, Y + 2 * b, 6 * b, 6 * b); sg.fillStyle = '#fff'; sg.fillRect(X + (dx - 1) * b, Y + 4 * b, 2 * b, 2 * b); } }],
+    ['#cdcd00', 'JOYSTICK', (b, X, Y) => { sg.fillStyle = '#000'; sg.fillRect(X - 12 * b, Y + 4 * b, 24 * b, 6 * b); sg.fillRect(X - b, Y - 8 * b, 2 * b, 13 * b); sg.fillStyle = '#cd0000'; sg.fillRect(X - 4 * b, Y - 14 * b, 8 * b, 8 * b); sg.fillRect(X - 10 * b, Y + 1 * b, 4 * b, 3 * b); sg.fillRect(X + 6 * b, Y + 1 * b, 4 * b, 3 * b); }],
+    ['#00cd00', 'DISK', (b, X, Y) => { sg.fillStyle = '#000'; sg.fillRect(X - 12 * b, Y - 12 * b, 24 * b, 24 * b); sg.fillStyle = '#ccc'; sg.fillRect(X - 7 * b, Y - 12 * b, 14 * b, 9 * b); sg.fillStyle = '#000'; sg.fillRect(X + 2 * b, Y - 11 * b, 3 * b, 7 * b); sg.fillStyle = '#fff'; sg.fillRect(X - 9 * b, Y + 1 * b, 18 * b, 10 * b); }],
+    ['#cd00cd', 'TV', (b, X, Y) => { sg.fillStyle = '#fff'; sg.fillRect(X - 14 * b, Y - 9 * b, 28 * b, 20 * b); sg.fillStyle = '#000'; sg.fillRect(X - 11 * b, Y - 7 * b, 20 * b, 15 * b); sg.fillStyle = '#fff'; sg.fillRect(X + 11 * b, Y - 4 * b, 2 * b, 2 * b); sg.fillRect(X + 11 * b, Y, 2 * b, 2 * b); sg.fillStyle = '#000'; for (let i = 0; i < 7; i++) { sg.fillRect(X - (2 + i) * b - 0 + 2 * b, Y - (10 + i) * b, b, b); sg.fillRect(X + (2 + i) * b, Y - (10 + i) * b, b, b); } }],
+    ['#000', 'CUBE', (b, X, Y) => { const cs = ['#cd0000', '#fff', '#0000cd', '#00cd00', '#cdcd00', '#ff8800', '#fff', '#cd0000', '#00cd00']; cs.forEach((c, i) => { sg.fillStyle = c; sg.fillRect(X + ((i % 3) * 9 - 13) * b, Y + (Math.floor(i / 3) * 9 - 13) * b, 8 * b, 8 * b); }); }],
+    ['#00cdcd', '1980', (b, X, Y) => { txtw('ZX', X, Y - 8 * b, Math.round(b * 2.6), '#000'); }],
+    ['#fff', '1987', (b, X, Y) => { ['#d9281d', '#f5cf12', '#4dae3e', '#28a7b8'].forEach((c, i) => { sg.fillStyle = c; sg.beginPath(); const x0 = X - 14 * b + i * 7 * b, y1 = Y + 8 * b; sg.moveTo(x0 + 10 * b, Y - 10 * b); sg.lineTo(x0 + 17 * b, Y - 10 * b); sg.lineTo(x0 + 7 * b, y1); sg.lineTo(x0, y1); sg.fill(); }); }],
+  ];
+  const slide = k => { const [bg, label, draw] = SL[k]; sg.fillStyle = bg; sg.fillRect(0, 0, W, H); const b = Math.round(Math.min(W, H) / 40); draw(b * (k == 0 ? 1.8 : 1), W / 2, H * (k == 0 ? .42 : .38)); txtw(label, W / 2, H * .78, Math.round(b * .55), bg == '#fff' || bg == '#cdcd00' || bg == '#00cdcd' ? '#000' : '#fff'); };
   window.__i2 = t => {
     // border
-    const copy = t < P.copy; paper.style.background = copy ? '#fff' : '#000'; o.querySelector('#i2t').style.display = copy ? '' : 'none'; o.querySelector('#i2g').style.display = copy && t >= P.tag ? '' : 'none';
+    sl.style.display = t < P.slides ? '' : 'none'; if (t < P.slides) slide(Math.floor(t / (P.slides / SL.length)));
+    const copy = t < P.copy; paper.style.background = copy ? '#fff' : '#000'; o.querySelector('#i2t').style.display = copy ? '' : 'none'; o.querySelector('#i2g').style.display = copy && t >= P.tag ? '' : 'none'; o.querySelector('#i2t').style.visibility = t >= P.cr ? 'visible' : 'hidden';
     let tone = t >= P.copy && t < P.tone, data = t >= P.tone && t < P.data;
     g.clearRect(0, 0, W, H);
     if (tone || data) {
@@ -62,8 +78,8 @@ if (require.main === module) {
       await run('i2-'+n,V,async p=>{
         await p.evaluate(exports.INSTALL);
         if(which==='mock'){
-          for (const t of [0.2,1.2,3.0,4.7]) { await p.evaluate(t=>window.__i2(t),t); await p.screenshot({path:S+`m2-${n}-${t}.png`}); }
-        } else { await p.evaluate(()=>window.__i2start()); await p.waitForTimeout(5600); }
+          for (const t of [0.1,0.35,0.6,0.85,1.1,1.35,1.6,1.8,2.6,3.6,5.5,6.9]) { await p.evaluate(t=>window.__i2(t),t); await p.screenshot({path:S+`m2-${n}-${t}.png`}); }
+        } else { await p.evaluate(()=>window.__i2start()); await p.waitForTimeout(7600); }
       },{...O,timeline:1,q:'?timeline'});
     }
   })();
