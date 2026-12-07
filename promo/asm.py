@@ -10,6 +10,9 @@ def tape_wav(states,ss,dur,path):
         a=int(i*sr/10);b=min(n,int((i+1)*sr/10))
         t=np.arange(b-a)/sr
         if st=='p': y[a:b]=np.sign(np.sin(2*np.pi*807*(t+a/sr)))
+        elif st=='b':
+            n2=int(0.06*sr)
+            y[a:a+n2]=np.sign(np.sin(2*np.pi*(520+(k-int(ss*10))*45)*t[:n2]))
         elif st=='d':
             seg=np.zeros(b-a);pos=0
             while pos<b-a:
