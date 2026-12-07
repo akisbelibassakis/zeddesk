@@ -105,9 +105,12 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - Unconfirmed proposals: ZX80/81 joystick in Cursor mode; RAM pack wobble option (off by default).
 - Then ask the owner about merging `v2` → `master`.
 
-## 2.1: the QL
+## 2.1: the QL (plan approved by the owner; full plan: scratchpad PLAN-2.1-QL.md, no code yet)
 68008 core, Minerva ROM, Vision QL monitor (front view), two Microdrives on the right of the keyboard, keyboard visible
 with the rest of the machine draggable into view, cartridge rack.
+- Decisions: ship Minerva 1.98 with credit + GPL notice (GPL source from 1.89; Dilwyn Jones says OK for emulators worldwide; NOT confirmed by the author Laurence Reeves: write to him / the QL Forum, remove the ROM if he says no; never ship original Sinclair QDOS). RAM: 128K default + a 640K choice. Microdrives: sector level first (QL `.mdr` is 174,930 bytes, not the Spectrum's 137,922), bit level only if a program needs it. IPC (8049) emulated as a protocol, not as a chip.
+- Order (owner chose): DESK MOCK FIRST (Vision QL monitor, case, drives, rack: a few screenshots), then M1 `js/m68k.js` + `test/m68k-test.js` (Tom Harte 680x0 JSON tests, small sample committed), M2 ZX8301/ZX8302/IPC, Minerva boots, M3 keyboard/sound/clock, M4 Microdrives + rack, M5 catalogue (spike first: ZXDB/ZXInfo QL machine type and archive.org files not confirmed), M6 desk finish (drag, phones, glass, unboxing), M7 booklet, README, tests, `sw.js` CACHE.
+- Not in 2.1: networks, serial/printer ports, disk/hard disk interfaces, snapshots.
 
 ## Known limits
 - ZX80 titles in ZXDB are all under `/zxdb/` paths (post-2017) and can't be downloaded; the catalogue lists them only.
