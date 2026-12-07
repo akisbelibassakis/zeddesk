@@ -30,6 +30,7 @@ def asm(segs,out,audio,W=1920,H=1080,xf=0.3,crop=None,narr=None):
     inputs=[];fc=[];lens=[]
     segs=[tuple(x)+(0,)*(5-len(x)) for x in segs]
     for i,(f,ss,d,sp,tp) in enumerate(segs):
+        if f!='music' and ss+d*sp>clipdur(f)+0.05: print('WARNING segment',i,f,'asks for',round(ss+d*sp,1),'s but the clip has',round(clipdur(f),1),'s: the video will freeze after it')
         inputs+=['-ss',str(ss),'-t',str(d*sp),'-i',S+'clips/'+f+'.webm']
         v=f'[{i}:v]setpts=(PTS-STARTPTS)/{sp},fps=25'
         if crop: v+=','+crop
