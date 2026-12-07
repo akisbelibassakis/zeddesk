@@ -70,12 +70,19 @@ const Timeline = (() => {
     const top = low ? 46 : Math.max(84, H * .1), rows = [MACHINES.slice(0, 5), MACHINES.slice(5)];
     const capH = low ? 24 : 70, evH = low ? 0 : 52, shelfH = (H - top - 2 * (capH + evH) - 46) / 2, gap = low ? 14 : 30;
     const k = Math.min((W - 60 - gap * 4) / 1891, (shelfH - 12) / 387);
+    // the boxes of a shelf are spread over its whole length (the plank runs from 20px to W - 20px): the space between two boxes is
+    // what is left after the boxes and a small margin at each end
+    const spread = row => {
+      const bws = row.reduce((t, m) => t + A.BOXMM[m[0]][0] * k, 0), mg = 14;
+      const g = Math.max(gap, (W - 40 - 2 * mg - bws) / (row.length - 1));
+      return { x0: Math.max(20 + mg, (W - bws - g * (row.length - 1)) / 2), g };
+    };
     // the pinned note is always shown on a computer: if it would touch the boxes of the first shelf it is made smaller (to 72%)
     let nf = 1;
     if (!portrait && !low) {
       const touches = f => { // the top of the first shelf's boxes that stand under a note f times the size
-        let x = (W - (rows[0].reduce((t, m) => t + A.BOXMM[m[0]][0] * k, 0) + gap * 4)) / 2, u = Infinity;
-        for (const m of rows[0]) { const bw = A.BOXMM[m[0]][0] * k; if (x < 28 + noteW * f + 14) u = Math.min(u, top + shelfH - A.BOXMM[m[0]][1] * k); x += bw + gap; }
+        const sp = spread(rows[0]); let x = sp.x0, u = Infinity;
+        for (const m of rows[0]) { const bw = A.BOXMM[m[0]][0] * k; if (x < 28 + noteW * f + 14) u = Math.min(u, top + shelfH - A.BOXMM[m[0]][1] * k); x += bw + sp.g; }
         return u;
       };
       for (; nf > .72 && noteTop + noteHeight(noteW * nf, noteFs * nf, portrait) + 4 > touches(nf); nf -= .04);
@@ -99,15 +106,15 @@ const Timeline = (() => {
       rows.forEach((row, ri) => {
         const y0 = top + shelfH * (ri + 1) + (capH + evH) * ri;
         h += `<div class="tlplank" style="top:${y0}px;height:${low ? 9 : 16}px"></div>`;
-        const rw = row.reduce((t, m) => t + A.BOXMM[m[0]][0] * k, 0) + gap * (row.length - 1);
-        let x = (W - rw) / 2;
+        const sp = spread(row);
+        let x = sp.x0;
         if (!low && ri === 1) h += evt(GAPS[4], x - 20, y0);   // between the QL, at the end of the first shelf, and the Spectrum+
         row.forEach((m, i) => {
           const [mw, mh] = A.BOXMM[m[0]], bw = mw * k, bh = mh * k;
           if (ri === 0 && x < 28 + noteW + 14) under = Math.min(under, y0 - bh);
           h += box(m, x, y0 - bh, bw, bh) + cap(m, x + bw / 2 - 95, y0 + (low ? 11 : 22), 190, low);
-          if (!low && i < row.length - 1) h += evt(GAPS[ri ? 5 + i : i], x + bw + gap / 2, y0);
-          x += bw + gap;
+          if (!low && i < row.length - 1) h += evt(GAPS[ri ? 5 + i : i], x + bw + sp.g / 2, y0);
+          x += bw + sp.g;
         });
       });
     } else {
