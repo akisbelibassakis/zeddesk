@@ -164,31 +164,41 @@ const Desk48 = (() => {
   // when each kind had a row of its own
   function bestRows(items, R, w, room) {
     let best = null;
-    for (let m = 1; m < (1 << items.length) - 1; m++) {
-      const a = items.filter((_, i) => m >> i & 1), b = items.filter((_, i) => !(m >> i & 1));
-      const ha = (w - GAP * (a.length - 1)) / rowF(a, R), hb = (w - GAP * (b.length - 1)) / rowF(b, R), h = Math.min(ha, hb, (room - GAP) / 2), slack = Math.abs(ha - hb);
+    for (let m = 1; m < (1 << items.length); m++) {   // m with every bit set = all in one row (the best when the room is a low strip)
+      const a = items.filter((_, i) => m >> i & 1), b = items.filter((_, i) => !(m >> i & 1)), one = !b.length;
+      const ha = (w - GAP * (a.length - 1)) / rowF(a, R), hb = one ? Infinity : (w - GAP * (b.length - 1)) / rowF(b, R), h = Math.min(ha, hb, one ? room : (room - GAP) / 2), slack = one ? 0 : Math.abs(ha - hb);
       if (!best || h > best.h + .5 || (Math.abs(h - best.h) <= .5 && slack < best.slack)) best = { a, b, h, slack };
     }
     return best;
   }
   // phone, sideways: the television big at the left, the 48K at the right, the gadgets in two rows above the 48K
   function land(W, H, T) {
-    const R = allR(), h = H - T, items = [...ROW1, ...ROW2];
+    const R = allR(), h = H - T, all = [...ROW1, ...ROW2];
     const tw = Math.min((h - 8) / R.tv, W * .64 - 20), mw = Math.min(W - tw - 16, Math.max(W * (p3 ? .56 : p2 ? .47 : plus ? .44 : .36), 280));
     SZ.tv(tw); SZ.spec(mw);
-    const mh = mw * R.spec, tvh = tw * R.tv, x0 = W - mw - 4, room = h - 8 - mh - GAP;
-    let part = bestRows(items, R, mw, room);
-    for (let i = 0; i < 2; i++) { for (const k of items) R[k] = ratioOf(k, part.h / R[k]); part = bestRows(items, R, mw, room); }   // paddings in pixels: measure again at the width each gets
+    // the column right of the television: the rows of gadgets use all of its width; in a low window the tape rack, a tall thin thing,
+    // stands by itself in the free strip left of the computer, as tall as the computer, where a finger can reach it
+    const gx = tw + 10, gw = W - 4 - gx, mh = mw * R.spec, tvh = tw * R.tv, x0 = W - mw - 4, room0 = h - 8 - mh - GAP;
+    const lw = x0 - gx - GAP, strip = all.includes('rack') && lw >= 30 && room0 < 110;
+    const items = strip ? all.filter(k => k !== 'rack') : all;
+    let room = room0;
+    let part = bestRows(items, R, gw, room);
+    for (let i = 0; i < 2; i++) { for (const k of items) R[k] = ratioOf(k, part.h / R[k]); part = bestRows(items, R, gw, room); }   // paddings in pixels: measure again at the width each gets
     // the Multiface's red button stands 12 units above its case: room is kept free for it, above its row (top row) or in the gap
     // between the two rows (bottom row), so it never goes under the shelf or a neighbour and can be tapped
     const btnRoom = pt => pt.a.includes('mf') || pt.b.includes('mf') ? 12 * (pt.h / R.mf) / 124 + 3 : 0;
     let btn = btnRoom(part);
-    if (btn) { part = bestRows(items, R, mw, room - btn); for (const k of items) R[k] = ratioOf(k, part.h / R[k]); btn = btnRoom(part); }
+    if (btn) { part = bestRows(items, R, gw, room - btn); for (const k of items) R[k] = ratioOf(k, part.h / R[k]); btn = btnRoom(part); }
     put(tv, 4, T + 4 + (h - 8 - tvh) / 2);
     putGroup(x0, T + h - 4 - mh);
-    const y0 = T + 4 + (room - btn - 2 * part.h - GAP) / 2 + (part.a.includes('mf') ? btn : 0);
-    placeRow(part.a, R, x0, y0, part.h, mw);
-    placeRow(part.b, R, x0, y0 + part.h + GAP + (part.b.includes('mf') ? btn : 0), part.h, mw);
+    const two = part.b.length > 0, rowsH = two ? 2 * part.h + GAP : part.h;
+    const y0 = T + 4 + (room - btn - rowsH) / 2 + (part.a.includes('mf') ? btn : 0);
+    placeRow(part.a, R, gx, y0, part.h, gw);
+    if (two) placeRow(part.b, R, gx, y0 + part.h + GAP + (part.b.includes('mf') ? btn : 0), part.h, gw);
+    if (strip) {
+      const hr = Math.min(mh, lw * R.rack), wr = fitItem('rack', hr, R);
+      put(rack, gx + (lw - wr) / 2, T + h - 4 - mh + (mh - rack.offsetHeight) / 2);
+    }
   }
 
   // phone, up close: only the television's screen in its frame (the bezel) and only the 48K's keyboard (.kbd), the rest
