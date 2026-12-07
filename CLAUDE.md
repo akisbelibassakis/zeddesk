@@ -100,6 +100,7 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - The logos on the desk machines themselves (index.html inline SVG, 10 copies of the old logo) could take the new flat logo too (owner asked only for the boxes).
 - ZX80/ZX81 programs in the user's own libraries (folders and zips).
 - Real-speed tape loading with sound (NORMAL/FAST).
+- TO DO (owner, later): ZX80 and ZX81 downloads. spectrumcomputing.co.uk serves the ZXDB `/zxdb/...` files (tested: 1KBreakout.o.zip, 677 bytes, valid) but sends NO CORS headers, so the page cannot fetch them. ZXDB has 33 Available ZX80 programs (~81 KB). Idea: ship them in the repo (`zx80/`, same for the ZX81 files that are not on the archive.org mirror) and let the catalogue load them locally; needs the owner's OK on redistributing (ZXDB "Available" = distribution allowed). Until then the ZX80 catalogue shows no ZXDB titles.
 - +2/+3 desks (desk48.js + css/tvs.css): +2 = 'Spectrovision Colour 21' black set (560 mm) with a remote (keys work power, channels, volume, full), case 439 mm; +3 = 'Datavision RGB 14' monitor (365 mm, tube over a control strip, no channel keys), case 440 mm; no ZX Printer on either. Sizes from the Sinclair Collection / Rigpix; the TV sizes are my estimates (CTM644 monitor ~365 mm).
 - Unconfirmed proposals: ZX80/81 joystick in Cursor mode; RAM pack wobble option (off by default).
 - Then ask the owner about merging `v2` → `master`.
