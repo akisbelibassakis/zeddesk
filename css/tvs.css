@@ -96,7 +96,7 @@ body.dremote .remote48 { display: flex; }
 .remote48 button { border: 0; padding: 0; color: #d3d6db; font: 600 1.25em Helvetica, Arial, sans-serif; border-radius: .5em; cursor: pointer;
   background: linear-gradient(#4a4c50, #2b2c2f); box-shadow: 0 .25em 0 #050506, inset 0 .08em 0 rgba(255,255,255,.2); }
 .remote48 button:active { transform: translateY(.2em); box-shadow: 0 .05em 0 #050506; }
-.remote48 .rpow { width: 3.4em; height: 2em; background: linear-gradient(#b02a22, #7a1713); color: #fff; font-size: 1em; }
+.remote48 .rpow { width: 4.25em; height: 2.5em; background: linear-gradient(#b02a22, #7a1713); color: #fff; font-size: .8em; } /* the word POWER fits inside the button */
 .remote48 .rgrid { display: grid; grid-template-columns: repeat(3, 2.9em); gap: .6em .5em; }
 .remote48 .rgrid button { height: 2.2em; }
 .remote48 .rvol { display: grid; grid-template-columns: repeat(2, 4.2em); gap: .5em; }
