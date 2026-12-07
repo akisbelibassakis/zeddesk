@@ -64,7 +64,7 @@ const scenes={
     o.appendChild(h);o.insertAdjacentHTML('beforeend','<svg viewBox="0 0 200 22" width="760"><g transform="skewX(-45)"><rect x="40" width="30" height="22" fill="#d9281d"/><rect x="72" width="30" height="22" fill="#f5cf12"/><rect x="104" width="30" height="22" fill="#4dae3e"/><rect x="136" width="30" height="22" fill="#28a7b8"/></g></svg>');
     o.insertAdjacentHTML('beforeend','<div>Free in your browser</div><div style="font-size:26px;color:#aaa;margin-top:30px">A fan project. Not made or endorsed by Sky, Sinclair Research or Amstrad.</div>');
     document.body.appendChild(o);},);
-   await p.waitForTimeout(5000);
+   await p.waitForTimeout(9000);
   },{timeline:1,q:'?timeline'});}
 };
 (async()=>{for(const k of Object.keys(scenes)){if(!which||k.startsWith(which))await scenes[k]();}})();

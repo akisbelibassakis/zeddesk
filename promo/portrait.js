@@ -25,10 +25,10 @@ const sc={
    await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowDown');await p.waitForTimeout(500);
    await p.keyboard.press('Enter');
    await cap(p,'Real tape loading. Turn the sound up!',300,1);
-   await p.waitForTimeout(13000);
+   await p.waitForTimeout(25000);
    await p.keyboard.press('F9');await p.keyboard.press('F9');await cap(p,'',300,1);
-   await p.waitForTimeout(9000);
-   for(const k of ['Digit1','Enter','Space']){await p.keyboard.press(k);await p.waitForTimeout(1500);}
+   await p.waitForTimeout(16000);
+   for(const k of ['Space','Enter','Space']){await p.keyboard.press(k);await p.waitForTimeout(1800);}
    await p.keyboard.down('KeyP');await p.waitForTimeout(1200);await p.keyboard.press('Space');await p.waitForTimeout(2500);await p.keyboard.up('KeyP');
   },O);},
  async d(){await run('po-d',V,async p=>{
@@ -39,6 +39,6 @@ const sc={
     h.firstChild.style.color='#fff';o.appendChild(h);
     o.insertAdjacentHTML('beforeend','<svg viewBox="0 0 200 22" width="420"><g transform="skewX(-45)"><rect x="40" width="30" height="22" fill="#d9281d"/><rect x="72" width="30" height="22" fill="#f5cf12"/><rect x="104" width="30" height="22" fill="#4dae3e"/><rect x="136" width="30" height="22" fill="#28a7b8"/></g></svg><div>Free in your browser</div><div style="font-size:16px;color:#aaa;margin-top:20px">A fan project. Not made or endorsed by Sky, Sinclair Research or Amstrad.</div>');
     document.body.appendChild(o);});
-   await p.waitForTimeout(5000);},{...O,timeline:1,q:'?timeline'});}
+   await p.waitForTimeout(9000);},{...O,timeline:1,q:'?timeline'});}
 };
 (async()=>{for(const k of Object.keys(sc)){if(!which||k===which)await sc[k]();}})();
