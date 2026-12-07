@@ -133,14 +133,11 @@ const Timeline = (() => {
         h += `<button class="tlq" aria-label="How it works" aria-expanded="false">?</button><div class="tlnote pop" hidden style="left:14px;top:52px;width:${pw}px;font-size:${low ? 12 : 13}px">${note(portrait)}</div>`;
       }
     }
-    if (seen()) h += `<button class="tlclose" aria-label="Back to the desk">✕</button>`;
     el.innerHTML = `<div class="tlin">${h}</div>`;
     el.classList.toggle('portrait', portrait);
     for (const b of el.querySelectorAll('.tlbox')) b.onclick = () => unbox(b);
     const q = el.querySelector('.tlq'), pop = el.querySelector('.tlnote.pop');
     if (q) q.onclick = pop.onclick = e => { pop.hidden = e.currentTarget === pop || !pop.hidden; q.setAttribute('aria-expanded', String(!pop.hidden)); };
-    const c = el.querySelector('.tlclose');
-    if (c) c.onclick = close;
   }
 
   // ---- unboxing: the box comes off the shelf to the middle and tips back as if laid on a table; its lid swings open on a
@@ -258,6 +255,9 @@ const Timeline = (() => {
     B.cx = r.left + r.width / 2; B.cy = r.top + iy + d / 2;
     return B;
   }
+  // a copy of a box picture with its own ids (clip paths, gradients): the shelf's copy is hidden while the box is out, and a picture
+  // that points at ids inside a hidden copy loses what they draw (the Interface 1 and Microdrive boxes came out plain brown)
+  const ownIds = (svg, tag) => svg.replace(/\bid="([^"]+)"/g, (m, id) => `id="${id}-${tag}"`).replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${id}-${tag})`).replace(/href="#([^"]+)"/g, (m, id) => `href="#${id}-${tag}"`);
   let skip = null;
   function unbox(b) {
     const m = b.dataset.model;
@@ -289,10 +289,10 @@ const Timeline = (() => {
     for (const q of defs) q.depth = Math.min(q.bw, q.bh) * .22;
     const st = document.createElement('div');
     st.className = 'unbox';
-    st.innerHTML = defs.map(q => `<div class="ubox" style="width:${q.bw}px;height:${q.bh}px;left:${q.x}px;top:${q.y}px;--d:${q.depth}px;--wall:${q.wall}">
+    st.innerHTML = defs.map((q, i) => `<div class="ubox" style="width:${q.bw}px;height:${q.bh}px;left:${q.x}px;top:${q.y}px;--d:${q.depth}px;--wall:${q.wall}">
       <div class="ubase"><div class="utray"></div></div>
       <div class="uwall n"></div><div class="uwall s"></div><div class="uwall w"></div><div class="uwall e"></div>
-      <div class="ulid"><div class="ufront">${A.BOX[q.art]().replace('<svg', '<svg preserveAspectRatio="none"')}</div><div class="uinside"></div></div></div>`).join('')
+      <div class="ulid"><div class="ufront">${ownIds(A.BOX[q.art]().replace('<svg', '<svg preserveAspectRatio="none"'), 'u' + i)}</div><div class="uinside"></div></div></div>`).join('')
       + '<div class="ushadow"></div><div class="uhint">click to skip</div>';
     document.body.appendChild(st);
     b.style.visibility = 'hidden';
