@@ -35,14 +35,14 @@ const Timeline = (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 
-  // The title: "rainbow desk" drawn like the Sinclair logo (from a photo of it): wide, flat letters, thin strokes close together, built of
+  // The title: "zedesk" drawn like the Sinclair logo (from a photo of it): wide, flat letters, thin strokes close together, built of
   // horizontal bars, only the i and l tall. Strokes 10 thick on a letter 68 high (x-height 44), letters 64 wide.
   const GLYPH = { r: ['M5,63 V29 H59', 64], a: ['M5,29 H59 V63 H5 V46 H59', 64], i: ['M5,29 V63', 10], n: ['M5,63 V29 H59 V63', 64], b: ['M5,5 V63 H59 V29 H5', 64],
     o: ['M5,29 H59 V63 H5 Z', 64], w: ['M5,29 V63 H71 V29 M38,63 V38', 76], d: ['M59,5 V63 H5 V29 H59', 64], e: ['M59,63 H5 V29 H59 V46 H5', 64],
-    s: ['M59,29 H5 V46 H59 V63 H5', 64], k: ['M5,5 V63 M59,29 L18,46 L59,63', 64] };
+    z: ['M5,29 H59 L5,63 H59', 64], s: ['M59,29 H5 V46 H59 V63 H5', 64], k: ['M5,5 V63 M59,29 L18,46 L59,63', 64] };
   function wordmark(width) {
     let x = 0, paths = '', dots = '';
-    for (const ch of 'rainbow desk') {
+    for (const ch of 'zedesk') {
       if (ch === ' ') { x += 30; continue; }
       const [d, w] = GLYPH[ch];
       paths += `<path transform="translate(${x} 0)" d="${d}"/>`;
@@ -69,7 +69,7 @@ const Timeline = (() => {
     const W = innerWidth, H = innerHeight, portrait = W < H, low = !portrait && H < 500;
     // the title in its frame (smaller where the screen is small); the note "How it works" pinned beside it, or behind a ? button
     const hs = portrait ? Math.min(1, (W - 24) / 360) : low ? .55 : Math.max(1, Math.min(W / 1400, H / 950, 1.5));
-    let h = `<div class="tlhead" style="--s:${hs}"><h1 class="tlframe" aria-label="Rainbow Desk">${wordmark(Math.round(280 * hs))}${low ? '' : '<p>Sinclair emulators in one 80s room</p>'}${RAINBOW}</h1></div>`;
+    let h = `<div class="tlhead" style="--s:${hs}"><h1 class="tlframe" aria-label="Zedesk">${wordmark(Math.round(280 * hs))}${low ? '' : '<p>Sinclair emulators in one 80s room</p>'}${RAINBOW}</h1></div>`;
     const noteW = portrait ? Math.min(W - 28, 520) : Math.min(360 * hs, W / 2 - 215 * hs - 28), noteFs = portrait ? 12.5 : 13 * hs;
     const noteH = noteHeight(noteW, noteFs, portrait), noteTop = portrait ? Math.round(96 * hs) + 8 : Math.round(22 * hs);
     let under = Infinity; // the top of the boxes under the note (landscape)
