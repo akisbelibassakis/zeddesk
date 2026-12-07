@@ -139,4 +139,6 @@ On https://akisbelibassakis.github.io/zx-spectrum/ Edge and Chrome offer **Insta
 
 ## Disclaimer
 
+The title lettering is adapted from the font "Sinclair logo" by Michał Nowak (https://fontstruct.com/fontstructions/show/245226), licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): the letters were drawn as shapes, a Z and wider gaps were added, and the changed lettering is shared under the same licence. The font and its licence are in `fonts/sinclair-logo/`.
+
 "Zedesk" is a fan project, not made, endorsed or supported by Sky, Sinclair Research or Amstrad; ZX Spectrum and Sinclair are trademarks of their owners. The ROMs are copyright Amstrad, who allow them to be distributed for use with emulators. Games come from the World of Spectrum archive and only titles whose makers allow distribution are offered. Catalogue searches go to [ZXInfo](https://zxinfo.dk); there is no tracking.

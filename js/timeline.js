@@ -35,22 +35,17 @@ const Timeline = (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 
-  // The title: "zedesk" drawn like the Sinclair logo (from a photo of it): wide, flat letters, thin strokes close together, built of
-  // horizontal bars, only the i and l tall. Strokes 10 thick on a letter 68 high (x-height 44), letters 64 wide.
-  const GLYPH = { r: ['M5,63 V29 H59', 64], a: ['M5,29 H59 V63 H5 V46 H59', 64], i: ['M5,29 V63', 10], n: ['M5,63 V29 H59 V63', 64], b: ['M5,5 V63 H59 V29 H5', 64],
-    o: ['M5,29 H59 V63 H5 Z', 64], w: ['M5,29 V63 H71 V29 M38,63 V38', 76], d: ['M59,5 V63 H5 V29 H59', 64], e: ['M59,63 H5 V29 H59 V46 H5', 64],
-    z: ['M5,29 H59 L5,63 H59', 64], s: ['M59,29 H5 V46 H59 V63 H5', 64], k: ['M5,5 V63 M59,29 L18,46 L59,63', 64] };
+  // The title: "zedesk" in the letters of "Sinclair logo" by Michal Nowak (FontStruct, CC BY-SA 3.0, fonts/sinclair-logo/): the font's outlines
+  // (y up, baseline 0, ascender 875) drawn as paths, with a mask that makes every gap 36 units wider so they stay open at this size.
+  const GLYPH = {"z": "M0 0V438H1125V500H0V688H1313V250H188V188H1313V0Z", "e": "M1125 438V500H188V438ZM0 0V688H1313V250H188V188H1313V0Z", "d": "M1125 188V500H188V188ZM0 0V688H1125V875H1313V0Z", "s": "M0 0V188H1125V250H0V688H1313V500H188V438H1313V0Z", "k": "M0 0V875H188V500L563 688H1313V500H563L250 344L563 188H1313V0H563L188 188V0Z"};
   function wordmark(width) {
-    let x = 0, paths = '', dots = '';
-    for (const ch of 'zedesk') {
-      if (ch === ' ') { x += 30; continue; }
-      const [d, w] = GLYPH[ch];
-      paths += `<path transform="translate(${x} 0)" d="${d}"/>`;
-      if (ch === 'i') dots += `<rect x="${x - .5}" y="3.5" width="11" height="11"/>`;
-      x += w + 10;
-    }
-    const vw = x - 10;
-    return `<svg class="tlword" viewBox="0 0 ${vw} 68" width="${width}" height="${(width * 68 / vw).toFixed(1)}" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="square">${paths}</g><g fill="currentColor">${dots}</g></svg>`;
+    const GAP = 36, SP = 110, A = 1313 + SP, word = 'zedesk', vw = word.length * A - SP;
+    let body = '';
+    [...word].forEach((ch, i) => {
+      const t = `translate(${i * A} 875) scale(1 -1)`;
+      body += `<mask id="twm${i}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="12000" height="1300"><g transform="${t}"><path d="${GLYPH[ch]}" fill="#fff" stroke="#000" stroke-width="${GAP}"/></g></mask><g mask="url(#twm${i})"><path transform="${t}" d="${GLYPH[ch]}"/></g>`;
+    });
+    return `<svg class="tlword" viewBox="0 0 ${vw} 875" width="${width}" height="${(width * 875 / vw).toFixed(1)}" fill="currentColor" aria-hidden="true">${body}</svg>`;
   }
   const RAINBOW = '<svg class="tlrainbow" viewBox="0 0 40 40" aria-hidden="true"><path d="M40 4L4 40H12L40 12z" fill="#d9281d"/><path d="M40 13L13 40H21L40 21z" fill="#f5cf12"/><path d="M40 22L22 40H30L40 30z" fill="#4dae3e"/><path d="M40 31L31 40H40z" fill="#28a7b8"/></svg>';
   // the note's lines: no F12 on a phone (no keyboard); on a phone held upright the shelf is a long column
