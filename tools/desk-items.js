@@ -9,12 +9,12 @@ const GLASS = ['.glass48', 'glass', { at: 'tr' }, 'Magnifying glass.', 'Click it
 const PRINTER = ['.printer81.p48', 'printer', { at: 'br' }, 'ZX Printer.', 'Prints on its roll of silver paper: <b>LPRINT</b>, <b>LLIST</b> and <b>COPY</b>. Click the paper to tear it off; it is saved as a picture.'];
 const DATACORDER = [['#door', '.pkeys'], 'deck', { at: 'tl' }, 'Datacorder.', '<b>STOP/EJ</b> opens a tape; click the cassette to see what is on it. With no tape in, the cassette window opens the catalogue.'];
 const RACK = (name, list, word) => ['#rack', 'rack', { at: 'tl' }, name + '.', 'Your ' + word + ': click one to load it, an empty place to find a game, ' + list + ' for the list, <b>A</b> to <b>D</b> for the other banks.'];
-const COMPUTER = (name, o = {}) => [o.sel || '.desk', 'spectrum', o.draw || {}, name + '.', 'Type on your PC keyboard or click the keys. The reset button is on the side of the computer (F8).' + (o.more || '')];
+const COMPUTER = (name, o = {}) => [o.sel || '.desk', 'spectrum', o.draw || {}, name + '.', 'Type on your PC keyboard or click the keys. ' + (o.noreset ? 'There is no reset button, as on the real 48K: press F8, or choose Reset in the Multiface menu.' : 'The reset button is on the side of the computer (F8).') + (o.more || '')];
 const TV = ['#tv', 'tv', { panel: true }, 'Television.', 'Double-click the picture for full screen. The number buttons choose the computer (see Channels, below); on a phone, the arrows beside the number. VOLUME, COLOUR, ZOOM and POWER.'];
 const TAPES = RACK('Cassette rack', 'MY TAPES', 'tapes');
 
 const ITEMS = {
-  '48': [SHELF, MULTIFACE, TV, JOYSTICK, MANUAL, COMPUTER('ZX Spectrum 48K'), DATACORDER, PRINTER, TAPES, GLASS],
+  '48': [SHELF, MULTIFACE, TV, JOYSTICK, MANUAL, COMPUTER('ZX Spectrum 48K', { noreset: true }), DATACORDER, PRINTER, TAPES, GLASS],
   'plus': [SHELF, MULTIFACE, TV, JOYSTICK, MANUAL, COMPUTER('ZX Spectrum+'), DATACORDER, PRINTER, TAPES, GLASS],
   '128': [SHELF, MULTIFACE, TV, JOYSTICK, MANUAL, COMPUTER('ZX Spectrum 128'), DATACORDER, PRINTER, TAPES, GLASS],
   'plus2': [SHELF, MULTIFACE,
@@ -28,7 +28,7 @@ const ITEMS = {
     JOYSTICK, MANUAL, COMPUTER('ZX Spectrum +3', { sel: '#spectrumPlus2', draw: { band: .28, keysEnd: .56 } }),
     ['#diskPanel', 'disk', { at: 'tl' }, 'Disk drive.', 'Under the FLOPPY DISC DRIVE panel on the right: a click takes the disk out, or with none in lists your disks.'],
     RACK('Disk rack', 'MY DISKS', 'disks'), GLASS],
-  'if1': [SHELF, MULTIFACE, TV, JOYSTICK, MANUAL, COMPUTER('ZX Spectrum 48K', { sel: '#spectrum48', more: ' It stands on the ZX Interface 1.' }),
+  'if1': [SHELF, MULTIFACE, TV, JOYSTICK, MANUAL, COMPUTER('ZX Spectrum 48K', { sel: '#spectrum48', noreset: true, more: ' It stands on the ZX Interface 1.' }),
     ['#microdrive', 'microdrive', { at: 'tl' }, 'Microdrive.', 'Beside the computer on its ribbon cable: a click takes the cartridge out, or with none in lists your cartridges.'],
     PRINTER, RACK('Cartridge rack', 'CARTRIDGES', 'cartridges'), GLASS],
   'zx81': [SHELF,

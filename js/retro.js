@@ -217,6 +217,7 @@ function showKeyboard(model) {
   document.getElementById('spectrumPlus2').classList.toggle('p3', plus3);
   const if1 = model === 'if1'; // the 48K on the Interface 1, with the Microdrive beside it
   document.querySelector('.desk').classList.toggle('mif1', if1);
+  document.querySelector('.desk').classList.toggle('mnr', model === '48' || if1); // the 48K never had a reset button (you pulled the plug); the Spectrum+ and later did
   document.documentElement.classList.toggle('if1', if1);
   document.getElementById('microdrive').hidden = !if1;
   document.querySelector('.mdcable').hidden = !if1;

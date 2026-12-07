@@ -46,7 +46,7 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 
 - Dragging (js/drag.js, agreed with the owner from mocks): pick up by the body, not by keys/knobs (touch: long press anywhere); drop on empty desk = nearest free
   place; drop on another thing = swap (the two stand at the two ends of the space they used together, else on each other's centre) or spring back
-  ("NO ROOM"); never overlapping (tight boxes: printer/joystick insets, no shadows or drawing margins); the computer carries its reset button (the reset
+  ("NO ROOM"); never overlapping (tight boxes: printer/joystick insets, no shadows or drawing margins); the computer carries its reset button (not the 48K and the Microdrive machine: see below) (the reset
   button is on the machine); the Microdrive desk's computer + Interface 1 + Microdrive + ribbon are ONE piece; the ZX81 carries its RAM pack. Up close is not draggable.
 - Unboxing (timeline.js): the computer is a 3D body (CSS 3D: footprint from the desk picture; `BODY` = parts with a height profile: ZX80 = thin plate + raised case on its back half,
   ZX81 = flat high back sloping to the keyboard, Spectrums = wedges; +2/+3/ZX80/ZX81 heights are estimates from photos) with the desk picture (a clone, ids kept)
@@ -111,3 +111,5 @@ with the rest of the machine draggable into view, cartridge rack.
 ## Known limits
 - ZX80 titles in ZXDB are all under `/zxdb/` paths (post-2017) and can't be downloaded; the catalogue lists them only.
 - The claude.ai artifact copy can't reach the catalogue (its CSP blocks outside APIs).
+
+- Reset button (owner-approved): the 48K and the Microdrive machine ('if1') have NO reset button (the real 48K had none); Spectrum+, 128, +2, +3 keep it. `showKeyboard()` (retro.js) puts class `mnr` on `.desk` for 48/if1; css/room.css hides `.resetbtn` there and zeroes `.mdcable` right margin (the ribbon used to reach over the button's room). The button element stays in index.html (drag/timeline code still look it up; the unboxing skips it when its width is 0). F8 and RESET in the Multiface menu still restart every model; manuals say so per model (data-for), tools/desk-items.js `COMPUTER(.., {noreset:true})`.
