@@ -177,9 +177,14 @@ const Desk48 = (() => {
     const mh = mw * R.spec, tvh = tw * R.tv, x0 = W - mw - 4, room = h - 8 - mh - GAP;
     let part = bestRows(items, R, mw, room);
     for (let i = 0; i < 2; i++) { for (const k of items) R[k] = ratioOf(k, part.h / R[k]); part = bestRows(items, R, mw, room); }   // paddings in pixels: measure again at the width each gets
+    // the Multiface's red button stands 12 units above its case: when the Multiface is in the top row, that room is kept free so the
+    // button does not go under the shelf (and can be tapped)
+    const btnRoom = pt => pt.a.includes('mf') ? 12 * (pt.h / R.mf) / 124 + 3 : 0;
+    const btn = btnRoom(part);
+    if (btn) { part = bestRows(items, R, mw, room - btn); for (const k of items) R[k] = ratioOf(k, part.h / R[k]); }
     put(tv, 4, T + 4 + (h - 8 - tvh) / 2);
     putGroup(x0, T + h - 4 - mh);
-    const y0 = T + 4 + (room - 2 * part.h - GAP) / 2;
+    const y0 = T + 4 + (btn ? btnRoom(part) : 0) + (room - (btn ? btnRoom(part) : 0) - 2 * part.h - GAP) / 2;
     placeRow(part.a, R, x0, y0, part.h, mw);
     placeRow(part.b, R, x0, y0 + part.h + GAP, part.h, mw);
   }

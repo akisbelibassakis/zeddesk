@@ -75,6 +75,7 @@ button { font-family: Tahoma, sans-serif; }
   position: absolute; left: 92em; top: -12em; width: 13em; height: 10em; padding: 0; border: 0; border-radius: 4em 4em 0 0;
   background: radial-gradient(circle at 40% 30%, #ff6a5a, #c3160b 70%); box-shadow: 0 0 6em rgba(255,40,20,.5);
 }
+.mfred::before { content: ''; position: absolute; inset: calc(max(5em, 9px) * -1) calc(max(5em, 9px) * -1) 0; }   /* a bigger target for a finger */
 .mfred::after { content: ''; position: absolute; left: -2em; bottom: -3em; width: 17em; height: 3em; background: linear-gradient(#bbb, #555); }
 .mfred:active { top: -9em; height: 7em; }
 .mflever { position: absolute; right: -8em; top: 34em; width: 9em; height: 3em; background: #6a6a6a; transform: rotate(8deg); }
