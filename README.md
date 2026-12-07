@@ -1,4 +1,4 @@
-# Zedesk - Sinclair emulators in one 80s room
+# Zeddesk - Sinclair emulators in one 80s room
 
 ZX80, ZX81, ZX Spectrum 48K / + / 128K / +2 / +3 and Microdrive emulators.
 
@@ -16,7 +16,7 @@ Then open http://localhost:8048 (add `?machine=zx80`, `?machine=zx81`, `?machine
 
 **Everything on the desk can be moved.** Pick a thing up by its body (not by a key or a knob; on a phone a long press picks up anything) and drop it. On empty desk it goes to the nearest free place; on another thing the two swap places if both fit, otherwise it springs back. Things never lie on each other. The computer moves with its reset button (and on the Microdrive desk with its Interface 1, Microdrive and ribbon, as one piece), the ZX81 with its RAM pack. Each machine remembers its places for each window shape (PC, phone upright, phone sideways); the PUT BACK sign beside the shelf's own sign brings the automatic layout back. Up close (the magnifying glass) always uses its own layout.
 
-**The opening screen:** the title "zedesk" is set in the "Spec" font (see the credit below) in a black frame with the Spectrum's rainbow in the corner; a pinned note tells how it works (click a box, drag things on the desk, the magnifying glass, F12) and that every machine's full instructions are in its own manual (on a short phone screen the note opens from a ? button).
+**The opening screen:** the title "zeddesk" is set in the "Spec" font (see the credit below) in a black frame with the Spectrum's rainbow in the corner; a pinned note tells how it works (click a box, drag things on the desk, the magnifying glass, F12) and that every machine's full instructions are in its own manual (on a short phone screen the note opens from a ? button).
 
 **TV channels:** nine channels in the order the computers came out (1 ZX80 ... 9 +3); every computer keeps its state while you watch another. Alt + 1 to 9, the TV's own controls, the +2's remote, the +3 monitor's SOURCE button, the black and white set's channel knob. On the opening screen choose a computer with the arrow keys and press Enter.
 
@@ -141,4 +141,4 @@ On https://akisbelibassakis.github.io/zx-spectrum/ Edge and Chrome offer **Insta
 
 The title lettering is adapted from the font "Spec" by Blue91233 (https://fontstruct.com/fontstructions/show/1448628), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): the letters were drawn as shapes. The font and its licence are in `fonts/spec/`.
 
-"Zedesk" is a fan project, not made, endorsed or supported by Sky, Sinclair Research or Amstrad; ZX Spectrum and Sinclair are trademarks of their owners. The ROMs are copyright Amstrad, who allow them to be distributed for use with emulators. Games come from the World of Spectrum archive and only titles whose makers allow distribution are offered. Catalogue searches go to [ZXInfo](https://zxinfo.dk); there is no tracking.
+"Zeddesk" is a fan project, not made, endorsed or supported by Sky, Sinclair Research or Amstrad; ZX Spectrum and Sinclair are trademarks of their owners. The ROMs are copyright Amstrad, who allow them to be distributed for use with emulators. Games come from the World of Spectrum archive and only titles whose makers allow distribution are offered. Catalogue searches go to [ZXInfo](https://zxinfo.dk); there is no tracking.

@@ -35,11 +35,11 @@ const Timeline = (() => {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 
-  // The title: "zedesk" in the letters of the font "Spec" by Blue91233 (FontStruct, CC BY 3.0, fonts/spec/): the font's outlines (y up,
+  // The title: "zeddesk" in the letters of the font "Spec" by Blue91233 (FontStruct, CC BY 3.0, fonts/spec/): the font's outlines (y up,
   // baseline 0, ascender 1455, 2000 units to the em) drawn as paths [outline, advance].
   const GLYPH = {"z": ["M0 0V545H2000V727H0V909H2182V364H182V182H2182V0Z", 2363], "e": ["M1818 545V727H182V545ZM0 0V909H2000V364H182V182H2000V0Z", 2181], "d": ["M1818 182V727H182V182ZM0 0V909H1818V1455H2000V0Z", 2181], "s": ["M0 0V182H1818V364H0V909H2000V727H182V545H2000V0Z", 2181], "k": ["M0 0V1455H182V545H1455V909H1636V545H2000V0H1818V364H182V0Z", 2181]};
   function wordmark(width) {
-    const word = 'zedesk', H = 1455;
+    const word = 'zeddesk', H = 1455;
     let x = 0, body = '';
     for (const ch of word) { body += `<path transform="translate(${x} ${H}) scale(1 -1)" d="${GLYPH[ch][0]}"/>`; x += GLYPH[ch][1]; }
     const vw = x - 181;   // the last letter's own width, no space after it
@@ -62,7 +62,7 @@ const Timeline = (() => {
     const W = innerWidth, H = innerHeight, portrait = W < H, low = !portrait && H < 500;
     // the title in its frame (smaller where the screen is small); the note "How it works" pinned beside it, or behind a ? button
     const hs = portrait ? Math.min(1, (W - 24) / 360) : low ? .55 : Math.max(1, Math.min(W / 1400, H / 950, 1.5));
-    let h = `<div class="tlhead" style="--s:${hs}"><h1 class="tlframe" aria-label="Zedesk">${wordmark(Math.round(280 * hs))}${low ? '' : '<p>Sinclair emulators in one 80s room</p>'}${RAINBOW}</h1></div>`;
+    let h = `<div class="tlhead" style="--s:${hs}"><h1 class="tlframe" aria-label="Zeddesk">${wordmark(Math.round(280 * hs))}${low ? '' : '<p>Sinclair emulators in one 80s room</p>'}${RAINBOW}</h1></div>`;
     const noteW = portrait ? Math.min(W - 28, 520) : Math.min(360 * hs, W / 2 - 215 * hs - 28), noteFs = portrait ? 12.5 : 13 * hs;
     const noteH = noteHeight(noteW, noteFs, portrait), noteTop = portrait ? Math.round(96 * hs) + 8 : Math.round(22 * hs);
     let under = Infinity; // the top of the boxes under the note (landscape)

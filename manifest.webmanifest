@@ -1,6 +1,6 @@
 {
-  "name": "Zedesk - Sinclair emulators in one 80s room",
-  "short_name": "Zedesk",
+  "name": "Zeddesk - Sinclair emulators in one 80s room",
+  "short_name": "Zeddesk",
   "description": "Play the Sinclair ZX80, ZX81 and Spectrums (48K, +, 128, +2, +3, with Microdrive) in your browser, in one 80s room: a desk with a TV, a tape recorder, manuals, a shelf of boxes and a catalogue of thousands of games.",
   "start_url": "./",
   "scope": "./",
