@@ -270,15 +270,40 @@ function setPower(on) {
   document.getElementById('powerLed').classList.toggle('lit', on);
 }
 
-// channels 1-6 are the 48K, Spectrum+, 128K, +2, +3 and the 48K with the Interface 1 and a Microdrive
+// Nine channels, numbered in the order the computers came out (CHANNELS in main.js): 1 ZX80, 2 ZX81, 3 48K, 4 Microdrive machine,
+// 5 QL (coming), 6 Spectrum+, 7 128, 8 +2, 9 +3. The colour sets have the buttons (a number window with left and right arrows on a phone
+// held upright), the +2 its remote, the +3 monitor a SOURCE button, the black and white set a numbered knob (js/desk81.js); Alt + 1 to 9.
+const CHANNEL_NAMES = ['ZX80', 'ZX81', 'ZX Spectrum 48K', 'ZX Spectrum + Interface 1 + Microdrive', 'QL: coming in version 2.1', 'ZX Spectrum+', 'ZX Spectrum 128K', 'ZX Spectrum +2', 'ZX Spectrum +3'];
+let staticTimer = 0;
+const flashStatic = ms => { const c = document.getElementById('crt'); c.classList.add('static'); clearTimeout(staticTimer); staticTimer = setTimeout(() => c.classList.remove('static'), ms); }; // a flash of snow, as the set tunes
 function tuneTo(n) {
   channel = n;
-  tv.classList.toggle('static', n > MODEL_CHANNELS.length);
   document.querySelectorAll('.chan').forEach(b => b.classList.toggle('on', +b.dataset.ch === n));
+  showDigit(n);
+  if (typeof Desk81 !== 'undefined' && Desk81.setChannel) Desk81.setChannel(n);
 }
 function setChannel(n) {
-  if (n <= MODEL_CHANNELS.length && MODEL_CHANNELS[n - 1] !== model) { setModel(MODEL_CHANNELS[n - 1]); renderTapeBlocks(); startAudio(); }
-  else tuneTo(n);
+  const m = CHANNELS[n - 1];
+  if (!m) { status('QL: coming in version 2.1', true); flashStatic(300); return; } // channel 5: nothing there yet
+  if (m === model) { status('CH ' + n + '  ' + MODELS[m].name); return; }
+  flashStatic(220);
+  setModel(m); startAudio();
+}
+const nextChannel = step => { let n = channelOf(model); do { n = (n - 1 + step + 9) % 9 + 1; } while (!CHANNELS[n - 1]); return n; }; // the QL's place is skipped
+// the number window: seven bars, three across and four up and down, as on an old calculator
+const SEG7 = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+function buildDigits() {
+  const w = 16, h = 26, t = 3.4, g = .8, x0 = 1.5, y0 = 1.5, W = w - 3, H = h - 3, mid = y0 + H / 2;
+  const hz = y => `${x0 + t / 2 + g},${y} ${x0 + t + g},${y - t / 2} ${x0 + W - t - g},${y - t / 2} ${x0 + W - t / 2 - g},${y} ${x0 + W - t - g},${y + t / 2} ${x0 + t + g},${y + t / 2}`;
+  const vt = (x, ya, yb) => `${x},${ya + t / 2 + g} ${x + t / 2},${ya + g} ${x + t},${ya + t / 2 + g} ${x + t},${yb - t / 2 - g} ${x + t / 2},${yb - g} ${x},${yb - t / 2 - g}`;
+  const P = { a: hz(y0 + t / 2), g: hz(mid), d: hz(y0 + H - t / 2), f: vt(x0, y0 + t / 2, mid), b: vt(x0 + W - t, y0 + t / 2, mid), e: vt(x0, mid, y0 + H - t / 2), c: vt(x0 + W - t, mid, y0 + H - t / 2) };
+  document.querySelectorAll('.digwin').forEach(d => {
+    d.innerHTML = `<svg class="seg7" viewBox="0 0 ${w} ${h}" aria-hidden="true">${Object.entries(P).map(([k, pts]) => `<polygon class="s${k}" points="${pts}"/>`).join('')}</svg>`;
+  });
+}
+function showDigit(n) {
+  document.querySelectorAll('.digwin').forEach(d => d.setAttribute('aria-label', 'Channel ' + n));
+  for (const poly of document.querySelectorAll('.seg7 polygon')) poly.classList.toggle('on', !!n && SEG7[n].includes(poly.getAttribute('class')[1]));
 }
 
 // rotary knob: drag up/down or use the wheel; value 0..1 maps to -135..135 degrees
@@ -319,7 +344,7 @@ function applyPicture() {
 function retroLoop() {
   requestAnimationFrame(retroLoop);
   syncKeyboard();
-  if (powered && channel > MODEL_CHANNELS.length) drawNoise();
+  if (powered && document.getElementById('crt').classList.contains('static')) drawNoise();
 }
 
 buildKeyboard();
@@ -328,10 +353,14 @@ buildKeyboard128(true);
 showKeyboard(model);
 document.getElementById('btnPower').onclick = () => setPower(!powered);
 document.querySelectorAll('.chan').forEach(b => { b.onclick = () => setChannel(+b.dataset.ch); });
+buildDigits();
+document.querySelectorAll('.chprev').forEach(b => { b.onclick = () => setChannel(nextChannel(-1)); });
+document.querySelectorAll('.chnext, .digwin').forEach(b => { b.onclick = () => setChannel(nextChannel(1)); });
+document.getElementById('btnSource').onclick = () => setChannel(nextChannel(1));
 const volKnob = document.getElementById('knobVolume'), colKnob = document.getElementById('knobColour');
 knob(volKnob, settings.volume, v => { setVolume(v); settings.volume = v; saveSettings(); });
 knob(colKnob, settings.colour, v => { colourLevel = v * 2; settings.colour = v; saveSettings(); applyPicture(); });
-tuneTo(MODEL_CHANNELS.indexOf(model) + 1);
+tuneTo(channelOf(model));
 setPower(true);
 retroLoop();
 

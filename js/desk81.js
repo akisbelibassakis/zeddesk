@@ -479,5 +479,15 @@ const Desk81 = (() => {
       rect.classList.toggle('down', !(keys[row] & (1 << bit)));
     }
   }
-  return { show, hide, layout, sync, topShelf, print, el };
+  // the channel knob (the dial's numbers turn with it): a click, or the wheel down, goes to the next channel; a right click, or the wheel up, to the one before
+  const dial = q('.chdial');
+  function setChannel(n) { if (dial && n) dial.setAttribute('transform', 'rotate(' + (120 - (n - 1) * 30) + ' 450 78)'); }
+  const chk = q('.chk');
+  if (chk) {
+    chk.addEventListener('click', () => setChannel2(1));
+    chk.addEventListener('contextmenu', e => { e.preventDefault(); setChannel2(-1); });
+    chk.addEventListener('wheel', e => { e.preventDefault(); setChannel2(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+  }
+  function setChannel2(step) { window.setChannel(nextChannel(step)); }
+  return { show, hide, layout, sync, topShelf, print, el, setChannel };
 })();

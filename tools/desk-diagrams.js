@@ -14,6 +14,21 @@ const NAMES = { 48: 'ZX Spectrum 48K', plus: 'ZX Spectrum+', 128: 'ZX Spectrum 1
 const SPEC = ['48', 'plus', '128', 'plus2', 'plus3', 'if1'];
 const open = m => `<!-- desk:${m} -->`, close = m => `<!-- /desk:${m} -->`;
 
+// the nine channels (the order the computers came out), and how this set changes them
+const CHANNEL_ROWS = [['1', 'ZX80'], ['2', 'ZX81'], ['3', 'ZX Spectrum 48K'], ['4', 'ZX Spectrum with Microdrive'], ['5', 'QL (coming in version 2.1)'], ['6', 'ZX Spectrum+'], ['7', 'ZX Spectrum 128'], ['8', 'ZX Spectrum +2'], ['9', 'ZX Spectrum +3']];
+const HOW = {
+  colour: 'Press a number button on the television; on a phone held upright, the arrows beside the number window.',
+  plus2: 'Press a number on the remote.',
+  plus3: 'Press SOURCE: it steps to the next computer, and the screen says which.',
+  bw: 'Turn the CHANNEL knob: click it for the next channel, right-click for the one before, or roll the wheel over it.'
+};
+function channels(m, a) {
+  const how = m === 'plus2' ? HOW.plus2 : m === 'plus3' ? HOW.plus3 : m === 'zx81' || m === 'zx80' ? HOW.bw : HOW.colour;
+  return `<div class="together"${a}><h2>Channels</h2>
+        <p>The television has nine channels, numbered in the order the computers came out; the numbers under the boxes on the shelf are the same. ${how} On a computer's keyboard, <b>Alt</b> + <b>1</b> to <b>9</b> does the same.</p>
+        <table class="pckeys">${CHANNEL_ROWS.map(([n, t]) => `<tr><td>${n}</td><td>${t}</td></tr>`).join('')}</table>
+        <p>Each computer waits, just as you left it, while you watch another one. F8 starts the one you are watching again.</p></div>`;
+}
 function block(m, forModel) {
   const rows = ITEMS[m], boxes = LAYOUTS[m], items = [];
   rows.forEach((row, i) => { if (boxes[i]) items.push({ type: row[1], ...boxes[i], ...row[2], n: items.length + 1, row }); });
@@ -21,7 +36,7 @@ function block(m, forModel) {
   // <strong> inside the text: the booklet's style puts a gap before a second <b> in a list item (the one after the number)
   const list = items.map(it => `<li><b>${it.n}</b><b>${it.row[3]}</b> ${it.row[4].replace(/<(\/?)b>/g, '<$1strong>')}</li>`).join('\n          ');
   const a = forModel ? ` data-for="${m}"` : '';
-  return `<div class="deskfig"${a}>${svg}</div>\n        <p class="figcap"${a}>Figure 1</p>\n        <ol class="parts"${a}>\n          ${list}\n        </ol>`;
+  return `<div class="deskfig"${a}>${svg}</div>\n        <p class="figcap"${a}>Figure 1</p>\n        <ol class="parts"${a}>\n          ${list}\n        </ol>\n        ${channels(m, a)}`;
 }
 function fill(m) { // between the markers
   const a = html.indexOf(open(m)) + open(m).length, b = html.indexOf(close(m));

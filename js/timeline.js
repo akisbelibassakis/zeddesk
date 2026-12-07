@@ -55,7 +55,7 @@ const Timeline = (() => {
   const RAINBOW = '<svg class="tlrainbow" viewBox="0 0 40 40" aria-hidden="true"><path d="M40 4L4 40H12L40 12z" fill="#d9281d"/><path d="M40 13L13 40H21L40 21z" fill="#f5cf12"/><path d="M40 22L22 40H30L40 30z" fill="#4dae3e"/><path d="M40 31L31 40H40z" fill="#28a7b8"/></svg>';
   // the note's lines: no F12 on a phone (no keyboard); on a phone held upright the shelf is a long column
   const coarse = matchMedia('(pointer: coarse)');
-  const note = portrait => '<b>How it works</b><ul><li>Click a box to unbox a computer and play.</li>' + (portrait ? '<li>Swipe up for more machines and models.</li>' : '')
+  const note = portrait => '<b>How it works</b><ul><li>' + (coarse.matches ? 'Click a box to unbox a computer and play.' : 'Click a box, or choose with the arrow keys and press Enter, to unbox a computer and play.') + '</li>' + (portrait ? '<li>Swipe up for more machines and models.</li>' : '')
     + '<li>Everything on the desk can be dragged.</li><li>The magnifying glass brings the screen up close.</li>' + (coarse.matches ? '' : '<li>F12 brings you back here.</li>') + '</ul>'
     + '<p><b>Full instructions for every machine are in its own manual</b> - the booklet on its desk.</p>';
   const noteHeight = (w, fs, portrait) => { // how tall the note is at this width (measured off screen)
@@ -80,7 +80,7 @@ const Timeline = (() => {
     };
     const cap = (m, x, y, w, small) => {
       const [k, name, date, spec, model] = m;
-      return `<div class="tlcap${small ? ' small' : ''}" style="left:${x}px;top:${y}px;width:${w}px"><b>${name}</b><br>${date}${small ? '' : '<br>' + spec}${model ? '' : '<br><i>' + LATER[k] + '</i>'}</div>`;
+      return `<div class="tlcap${small ? ' small' : ''}" data-box="${k}" style="left:${x}px;top:${y}px;width:${w}px"><b><span class="nr" title="Channel ${MACHINES.indexOf(m) + 1} on the television">${MACHINES.indexOf(m) + 1}</span>${name}</b><br>${date}${small ? '' : '<br>' + spec}${model ? '' : '<br><i>' + LATER[k] + '</i>'}</div>`;
     };
     if (!portrait) {
       // two shelves, 1980-84 and 1984-87; the boxes to scale (real sizes in mm: Art81.BOXMM); between two boxes a thin line runs
@@ -121,6 +121,7 @@ const Timeline = (() => {
       });
       el.style.setProperty('--tlh', y + 30 + 'px');
     }
+    if (!portrait && !low && !coarse.matches && W >= 1100) h += '<div class="keyhint"><kbd>&larr;</kbd><kbd>&rarr;</kbd> choose &nbsp; <kbd>&uarr;</kbd><kbd>&darr;</kbd> other shelf &nbsp; <kbd>Enter</kbd> unbox</div>';
     if (!portrait) {
       if (!low && noteW >= 270 && noteTop + noteH + 4 <= under) { // room beside the title: pinned on the wall
         h += `<div class="tlnote" style="left:28px;top:${noteTop}px;width:${noteW}px;font-size:${noteFs}px">${note(portrait)}</div>`;
@@ -431,10 +432,41 @@ const Timeline = (() => {
       finish();
     })().catch(finish);
   }
-  function open() { build(); el.hidden = false; el.scrollTop = 0; }
+  // a highlighted computer: the arrow keys move it along the shelf (left, right; up and down to the other shelf, or along a phone's column),
+  // Enter unboxes it; the mouse moves it too, so there is only ever one. It starts on the ZX Spectrum 48K.
+  let sel = 2;
+  function highlight(i, scroll) {
+    sel = Math.max(0, Math.min(MACHINES.length - 1, i));
+    const k = MACHINES[sel][0];
+    el.querySelectorAll('.tlbox, .tlcap').forEach(n => n.classList.toggle('sel', n.dataset.box === k));
+    const b = el.querySelector('.tlbox[data-box="' + k + '"]');
+    if (scroll && b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function afterBuild() {
+    el.querySelectorAll('.tlbox').forEach(b => { b.onmouseenter = () => { if (!el.classList.contains('opening')) highlight(MACHINES.findIndex(m => m[0] === b.dataset.box)); }; });
+    highlight(sel);
+  }
+  function open() { build(); afterBuild(); el.hidden = false; el.scrollTop = 0; }
   function close() { setSeen(); el.hidden = true; }
-  addEventListener('resize', () => { if (!el.hidden && !el.classList.contains('opening')) build(); });
-  addEventListener('keydown', e => { if (!el.hidden && e.code === 'Escape' && seen()) close(); });
+  addEventListener('resize', () => { if (!el.hidden && !el.classList.contains('opening')) { build(); afterBuild(); } });
+  addEventListener('keydown', e => {
+    if (el.hidden) return;
+    if (e.code === 'Escape' && seen()) { close(); return; }
+    if (el.classList.contains('opening') || e.altKey || e.ctrlKey || e.metaKey) return;
+    const portrait = el.classList.contains('portrait'), row1 = sel >= 5;
+    let to = null;
+    if (e.code === 'ArrowRight') to = sel + 1;
+    else if (e.code === 'ArrowLeft') to = sel - 1;
+    else if (e.code === 'ArrowDown') to = portrait ? sel + 1 : row1 ? sel : Math.min(sel + 5, MACHINES.length - 1);
+    else if (e.code === 'ArrowUp') to = portrait ? sel - 1 : row1 ? Math.min(sel - 5, 4) : sel;
+    else if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+      const b = el.querySelector('.tlbox[data-box="' + MACHINES[sel][0] + '"]');
+      if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); }
+      return;
+    } else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    highlight(to, true);
+  }, true);
   // the first visit (and ?timeline in the address) opens on the timeline
   const first = !seen() || new URLSearchParams(location.search).has('timeline');
   return { open, close, first, el };

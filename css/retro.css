@@ -68,8 +68,8 @@ button { font-family: Tahoma, sans-serif; cursor: pointer; }
 }
 #screen { filter: saturate(1.15) contrast(1.08) brightness(1.06); }
 #noise { display: none; image-rendering: auto; filter: contrast(1.4); }
-.tv.static #noise { display: block; }
-.tv.static #screen { visibility: hidden; }
+#crt.static #noise { display: block; }
+#crt.static #screen { visibility: hidden; }
 .scanlines, .glass { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
 .scanlines {
   background: linear-gradient(rgba(0,0,0,0) 55%, rgba(0,0,0,.30));
@@ -125,6 +125,14 @@ button { font-family: Tahoma, sans-serif; cursor: pointer; }
   background: linear-gradient(#5b5853, #3a3835); box-shadow: 0 calc(.35 * var(--cq)) 0 #111, inset 0 1px 0 rgba(255,255,255,.2);
 }
 .chan.on { transform: translateY(calc(.25 * var(--cq))); box-shadow: 0 1px 0 #111; color: #ffb648; text-shadow: 0 0 6px #ff9a1e; }
+/* the number window (a phone held upright: with left and right arrows; its seven bars are drawn by js/retro.js) and SOURCE (the +3's monitor only) */
+.chsel { display: none; }
+.digwin { background: #120a08; border: 1px solid #000; border-radius: calc(.5 * var(--cq)); padding: calc(.45 * var(--cq)); box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255,255,255,.13); cursor: pointer; }
+.seg7 { display: block; width: calc(1.8 * var(--cq)); height: calc(2.9 * var(--cq)); }
+.seg7 polygon { fill: #2b1308; }
+.seg7 polygon.on { fill: #ff8a3a; filter: drop-shadow(0 0 1.6px #ff5a1a); }
+#btnSource { display: none; }
+.tv.smon #btnSource { display: inline-block; }
 .knobs { display: flex; gap: calc(1.2 * var(--cq)); justify-content: center; }
 .knobwrap { display: flex; flex-direction: column; align-items: center; gap: calc(.5 * var(--cq)); font-size: var(--cq); color: #9b9387; letter-spacing: calc(.1 * var(--cq)); }
 .knob {
@@ -261,8 +269,22 @@ code { font-family: 'Courier New', monospace; }
   .panel { flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding: calc(var(--W) * .022) calc(var(--W) * .028); gap: calc(var(--W) * .028); }
   .grille { display: none; }
   .brand { text-align: left; }
-  .channels { width: auto; grid-template-columns: repeat(6, calc(var(--W) * .072)); gap: calc(var(--W) * .014); }
-  .chan { height: calc(var(--W) * .067); font-size: calc(var(--W) * .031); }
+  .channels { display: none; }
+  /* the colour 14's strip is one slim row: brand, left and right arrows with the number between them, the knobs, ZOOM over POWER */
+  .tv:not(.smon):not(.s21) .chsel { display: flex; align-items: center; gap: calc(var(--W) * .011); }
+  .chsel button { width: calc(var(--W) * .072); height: calc(var(--W) * .1); border: 0; border-radius: calc(var(--W) * .012); padding: 0; background: linear-gradient(#5b5853, #3a3835); color: #ddd; font-size: calc(var(--W) * .034); box-shadow: 0 2px 0 #111, inset 0 1px 0 rgba(255,255,255,.2); }
+  .chsel button:active { transform: translateY(1px); box-shadow: 0 1px 0 #111; }
+  .digwin { padding: calc(var(--W) * .008); border-radius: calc(var(--W) * .009); }
+  .seg7 { width: calc(var(--W) * .042); height: calc(var(--W) * .068); }
+  .tv:not(.smon):not(.s21) .panel { flex-wrap: nowrap; align-items: center; padding: calc(var(--W) * .015) calc(var(--W) * .026); gap: calc(var(--W) * .02); }
+  .tv:not(.smon):not(.s21) .brand { font-size: calc(var(--W) * .031); }
+  .tv:not(.smon):not(.s21) .brand small { font-size: calc(var(--W) * .018); letter-spacing: 1px; }
+  .tv:not(.smon):not(.s21) .knob { width: calc(var(--W) * .086); }
+  .tv:not(.smon):not(.s21) .knobs { gap: calc(var(--W) * .02); }
+  .tv:not(.smon):not(.s21) .power { display: grid; grid-template-columns: auto auto; gap: calc(var(--W) * .01) calc(var(--W) * .014); align-items: center; justify-items: end; }
+  .tv:not(.smon):not(.s21) .power #btnZoom { grid-column: 2; grid-row: 1; }
+  .tv:not(.smon):not(.s21) .power .led { grid-column: 1; grid-row: 2; }
+  .tv:not(.smon):not(.s21) .power #btnPower { grid-column: 2; grid-row: 2; }
   .brand { font-size: calc(var(--W) * .042); }
   .brand small { font-size: calc(var(--W) * .025); letter-spacing: calc(var(--W) * .0056); }
   .knobs { gap: calc(var(--W) * .028); }

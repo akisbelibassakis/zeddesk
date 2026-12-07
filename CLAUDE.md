@@ -88,9 +88,12 @@ A browser emulator of Sinclair's computers in plain JavaScript (no build step). 
 - "Keep it on your desk" (install as an app: Chrome or Edge, Safari on a Mac, Android, iPhone or iPad) is the last section of Chapter 1 (in a `div.together` so it never splits across pages) and the Quick start points to it. The Windows installer is deliberately NOT mentioned in the manuals yet.
 - Search/running heads read the text as it shows (`shownText` in retro.js), not hidden data-for text.
 
+- TV channels (owner-approved from mocks): nine, numbered by date (`CHANNELS` in main.js): 1 ZX80, 2 ZX81, 3 48K, 4 Microdrive machine, 5 QL (coming), 6 Spectrum+, 7 128, 8 +2, 9 +3; the shelf captions carry the numbers. Colour 14 TV: buttons 1-9 (PC) / on a phone upright a slim strip with left-right arrows around a 7-segment number window (`buildDigits`, retro.js); +2 TV: no buttons, the remote has 1-9, bigger screen (thin frame); +3 monitor: SOURCE (next channel); B&W TV: a numbered CHANNEL knob (art81.js `.chdial`; click = next, right click/wheel); Alt+1..9 everywhere. Channel change = a flash of static + OSD "CH n NAME". No post-it in the UI; the channels table is in Chapter 2 of every booklet (`channels()` in tools/desk-diagrams.js).
+- One Spectrum object per model, made on first tuning and kept (`spectrums`, `spectrumFor`, `romStore` shared ROMs in main.js; `zx` is the one on the desk, reassigned in `setModel`; only it is run, others wait paused; ZX80/ZX81 are no longer reset on channel change). `setModel(m, true)` = start it afresh (a file loaded into it). Loading a Spectrum ROM discards the other machines (they start again when tuned).
+- Opening screen: a highlighted computer (starts on the 48K): arrow keys move it, up/down the other shelf (a phone's column: up/down along it), Enter unboxes, hover moves it; QL says "coming in 2.1".
+
 ## Left for 2.0
 - Extra machine chapters (owner said yes): 128 menu and sound, +3 disks and +3 BASIC, Microdrive commands; chapter numbers must then differ per machine (renumber visible chapters in setManualBook, cross-references as spans).
-- TV channels for every machine (proposal pending).
 - README: ZX80/ZX81, ROM credits, new files, tests (partly done: opening screen and manuals added).
 - Icon and og image in the Rainbow Desk look; the logos on the desk machines themselves (index.html inline SVG, 10 copies of the old logo) could take the new flat logo too (owner asked only for the boxes).
 - ZX80/ZX81 programs in the user's own libraries (folders and zips).

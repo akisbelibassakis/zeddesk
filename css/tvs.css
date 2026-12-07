@@ -5,7 +5,7 @@
 
 /* ---------- Spectrovision Colour 21 ---------- */
 .tv.s21 .cabinet {
-  gap: 1.6%; padding: 2.4% 2.4% 3% 2.4%; border-radius: calc(1.6 * var(--cq));
+  gap: 1%; padding: 1.5% 1.6% 2% 1.5%; border-radius: calc(1.6 * var(--cq));
   background:
     linear-gradient(180deg, rgba(255,255,255,.10), transparent 5%, transparent 92%, rgba(0,0,0,.4)),
     repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 5px),
@@ -13,13 +13,13 @@
   box-shadow: 0 30px 50px rgba(0,0,0,.55), inset 0 0 0 2px #060607, inset 0 2px 0 rgba(255,255,255,.12), inset 0 calc(-.45 * var(--cq)) 0 #8d9096;
 }
 .tv.s21 .bezel {
-  padding: 2.6%; border-radius: calc(.9 * var(--cq));
+  padding: 1.7%; border-radius: calc(.9 * var(--cq));
   background: linear-gradient(160deg, #1c1d1f, #0d0e0f 60%, #060607);
   box-shadow: inset 0 0 0 2px #6d7075, inset 0 0 0 4px #0a0a0b, inset 0 6px 14px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.18);
 }
 .tv.s21 .crt { border-radius: 3.2% / 4.4%; }
 .tv.s21 .panel {
-  flex: 0 0 17%; border-radius: calc(.9 * var(--cq)); gap: calc(1.4 * var(--cq));
+  flex: 0 0 17.4%; border-radius: calc(.9 * var(--cq)); gap: calc(1.4 * var(--cq));
   background: linear-gradient(180deg, #202123, #121314);
   box-shadow: inset 0 0 0 2px #060607, inset 0 2px 0 rgba(255,255,255,.1);
 }
@@ -29,12 +29,7 @@
   background: repeating-linear-gradient(180deg, #050506 0 calc(.28 * var(--cq)), #25262a calc(.28 * var(--cq)) calc(.8 * var(--cq)));
   box-shadow: inset 0 2px 6px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.08); border-radius: calc(.35 * var(--cq));
 }
-.tv.s21 .channels { grid-template-columns: repeat(2, 1fr); gap: calc(.5 * var(--cq)); }
-.tv.s21 .chan {
-  height: calc(2.6 * var(--cq)); border-radius: calc(.25 * var(--cq)); color: #b9bcc2; font-size: calc(1.15 * var(--cq));
-  background: linear-gradient(#4a4c50, #2d2f32); box-shadow: 0 calc(.3 * var(--cq)) 0 #070708, inset 0 1px 0 rgba(255,255,255,.22);
-}
-.tv.s21 .chan.on { color: #ff6a3a; text-shadow: 0 0 6px #ff3a1a; }
+.tv.s21 .channels, .tv.s21 .chsel { display: none; } /* the remote has the channels (1 to 9) */
 .tv.s21 .knob {
   width: calc(4.4 * var(--cq));
   background: radial-gradient(circle at 50% 50%, #3a3b3e 0 38%, #121213 40%), repeating-conic-gradient(#2b2c2e 0 6deg, #0e0e0f 6deg 12deg);
@@ -43,7 +38,7 @@
 }
 .tv.s21 .knob::after { background: #e9ecef; width: 6%; height: 28%; }
 .tv.s21 .knobwrap { color: #8b8f96; }
-.tv.s21 #btnPower, .tv.s21 #btnZoom {
+.tv.s21 #btnPower, .tv.s21 #btnZoom, .tv.s21 #btnSource {
   background: linear-gradient(#45474b, #2a2b2e); color: #c9ccd2; box-shadow: 0 calc(.3 * var(--cq)) 0 #050506;
 }
 .tv.s21 .feet span { background: linear-gradient(#26272a, #0c0c0d); width: calc(11 * var(--cq)); height: calc(2 * var(--cq)); border-radius: 0 0 calc(.9 * var(--cq)) calc(.9 * var(--cq)); }
@@ -80,7 +75,7 @@
 .tv.smon .knob::after { background: #f0883a; width: 6%; height: 28%; }
 .tv.smon .knobwrap { color: #9a9da3; font-size: calc(1.1 * var(--cq)); }
 .tv.smon .power { gap: calc(1.2 * var(--cq)); }
-.tv.smon #btnPower, .tv.smon #btnZoom { font-size: calc(1.4 * var(--cq)); background: linear-gradient(#4a4c50, #2d2f32); color: #d5d7db; box-shadow: 0 calc(.35 * var(--cq)) 0 #050506; padding: calc(1 * var(--cq)) calc(1.6 * var(--cq)); }
+.tv.smon #btnPower, .tv.smon #btnZoom, .tv.smon #btnSource { font-size: calc(1.4 * var(--cq)); background: linear-gradient(#4a4c50, #2d2f32); color: #d5d7db; box-shadow: 0 calc(.35 * var(--cq)) 0 #050506; padding: calc(1 * var(--cq)) calc(1.6 * var(--cq)); }
 .tv.smon .feet { padding: 0 6%; }
 .tv.smon .feet span { background: linear-gradient(#3a3b3d, #1b1c1d); width: calc(16 * var(--cq)); height: calc(2.2 * var(--cq)); border-radius: 0 0 calc(1.2 * var(--cq)) calc(1.2 * var(--cq)); }
 
@@ -103,12 +98,10 @@ body.dremote .remote48 { display: flex; }
 .remote48 .rvol button { height: 2.1em; font-size: 1.1em; }
 .remote48 .rbrand { font: italic 800 .9em Helvetica, Arial, sans-serif; letter-spacing: .1em; color: #8b8f96; margin-top: auto; }
 
-/* a phone held upright: the controls go in a strip under the screen (retro.css), so the keys keep their six in a row */
+/* a phone held upright: the controls go in a strip under the screen (retro.css) */
 @media (max-width: 700px) {
   .tv.s21 .cabinet { flex-direction: column; }
   .tv.s21 .panel { flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
-  .tv.s21 .channels { grid-template-columns: repeat(6, calc(var(--W) * .072)); gap: calc(var(--W) * .014); }
-  .tv.s21 .chan { height: calc(var(--W) * .067); font-size: calc(var(--W) * .031); }
   .tv.s21 .brand { font-size: calc(var(--W) * .038); }
   .tv.s21 .brand small { font-size: calc(var(--W) * .022); }
   .tv.s21 .knob { width: calc(var(--W) * .08); }

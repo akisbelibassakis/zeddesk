@@ -21,7 +21,7 @@ const Desk48 = (() => {
   const remote = document.createElement('div');
   remote.className = 'remote48'; remote.dataset.tip = 'Spectrovision remote';
   remote.innerHTML = '<span class="rled"></span><button class="rpow" data-r="pow">POWER</button><div class="rgrid">' +
-    [1, 2, 3, 4, 5, 6].map(n => `<button data-r="${n}">${n}</button>`).join('') + '</div><div class="rvol"><button data-r="vd">VOL -</button><button data-r="vu">VOL +</button></div><button class="rpow" style="background:linear-gradient(#4a4c50,#2b2c2f)" data-r="full">FULL</button><span class="rbrand">SPECTROVISION</span>';
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-r="${n}">${n}</button>`).join('') + '</div><div class="rvol"><button data-r="vd">VOL -</button><button data-r="vu">VOL +</button></div><button class="rpow" style="background:linear-gradient(#4a4c50,#2b2c2f)" data-r="full">FULL</button><span class="rbrand">SPECTROVISION</span>';
   room.appendChild(remote);
   remote.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
