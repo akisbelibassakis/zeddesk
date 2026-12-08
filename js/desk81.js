@@ -83,8 +83,23 @@ const Desk81 = (() => {
   const unlatch = () => { if (shiftLatched) { shiftLatched = false; virtualKey('CAPS', false); markKey('CAPS', false); } };
   // in a menu on the screen (the catalogue) SHIFT stays down while the list is moved through or deleted from (SHIFT + 5-8, 0)
   const navigating = name => typeof screenMenu !== 'undefined' && screenMenu && '56780'.includes(name) && name.length === 1;
+  // a finger is much bigger than these keys on a phone (a few millimetres) and the gaps between keys do nothing: a touch that lands
+  // in the keyboard but not on a key presses the nearest key, if one is close (within 0.6 of a key's size)
+  const nearestKey = e => {
+    if (e.pointerType !== 'touch') return null;
+    const m = e.target.closest && e.target.closest('.zx81, .zx80m');
+    if (!m) return null;
+    let best = null, bd = Infinity;
+    for (const r of m.querySelectorAll('.k81')) {
+      const b = r.getBoundingClientRect();
+      if (!b.width) continue;
+      const d = Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom));
+      if (d < bd && d <= Math.max(5, Math.min(b.width, b.height) * .6)) { bd = d; best = r; }
+    }
+    return best;
+  };
   el.addEventListener('pointerdown', e => {
-    const k = e.target.closest('.k81');
+    const k = e.target.closest('.k81') || nearestKey(e);
     if (!k) return;
     e.preventDefault();
     const name = k.dataset.k;
