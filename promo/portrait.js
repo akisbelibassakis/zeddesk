@@ -43,13 +43,14 @@ const sc={
    await p.keyboard.down('KeyO');await p.waitForTimeout(1500);await p.keyboard.up('KeyO');await p.waitForTimeout(800);
   },O);},
  async d(){await run('po-d',V,async p=>{
-   await p.evaluate(()=>{
+   await p.evaluate(tk=>{
     const h=document.createElement('div');h.innerHTML=document.querySelector('.tlword').outerHTML.replace(/width="[^"]*"/,'width="420"').replace(/height="[^"]*"/,'');
     const o=document.createElement('div');
     o.style.cssText='position:fixed;inset:0;background:#000;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff;font:600 30px Inter,system-ui,sans-serif;text-align:center;padding:0 24px';
     h.firstChild.style.color='#fff';o.appendChild(h);
     o.insertAdjacentHTML('beforeend','<svg viewBox="0 0 200 22" width="420"><g transform="skewX(-45)"><rect x="40" width="30" height="22" fill="#d9281d"/><rect x="72" width="30" height="22" fill="#f5cf12"/><rect x="104" width="30" height="22" fill="#4dae3e"/><rect x="136" width="30" height="22" fill="#28a7b8"/></g></svg><div>Free in your browser</div><div style="font-size:19px;color:#9fd;word-break:break-all">https://akisbelibassakis.github.io/zeddesk/</div><div style="font-size:16px;color:#aaa;margin-top:20px">A fan project. Not made or endorsed by Sky, Sinclair Research or Amstrad.</div>');
-    document.body.appendChild(o);});
+    if(tk){o.style.paddingBottom='24%';const u=[...o.querySelectorAll('div')].find(d=>/github\.io/.test(d.textContent)&&!d.querySelector('div'));if(u){u.style.fontSize='25px';u.style.fontWeight='700';u.style.padding='10px 16px';u.style.border='3px solid #9fd';u.style.borderRadius='10px';}}
+    document.body.appendChild(o);},!!process.env.TIKTOK);
    await p.waitForTimeout(9000);},{...O,timeline:1,q:'?timeline'});}
 };
 (async()=>{for(const k of Object.keys(sc)){if(!which||k===which)await sc[k]();}})();
