@@ -86,7 +86,7 @@ exports.INSTALL = `(() => {
   window.__slide = k => { sl.style.display = ''; slide(SL[k]); };
   const ORDER = ['CUBE', 'PUNK', 'BOOMBOX', 'SHUTTLE', 'BREAKDANCE', 'BERLIN', 'KEYTAR', 'HALLEY', 'ROLLER DISCO', 'PALM'];   // the ten used, in this order
   const SEL = ORDER.map(l => [...SL].reverse().find(e => e[1].startsWith(l)));
-  const slide = e => { const [bg, label, draw] = e; sg.fillStyle = bg; sg.fillRect(0, 0, W, H); const b = Math.round(Math.min(W, H) / 40); const sc = /PUNK|BIG HAIR|BREAKDANCE|AEROBICS|KEYTAR|ROLLER/.test(label) ? .72 : 1; draw(b * sc, W / 2, H * (sc < 1 ? .45 : .38)); txtw(label, W / 2, H * .78, Math.round(b * .55), bg == '#fff' || bg == '#cdcd00' || bg == '#00cdcd' || bg == '#00cd00' ? '#000' : '#fff'); };
+  const slide = e => { const [bg, label, draw] = e; sg.fillStyle = bg; sg.fillRect(0, 0, W, H); const b = Math.round(Math.min(W, H) / 40); const sc = /PUNK|BIG HAIR|BREAKDANCE|AEROBICS|KEYTAR|ROLLER/.test(label) ? .72 : 1; draw(b * sc, W / 2, H * (sc < 1 ? .45 : .38)); txtw(label, W / 2, H * .78, Math.max(2, Math.min(Math.round(b * .55), Math.floor(W * .9 / (label.length * 8)))), bg == '#fff' || bg == '#cdcd00' || bg == '#00cdcd' || bg == '#00cd00' ? '#000' : '#fff'); };
   window.__i2 = t => {
     // border
     sl.style.display = t < P.slides ? '' : 'none'; if (t < P.slides) slide(SEL[Math.min(SEL.length - 1, Math.floor(t / (P.slides / SEL.length)))]);
