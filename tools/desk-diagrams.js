@@ -32,7 +32,7 @@ function channels(m, a) {
 function block(m, forModel) {
   const rows = ITEMS[m], items = [];
   rows.forEach((row, i) => { if (LAYOUTS[m].pc[i]) items.push({ row, i, n: items.length + 1 }); }); // the numbers come from the PC desk; every desk shows the same ones
-  const SIZE = { pc: 460, port: 250, land: 460 }, LABEL = { pc: '', port: ' (phone held upright)', land: ' (phone held sideways)' };
+  const SIZE = { pc: 460, port: 135, land: 460 }, LABEL = { pc: '', port: ' (phone held upright)', land: ' (phone held sideways)' };
   const figs = ['pc', 'port', 'land'].map(v => {
     const its = items.filter(it => LAYOUTS[m][v][it.i]).map(it => ({ type: it.row[1], ...LAYOUTS[m][v][it.i], ...it.row[2], n: it.n }));
     return `<div class="deskfig" data-v="${v}"${forModel ? ` data-for="${m}"` : ''}>${deskSvg(its, 'The desk of the ' + NAMES[m] + LABEL[v], SIZE[v])}</div>`;

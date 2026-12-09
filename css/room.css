@@ -280,7 +280,7 @@ button { font-family: Tahoma, sans-serif; }
 .page .deskfig[data-v] { display: none; } /* one diagram per desk shape: PC, phone upright, phone sideways (js/retro.js sets data-desk) */
 .book[data-desk="pc"] .page .deskfig[data-v="pc"], .book[data-desk="port"] .page .deskfig[data-v="port"], .book[data-desk="land"] .page .deskfig[data-v="land"] { display: block; }
 .page .deskfig[hidden] { display: none !important; }
-.page .deskfig[data-v="port"] .figure { max-width: 250px; }
+.page .deskfig[data-v="port"] .figure { max-width: 135px; }
 .page .figure { display: block; width: 100%; max-width: 440px; max-height: calc(100% - 12px); margin: 4px auto 8px; } /* never taller than a page */
 .page ol.parts li { margin-bottom: 3px; font-size: 13px; }
 .page ol.parts li b + b { width: auto; margin-right: 4px; }

@@ -26,7 +26,7 @@ const SHAPES = {
     let s = `<rect width="${f(w)}" height="${f(h)}" rx="4"/><rect width="${f(w)}" height="${f(h * (o.band || .3))}"/>`;
     const y0 = h * (o.band || .3) + h * .06, step = (h - y0 - h * .06) / 4;
     for (let i = 0; i < 4; i++) s += `<path d="M${f(w * .04)} ${f(y0 + step * (i + .5))} h${f(w * (o.keysEnd || .92) - w * .04)}" stroke-dasharray="${f(w * .035)} ${f(w * .012)}"/>`;
-    s += [R, '#e8b31c', '#3f9b3a', '#2a9fc4'].map((c, i) => `<path d="M${f(w * .97 - i * w * .028)} ${f(h * .98)} l${f(w * .03)} ${f(-h * .3)}" stroke="${c}" stroke-width="2.4"/>`).join('');
+    s += [R, '#e8b31c', '#3f9b3a', '#2a9fc4'].map((c, i) => `<path d="M${f(w * .97 - i * w * .036)} ${f(h * .98)} l${f(w * .03)} ${f(-h * .3)}" stroke="${c}" stroke-width="${f(Math.max(2.4, w * .02))}"/>`).join('');
     return s;
   },
   zx81(w, h) { // the black wedge with its flat keyboard
@@ -54,15 +54,15 @@ const SHAPES = {
 function deskSvg(items, label, W = 460) {
   const x0 = Math.min(...items.map(i => i.x)), y0 = Math.min(...items.map(i => i.y));
   const x1 = Math.max(...items.map(i => i.x + i.w)), y1 = Math.max(...items.map(i => i.y + i.h));
-  const M = 22, k = (W - 2 * M) / (x1 - x0), H = Math.round((y1 - y0) * k + 2 * M);
+  const M = W < 200 ? 10 : 22, k = (W - 2 * M) / (x1 - x0), H = Math.round((y1 - y0) * k + 2 * M);
   let shapes = '', discs = '';
   for (const it of items) {
     const x = M + (it.x - x0) * k, y = M + (it.y - y0) * k, w = it.w * k, h = it.h * k;
     shapes += `<g transform="translate(${f(x)} ${f(y)})">${SHAPES[it.type](w, h, it)}</g>`;
-    const at = it.at || 'c', r = Math.max(9, Math.min(12, Math.min(w, h) * .25));
+    const at = it.at || 'c', r = W < 200 ? Math.max(6, Math.min(7.5, Math.min(w, h) * .25)) : Math.max(9, Math.min(12, Math.min(w, h) * .25));
     const cx = at === 'c' ? x + w / 2 : at.endsWith('r') ? x + w : x, cy = at === 'c' ? y + h / 2 : at.startsWith('b') ? y + h : y;
-    discs += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="#111"/><text x="${f(cx)}" y="${f(cy + 4)}" fill="#fff">${it.n}</text>`;
+    discs += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="#111"/><text x="${f(cx)}" y="${f(cy + (W < 200 ? 3 : 4))}" fill="#fff">${it.n}</text>`;
   }
-  return `<svg class="figure" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><g fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round">${shapes}</g><g font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle">${discs}</g></svg>`;
+  return `<svg class="figure" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><g fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round">${shapes}</g><g font-family="Arial, sans-serif" font-size="${W < 200 ? 8.5 : 11}" font-weight="bold" text-anchor="middle">${discs}</g></svg>`;
 }
 module.exports = { deskSvg };
