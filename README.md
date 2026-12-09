@@ -142,6 +142,22 @@ Not yet: the QL (version 2.1, with the Minerva ROM), the +2A, drive B, the Inter
 
 On https://akisbelibassakis.github.io/zeddesk/ Edge and Chrome offer **Install** (the icon at the end of the address bar, or the menu); phones offer **Add to Home screen**. The installed app has its own window and icon (on phones and tablets it opens full screen, without the status and navigation bars), works offline (except the catalogue), and updates itself.
 
+## ROM credits
+
+Zeddesk needs the computers' own ROMs, so they are in the repository (`roms/`, and as scripts in `js/rom*.js`). They are not mine. Who made each one, and why it may be here:
+
+| Computer | File | Made by | Permission |
+|---|---|---|---|
+| ZX Spectrum 48K | `roms/48.rom` | Sinclair Research (BASIC by Steve Vickers of Nine Tiles) | Amstrad allows it with emulators |
+| ZX Spectrum 128 | `roms/128.rom` | Sinclair Research and Investrónica | Amstrad allows it with emulators |
+| ZX Spectrum +2 | `roms/plus2.rom` | Amstrad | Amstrad allows it with emulators |
+| ZX Spectrum +3 | `roms/plus3.rom` | Amstrad | Amstrad allows it with emulators |
+| ZX Interface 1 | `roms/if1.rom` | Sinclair Research | Amstrad allows it with emulators |
+| ZX81 | `roms/zx81.rom` | John Grant and Steven Vickers, Nine Tiles | Nine Tiles keep the copyright; shared with Amstrad's permission for emulators |
+| ZX80 | `roms/zx80.rom` | John Grant, Nine Tiles | Nine Tiles keep the copyright; shared with Amstrad's permission for emulators |
+
+The files are the ones that come with the Fuse emulator (the Interface 1 ROM through the Debian `spectrum-roms` package). If a rights holder wants a ROM removed, open an issue and it goes at once; Zeddesk then asks the visitor to load the file by hand (F3). The QL's Minerva ROM (version 2.1) will be added with its own GPL notice and its author's credit.
+
 ## Disclaimer
 
 The title lettering is adapted from the font "Spec" by Blue91233 (https://fontstruct.com/fontstructions/show/1448628), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): the letters were drawn as shapes. The font and its licence are in `fonts/spec/`.
