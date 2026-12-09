@@ -3,7 +3,7 @@
 // Phases (seconds): white screen with the copyright line 0-2.0 (the tag "Remember the 80s?" shows from 0.3), tape tone 2.0-2.7,
 // data 2.7-4.3 (the title loads in rows), rainbow stripes 4.3-5.0 (fade over the last 0.3). Text is drawn with the Spectrum's own ROM font (window.ZX48_ROM, char 127 = the (c) sign).
 exports.INSTALL = `(() => {
-  const P = { slides: 1.9, tag: 1.9, cr: 3.3, copy: 4.1, tone: 4.8, data: 6.4, rb: 0.7, end: 7.1 };
+  const P = window.__P || { slides: 1.9, tag: 1.9, cr: 3.3, copy: 4.1, tone: 4.8, data: 6.4, rb: 0.7, end: 7.1 };
   const o = document.createElement('div'); o.id = 'intro2';
   o.style.cssText = 'position:fixed;inset:0;z-index:99997;background:#fff;overflow:hidden';
   const port = innerHeight > innerWidth;
@@ -86,7 +86,7 @@ exports.INSTALL = `(() => {
   window.__slide = k => { sl.style.display = ''; slide(SL[k]); };
   const ORDER = ['CUBE', 'PUNK', 'BOOMBOX', 'SHUTTLE', 'BREAKDANCE', 'BERLIN', 'KEYTAR', 'HALLEY', 'ROLLER DISCO', 'PALM'];   // the ten used, in this order
   const SEL = ORDER.map(l => [...SL].reverse().find(e => e[1].startsWith(l)));
-  const slide = e => { const [bg, label, draw] = e; sg.fillStyle = bg; sg.fillRect(0, 0, W, H); const b = Math.round(Math.min(W, H) / 40); const sc = /PUNK|BIG HAIR|BREAKDANCE|AEROBICS|KEYTAR|ROLLER/.test(label) ? .72 : 1; draw(b * sc, W / 2, H * (sc < 1 ? .45 : .38)); txtw(label, W / 2, H * .78, Math.round(b * .55), bg == '#fff' || bg == '#cdcd00' || bg == '#00cdcd' || bg == '#00cd00' ? '#000' : '#fff'); };
+  const slide = e => { const [bg, label, draw] = e; sg.fillStyle = bg; sg.fillRect(0, 0, W, H); const b = Math.round(Math.min(W, H) / 40); const sc = /PUNK|BIG HAIR|BREAKDANCE|AEROBICS|KEYTAR|ROLLER/.test(label) ? .72 : 1; draw(b * sc, W / 2, H * (sc < 1 ? .45 : .38)); txtw(label, W / 2, H * .78, Math.max(2, Math.min(Math.round(b * .55), Math.floor(W * .9 / (label.length * 8)))), bg == '#fff' || bg == '#cdcd00' || bg == '#00cdcd' || bg == '#00cd00' ? '#000' : '#fff'); };
   window.__i2 = t => {
     // border
     sl.style.display = t < P.slides ? '' : 'none'; if (t < P.slides) slide(SEL[Math.min(SEL.length - 1, Math.floor(t / (P.slides / SEL.length)))]);
@@ -118,10 +118,11 @@ if (require.main === module) {
   (async()=>{
     for (const [n,V,O] of [['L',{width:1920,height:1080},{}],['P',{width:540,height:960},{mobile:1}]]) {
       await run('i2-'+n,V,async p=>{
+        if(process.env.TIKTOK) await p.evaluate(()=>{window.__P={ slides: 1.5, tag: 1.5, cr: 2.7, copy: 3.1, tone: 3.6, data: 4.7, rb: 0.5, end: 5.2 };});
         await p.evaluate(exports.INSTALL);
         if(which==='mock'){
           for (const t of [0.1,0.29,0.48,0.67,0.86,1.05,1.24,1.43,1.62,1.8,2.6,3.6,5.5,6.9]) { await p.evaluate(t=>window.__i2(t),t); await p.screenshot({path:S+`m2-${n}-${t}.png`}); }
-        } else { await p.evaluate(()=>window.__i2start()); await p.waitForTimeout(7600); }
+        } else { await p.evaluate(()=>window.__i2start()); await p.waitForTimeout(process.env.TIKTOK?5800:7600); }
       },{...O,timeline:1,q:'?timeline'});
     }
   })();
