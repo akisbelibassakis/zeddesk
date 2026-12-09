@@ -749,3 +749,61 @@ body.d48 .room > *, #desk81 > * { touch-action: none; }
 .book .page table.keycmds tr:last-child td { border-bottom: 0; }
 
 .page p.plain { text-align: left; text-indent: 0; } /* a short line in a justified booklet: not spread out */
+
+/* ----- Datacorder drawn after a real portable data recorder (Philips D6620/30P, about 1984, from the owner's photo; brand fictional).
+   Seen from above it stands upright: 120 x 185 mm (radiomuseum lists the D6620/30P as 120 x 35 x 185 and the D6620/00 as 116 x 32 x 188, WxHxD).
+   From the top: a silver perforated speaker grille, the smoked cassette lid (name top left, "DATA RECORDER" in orange), a silver strip
+   with the small controls and the key captions, six black keys. 1em = 1/330 of its width, so 1 mm = 2.75em; the cassette is 100 x 64 mm
+   = 275 x 176em. Only the 48K / + / 128 desks (body.d48); the +2's built-in deck (.builtin) and the old grid rooms keep the old drawing. */
+body.d48 .recorder:not(.builtin) {
+  display: block; width: 330em; height: 509em; padding: 0; border-radius: 12em 12em 16em 16em; color: #b9b6ae;
+  background: linear-gradient(90deg, #2c2c2f, #1b1b1d 8%, #1b1b1d 92%, #2a2a2d);
+  box-shadow: 0 30em 40em rgba(0,0,0,.55), inset 0 2em 0 rgba(255,255,255,.25), inset 0 -4em 0 rgba(0,0,0,.6);
+}
+body.d48 .recorder:not(.builtin)::before { /* the silver strip under the lid: small controls, key captions */
+  content: ''; position: absolute; left: 0; right: 0; top: 400em; height: 62em; pointer-events: none;
+  background: linear-gradient(#d3d3d5, #bdbdc0 55%, #9a9a9e); box-shadow: inset 0 2em 0 rgba(255,255,255,.7), 0 -2em 3em rgba(0,0,0,.6);
+}
+body.d48 .recorder:not(.builtin)::after { /* the grey base the keys stand in */
+  content: ''; position: absolute; left: 0; right: 0; top: 458em; bottom: 0; border-radius: 0 0 16em 16em; pointer-events: none; z-index: 0;
+  background: linear-gradient(#7d7d82, #55555a);
+}
+body.d48 .recorder:not(.builtin) > * { position: absolute; }
+body.d48 .recorder:not(.builtin) .rspk { /* the big silver speaker grille on top: rows of holes */
+  left: 0; right: auto; top: 0; width: 330em; height: 192em; border-radius: 12em 12em 0 0; z-index: 1;
+  background: radial-gradient(circle at 50% 50%, #2a2a2c 0 1.7em, rgba(255,255,255,.55) 2.1em, transparent 2.5em) 3em 3em / 6.2em 6.2em, linear-gradient(90deg, #b9b9bc, #e1e1e3 12%, #d2d2d5 88%, #a9a9ad);
+  box-shadow: inset 0 0 0 3em #c4c4c7, inset 0 -3em 5em rgba(0,0,0,.25), 0 2em 4em rgba(0,0,0,.6);
+}
+body.d48 .recorder:not(.builtin) .door { left: 0; top: 190em; width: 330em; height: 212em; border-radius: 0; grid-area: auto; z-index: 2;
+  background: linear-gradient(172deg, #2a2b33, #14151a 50%, #1a1b21); box-shadow: inset 0 0 0 2em #0a0a0c, inset 0 4em 10em rgba(0,0,0,.85); }
+body.d48 .recorder:not(.builtin) .door::after { background: linear-gradient(155deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 34%, transparent 50%); }
+body.d48 .recorder:not(.builtin) .door::before { content: 'AUTOMATIC LEVEL CONTROL'; position: absolute; left: 18em; bottom: 4em; font: 5em Arial, sans-serif; letter-spacing: .12em; color: #b9b6ae; z-index: 3; }
+body.d48 .recorder:not(.builtin) .cass, body.d48 .recorder:not(.builtin) .deckbed { font-size: 1.31em; left: 21em; top: 19em; height: 134em; }
+body.d48 .recorder:not(.builtin) .rbrand { left: 1.27em; top: 17.8em; width: 27.45em; display: flex; justify-content: space-between; align-items: baseline; font: bold 11em Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #ecebe6; margin: 0; z-index: 4; }
+body.d48 .recorder:not(.builtin) .rbrand small { font: bold .6em Arial, sans-serif; color: #ee8a2c; letter-spacing: .12em; margin: 0; }
+body.d48 .recorder:not(.builtin) .rside { left: 18em; top: 158em; width: 130em; height: 26em; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 8em; z-index: 3; }
+body.d48 .recorder:not(.builtin) .counter { background: #101012; box-shadow: inset 0 2em 4em #000, 0 0 0 2em #8d8d92; }
+body.d48 .recorder:not(.builtin) .counter i { font-size: 12em; }
+body.d48 .recorder:not(.builtin) .creset { width: 12em; height: 12em; background: #58585d; box-shadow: 0 2em 0 #2b2b2d; }
+body.d48 .recorder:not(.builtin) .autoload { position: absolute; left: 172em; top: 264em; flex-direction: row; padding: 0; gap: 6em; }
+body.d48 .recorder:not(.builtin) .autoload .tog { width: 30em; height: 14em; }
+body.d48 .recorder:not(.builtin) .autoload[aria-pressed="true"] .tog::after { left: 17em; }
+body.d48 .recorder:not(.builtin) .rside .cap { position: absolute; left: 226em; top: 266em; font-size: 7em; font-weight: bold; color: #d4620a; text-align: left; white-space: nowrap; }
+body.d48 .recorder:not(.builtin) .rspeed { left: 16em; top: 410em; width: 150em; height: 40em; z-index: 3; flex-direction: column; gap: 5em; align-items: flex-start; color: #3a3a3e; }
+body.d48 .recorder:not(.builtin) .rspeed .cap { font-size: 7em; font-weight: bold; }
+body.d48 .recorder:not(.builtin) .rspeed .slide { position: relative; }
+body.d48 .recorder:not(.builtin) .rspeed .slot { width: 120em; height: 8em; background: #2b2b2e; }
+body.d48 .recorder:not(.builtin) .sknob { width: 26em; height: 16em; top: -4em; }
+body.d48 .recorder:not(.builtin) .slide[data-pos="1"] .sknob { left: 47em; } body.d48 .recorder:not(.builtin) .slide[data-pos="2"] .sknob { left: 94em; }
+body.d48 .recorder:not(.builtin) .marks { width: 120em; margin: 9em 0 0; }
+body.d48 .recorder:not(.builtin) .marks span { font-size: 6em; font-weight: bold; }
+body.d48 .recorder:not(.builtin) .slide[data-pos="0"] [data-pos="0"], body.d48 .recorder:not(.builtin) .slide[data-pos="1"] [data-pos="1"], body.d48 .recorder:not(.builtin) .slide[data-pos="2"] [data-pos="2"] { color: #d4620a; }
+body.d48 .recorder:not(.builtin) .pkeys { left: 14em; top: 463em; width: 302em; height: 42em; gap: 4em; z-index: 1; }
+body.d48 .recorder:not(.builtin) .pk { position: relative; height: 100%; font-size: 15em; gap: 0; color: #cfcfd2; border-radius: .2em .2em .3em .3em;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 .07em, transparent .07em .2em), linear-gradient(#2c2c2f, #141416); box-shadow: 0 .27em 0 #0a0a0b, inset 0 1px 0 rgba(255,255,255,.2); }
+body.d48 .recorder:not(.builtin) .pk.rec { background: linear-gradient(#2c2c2f, #141416); }
+body.d48 .recorder:not(.builtin) .pk small { position: absolute; left: 0; right: 0; bottom: calc(100% + .45em); text-align: center; font-size: .42em; font-weight: bold; letter-spacing: .02em; color: #3a3a3e; white-space: nowrap; }
+body.d48 .recorder:not(.builtin) .pk.rec small { color: #c0272d; }
+body.d48 .recorder:not(.builtin) .pk.on { color: #7dff8a; }
+body.d48 .recorder:not(.builtin) .pk.rec.on { color: #ff8c7e; }
+

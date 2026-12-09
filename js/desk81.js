@@ -208,13 +208,13 @@ const Desk81 = (() => {
   function placeFlat(s, x, y, w) { put(s, x, y, w); }
   // PC: everything to one scale, as in life, the biggest at which it all fits the window. The rack is a little wider
   // than a cassette; the recorder's cassette door (186 of its 340 units) is as wide as the rack
-  const RACK_MM = 110, MAN_MM = { '.manual81': 150, '.manual80': 210 }, REC_LEN = .95 * 340 / 186, REC_W = REC_LEN * 240 / 340;
+  const RACK_MM = 110, MAN_MM = { '.manual81': 150, '.manual80': 210 }, REC_AR = 509 / 330, REC_LEN = 185 / 110, REC_W = REC_LEN / REC_AR;
   // PC, the ZX80's desk: the column at the left holds the rack (top) and the manual (bottom, as on every desk); the
   // recorder lies flat under the television. To one scale, the rack, the recorder and the manual at 80%
   function pcDesk80(W, H, sh, ar) {
     placeRack(0, 0, 100); const rackR = q('.rackwrap81').offsetHeight / 100;
     placeFlat('.manual80', 0, 0, 100); const manR = q('.manual80').offsetHeight / 100;
-    const C = .8, M = ZX80_DRAWN_MM, man = MAN_MM['.manual80'], recL = RACK_MM * REC_LEN, recH = recL * 240 / 340, tvH = TV_MM * 410 / 500;
+    const C = .8, M = ZX80_DRAWN_MM, man = MAN_MM['.manual80'], recL = RACK_MM * REC_LEN, recH = recL * (1 / REC_AR), tvH = TV_MM * 410 / 500;
     const colMM = Math.max(man, RACK_MM) * C, colHMM = (RACK_MM * rackR + man * manR) * C;
     const s = Math.min((W - 100) / (colMM + Math.max(TV_MM, recL * C) + M), (H - sh - 40) / (tvH + recH * C), (H - sh - 16) / (M * ar), (H - sh - 40) / colHMM);
     const c = s * C, cw = colMM * s, mw = man * c, rw = RACK_MM * c;
@@ -239,7 +239,7 @@ const Desk81 = (() => {
     placeRack(0, 0, 100); const rackR = q('.rackwrap81').offsetHeight / 100;
     placeFlat('.manual81', 0, 0, 100); const manR = q('.manual81').offsetHeight / 100;
     placeFlat('.printer81', 0, 0, 100); const prR = q('.printer81').offsetHeight / 100;
-    const C = .8, M = ZX81_DRAWN_MM * ZX81_BOOST, P = PRINTER_DRAWN_MM, man = MAN_MM['.manual81'], recL = RACK_MM * REC_LEN, recH = recL * 240 / 340;
+    const C = .8, M = ZX81_DRAWN_MM * ZX81_BOOST, P = PRINTER_DRAWN_MM, man = MAN_MM['.manual81'], recL = RACK_MM * REC_LEN, recH = recL * (1 / REC_AR);
     const packH = M * PACK_W * .42, paperRoom = P * .22;   // room above the printer for its paper
     const stackMM = M + packH + recH * C + 4, tvH = TV_MM * 410 / 500;
     // the column: the rack and the manual; the printer stands in front of the television, under it, its paper rising
@@ -403,9 +403,9 @@ const Desk81 = (() => {
       const lf = Math.min(1, (zw * PACK_X - 24) / (gh * 120 / 190 * .87 + gh * 301 / 400));
       placeRack(zx + 6, gy, gh * 120 / 190 * .87 * lf);
       placeFlat('.manual81', zx + 16 + gh * 120 / 190 * .87 * lf, gy, gh * 301 / 400 * lf);
-      const rh2 = Math.max(20, zy - ph - gy - 8), f = Math.min(1, (W - px - 8) / ((340 / 240 + 460 / 240) * rh2 + 8)), h2 = rh2 * f, y2 = gy + rh2 - h2;
-      flatRecorder(); put('.rec81', px, y2, h2 * 340 / 240, h2);
-      placeFlat('.printer81', px + h2 * 340 / 240 + 8, y2, h2 * 460 / 240);
+      const rh2 = Math.max(20, zy - ph - gy - 8), f = Math.min(1, (W - px - 8) / ((REC_AR + 460 / 240) * rh2 + 8)), h2 = rh2 * f, y2 = gy + rh2 - h2;
+      flatRecorder(); put('.rec81', px, y2, h2 * REC_AR, h2);
+      placeFlat('.printer81', px + h2 * REC_AR + 8, y2, h2 * 460 / 240);
       // the magnifying glass left of the RAM pack, under the rack and the manual
       const lb = gy + gh * lf, mag = Math.max(36, Math.min(64, zy - lb - 4, zw * PACK_X - 12));
       phoneMag = { x: zx + (zw * PACK_X - mag) / 2, y: lb + (zy - lb - mag) / 2, size: mag };
@@ -424,7 +424,7 @@ const Desk81 = (() => {
       const room = H - sh - 8, bh = Math.min(room * .5, cw * Math.max(rr, mr)), rk = bh / rr, mw = Math.min(cw, bh / mr);
       placeFlat('.manual81', x0 + (cw - mw) / 2, H - 4 - mw * mr, mw);
       placeRack(x0 + cw + 8 + (cw - Math.min(cw, rk)) / 2, H - 4 - Math.min(cw, rk) * rr, Math.min(cw, rk));
-      const top = room - bh - 10, lr = 240 / 340, w = Math.min(rw2, top / (pr + lr + 8 / 100));
+      const top = room - bh - 10, lr = (1 / REC_AR), w = Math.min(rw2, top / (pr + lr + 8 / 100));
       const px = x0 + (rw2 - w) / 2;
       placeFlat('.printer81', px, sh + 4, w);
       flatRecorder(); put('.rec81', px, sh + 4 + w * pr + 6, w, w * lr);
@@ -447,15 +447,15 @@ const Desk81 = (() => {
       placeZX81(zx, zy, zw);
       // the strip under the TV: the manual, the rack on its side, the recorder, the magnifying glass
       placeRack(0, 0, 100); const rr = q('.rackwrap81').offsetHeight / 100;   // the rack's real height / width
-      const gy = sh + 4 + th + 5, gh = Math.max(20, zy - gy - 6), items = rr * gh + 340 / 240 * gh + 1287 / 910 * gh + .8 * gh + 30, f = Math.min(1, (W - 16) / items), g = gh * f;
+      const gy = sh + 4 + th + 5, gh = Math.max(20, zy - gy - 6), items = rr * gh + REC_AR * gh + 1287 / 910 * gh + .8 * gh + 30, f = Math.min(1, (W - 16) / items), g = gh * f;
       let x = (W - items * f) / 2;
       placeFlat('.manual80', x, gy + (gh - g) / 2, g * 1287 / 910);   // the manual first, at the left as on every desk
       x += g * 1287 / 910 + 10 * f;
       const rw = g * rr; placeRack(x, gy + (gh - g) / 2, g);
       Object.assign(q('.rackwrap81').style, { transform: 'translate(' + (rw - g) / 2 + 'px,' + (g - rw) / 2 + 'px) rotate(-90deg)' });
       x += rw + 10 * f;
-      flatRecorder(); put('.rec81', x, gy + (gh - g) / 2, g * 340 / 240, g);
-      x += g * 340 / 240 + 10 * f;
+      flatRecorder(); put('.rec81', x, gy + (gh - g) / 2, g * REC_AR, g);
+      x += g * REC_AR + 10 * f;
       phoneMag = { x, y: gy + (gh - g) / 2 + g * .1, size: g * .8 };
     } else {
       const sh = 34; layoutShelf(sh);
@@ -471,7 +471,7 @@ const Desk81 = (() => {
       const room = H - sh - 8, manW = Math.min(rw2 * .91, room * .4 / mr), manH = manW * mr, top = room - manH - 8;
       placeFlat('.manual80', x0 + (rw2 - manW) / 2, H - 4 - manH, manW);
       const w = Math.min(cw, top / rr); placeRack(x0 + (cw - w) / 2, sh + 4, w);
-      const rw = Math.min(cw, top * 240 / 340), len = rw * 340 / 240, rx = x0 + cw + 8 + (cw - rw) / 2;
+      const rw = Math.min(cw, top * (1 / REC_AR)), len = rw * REC_AR, rx = x0 + cw + 8 + (cw - rw) / 2;
       put('.rec81', rx, sh + 4, rw, len);
       Object.assign(q('.rec81 .rot').style, { left: (rw - len) / 2 + 'px', top: (len - rw) / 2 + 'px', width: len + 'px', transform: 'rotate(-90deg)' });
       const free = top - len - 8, mag = Math.min(cw * .8, 70, free);

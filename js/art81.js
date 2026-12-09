@@ -234,23 +234,35 @@ function tvBW(screen,o={}){const B=o.body||['#efebdf','#ddd7c6'],C=o.col||['#e6e
  <g>${Array.from({length:4},(_,i)=>`<rect x="40" y="${344+i*11}" width="290" height="5" rx="2.5" fill="${G}"/>`).join('')}</g>
  <rect x="348" y="342" width="128" height="42" rx="4" fill="${plate}"/><text x="412" y="362" font-size="${o.fs||14}" font-weight="bold" font-style="italic" fill="${pt}" text-anchor="middle" font-family="${o.font||'Georgia,serif'}">${name}</text><text x="412" y="377" font-size="7.5" fill="${pt}" opacity=".75" text-anchor="middle" letter-spacing="1.5">${sub}</text>
  <rect x="50" y="398" width="60" height="8" rx="3" fill="${o.feet||'#bdb6a2'}"/><rect x="390" y="398" width="60" height="8" rx="3" fill="${o.feet||'#bdb6a2'}"/></svg>`;}
-function recorder(){ // a plain portable mono cassette recorder, seen from the front and a little from above: the mechanical piano keys stand up along the front edge. 340 x 240
- const keys=[['● REC','#b8251f','#8a1a15','#fff'],['◀◀ REW','#d6d6d6','#9a9a9a','#222'],['▶ PLAY','#d6d6d6','#9a9a9a','#222'],['▶▶ FF','#d6d6d6','#9a9a9a','#222'],['■ STOP/EJ','#d6d6d6','#9a9a9a','#222'],['❚❚ PAUSE','#d6d6d6','#9a9a9a','#222']];
- return `<svg viewBox="0 0 340 240" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif">
- <defs><linearGradient id="rct" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46474b"/><stop offset="1" stop-color="#2d2e31"/></linearGradient><linearGradient id="rcf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#222326"/><stop offset="1" stop-color="#161618"/></linearGradient>
- <filter id="rcs" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity=".55"/></filter></defs>
- <g filter="url(#rcs)"><rect x="10" y="8" width="320" height="176" rx="10" fill="url(#rct)"/><rect x="10" y="176" width="320" height="56" rx="8" fill="url(#rcf)"/></g>
- <!-- carry handle and the cassette door with its window -->
- <rect x="110" y="2" width="120" height="10" rx="5" fill="#2a2a2c" stroke="#555"/>
- <rect x="24" y="24" width="186" height="118" rx="6" fill="#1c1d1f" stroke="#55565a" stroke-width="2"/><rect x="40" y="42" width="154" height="62" rx="4" fill="#0e0e10" stroke="#666" stroke-width="1.5"/>
- ${[82,152].map(x=>`<circle cx="${x}" cy="73" r="17" fill="#2a2a2c" stroke="#777" stroke-width="1.5"/><circle cx="${x}" cy="73" r="7" fill="#ddd"/>${[0,60,120,180,240,300].map(a=>`<rect x="${x-1}" y="66" width="2" height="4" fill="#555" transform="rotate(${a} ${x} 73)"/>`).join('')}`).join('')}
- <text x="117" y="126" font-size="8" fill="#9a9a9a" text-anchor="middle" letter-spacing="1.5">CASSETTE RECORDER</text>
- <g>${Array.from({length:9},(_,r)=>Array.from({length:8},(_,c)=>`<circle cx="${232+c*11}" cy="${32+r*11}" r="2.6" fill="#161618"/>`).join('')).join('')}</g>
- <rect x="232" y="138" width="54" height="18" rx="2" fill="#111"/><text x="259" y="152" font-size="13" font-family="monospace" fill="#eee" text-anchor="middle">000</text><circle cx="302" cy="147" r="5" fill="#111" stroke="#555"/>
- <!-- the six piano keys: each a raised bar with a lit top and a darker front, standing proud of the front edge -->
- ${keys.map(([t,top,front,tc],i)=>{const x=22+i*50;return `<path d="M${x} 158 H${x+44} L${x+46} 176 H${x-2} Z" fill="${top}" stroke="#111" stroke-width="1"/><rect x="${x-2}" y="176" width="48" height="30" rx="2" fill="${front}" stroke="#111" stroke-width="1"/><rect x="${x}" y="178" width="44" height="3" fill="#fff" opacity=".18"/><text x="${x+22}" y="170" font-size="7.5" font-weight="bold" fill="${tc}" text-anchor="middle">${t}</text><rect class="pk81" data-act="${['rec','rew','play','ff','stop','pause'][i]}" x="${x-3}" y="156" width="50" height="52"/>`;}).join('')}
- <text x="30" y="224" font-size="7" fill="#9a9a9a">MIC</text><circle cx="22" cy="221" r="4" fill="#0a0a0a"/><text x="62" y="224" font-size="7" fill="#9a9a9a">EAR</text><circle cx="54" cy="221" r="4" fill="#0a0a0a"/>
- <text x="246" y="224" font-size="7" fill="#9a9a9a">VOLUME</text><rect x="282" y="216" width="40" height="8" rx="2" fill="#0a0a0a"/><rect x="294" y="213" width="9" height="14" rx="1.5" fill="#999"/></svg>`;}
+function recorder(){ // a portable data recorder after the Philips D6620 (1982; the owner's photo), 120 x 185 mm, brand fictional: a silver speaker grille, the smoked cassette lid, a silver strip with the captions, six black keys.
+ // Drawn upright in 330 x 509 units (1 unit = 0.364 mm) and turned a quarter turn left, so the picture is landscape (509 x 330), as the desk layouts expect.
+ const keys=[['REC','●','#c0272d'],['REW','◀◀','#3a3a3e'],['PLAY','▶','#3a3a3e'],['FF','▶▶','#3a3a3e'],['STOP/EJ','■⏏','#3a3a3e'],['PAUSE','❚❚','#3a3a3e']], acts=['rec','rew','play','ff','stop','pause'];
+ const holes=Array.from({length:30},(_,r)=>Array.from({length:50},(_,c)=>`<circle cx="${8+c*6.2+(r%2)*3.1}" cy="${8+r*6.2}" r="1.7" fill="#2a2a2c"/>`).join('')).join('');
+ return `<svg viewBox="0 0 509 330" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif">
+ <defs><linearGradient id="rcg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b6b6b9"/><stop offset=".12" stop-color="#e3e3e5"/><stop offset=".88" stop-color="#d0d0d3"/><stop offset="1" stop-color="#a6a6aa"/></linearGradient>
+ <linearGradient id="rcl" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#2a2b33"/><stop offset=".5" stop-color="#14151a"/><stop offset="1" stop-color="#1a1b21"/></linearGradient>
+ <linearGradient id="rcs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3d3d5"/><stop offset=".55" stop-color="#bdbdc0"/><stop offset="1" stop-color="#9a9a9e"/></linearGradient>
+ <linearGradient id="rck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c2f"/><stop offset="1" stop-color="#141416"/></linearGradient>
+ <clipPath id="rcc"><rect x="0" y="0" width="330" height="509" rx="12"/></clipPath>
+ <filter id="rcs" x="-10%" y="-10%" width="125%" height="125%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-opacity=".55"/></filter></defs>
+ <g transform="translate(0,330) rotate(-90)">
+ <g filter="url(#rcs)"><rect x="0" y="0" width="330" height="509" rx="12" fill="#1b1b1d"/></g>
+ <g clip-path="url(#rcc)">
+  <rect x="0" y="0" width="330" height="192" fill="url(#rcg)"/><g opacity=".9">${holes}</g><rect x="0" y="0" width="330" height="192" fill="none" stroke="#c4c4c7" stroke-width="3"/>
+  <rect x="0" y="190" width="330" height="212" fill="url(#rcl)"/><rect x="0" y="190" width="330" height="212" fill="none" stroke="#0a0a0c" stroke-width="2"/>
+  <text x="14" y="212" font-size="11" font-weight="bold" fill="#ecebe6" letter-spacing="1.1">DATACORDER</text><text x="316" y="212" font-size="6.6" font-weight="bold" fill="#ee8a2c" text-anchor="end" letter-spacing=".8">DATA RECORDER</text>
+  <rect x="27" y="209" width="275" height="176" rx="8" fill="#e4ddcc" stroke="#b8ae96" stroke-width="2"/><rect x="38" y="217" width="253" height="84" fill="#f7f2e6"/><rect x="38" y="217" width="253" height="13" fill="#d70000"/><rect x="38" y="288" width="253" height="5" fill="#00a7d6"/>
+  <rect x="80" y="236" width="170" height="40" rx="20" fill="#3a2418"/>${[118,212].map(x=>`<circle cx="${x}" cy="256" r="15" fill="#eee" stroke="#555" stroke-width="2"/><circle cx="${x}" cy="256" r="5" fill="#555"/>`).join('')}
+  <path d="M70 385 L100 330 H230 L260 385Z" fill="#bfb59c"/>
+  <text x="18" y="397" font-size="5" fill="#b9b6ae" letter-spacing=".6">AUTOMATIC LEVEL CONTROL</text>
+  <rect x="0" y="400" width="330" height="62" fill="url(#rcs2)"/><rect x="0" y="400" width="330" height="2" fill="#fff" opacity=".6"/>
+  <rect x="0" y="458" width="330" height="51" fill="#6a6a6f"/>
+  <rect x="18" y="160" width="46" height="24" rx="3" fill="#101012" stroke="#8d8d92" stroke-width="2"/><text x="41" y="178" font-size="16" font-family="monospace" fill="#eee" text-anchor="middle">000</text><circle cx="80" cy="172" r="6" fill="#58585d"/>
+  <circle cx="30" cy="428" r="7" fill="#26262a" stroke="#6a6a6f" stroke-width="2"/><text x="30" y="445" font-size="6" font-weight="bold" fill="#3a3a3e" text-anchor="middle">MIC</text>
+  <circle cx="66" cy="428" r="7" fill="#26262a" stroke="#6a6a6f" stroke-width="2"/><text x="66" y="445" font-size="6" font-weight="bold" fill="#3a3a3e" text-anchor="middle">EAR</text>
+  <rect x="200" y="424" width="100" height="8" rx="4" fill="#2b2b2e"/><rect x="236" y="419" width="24" height="18" rx="3" fill="#bbb" stroke="#666"/><text x="250" y="447" font-size="6" font-weight="bold" fill="#3a3a3e" text-anchor="middle">VOLUME</text>
+  ${keys.map(([t,sym,cap],i)=>{const x=14+i*51;return `<text x="${x+23}" y="456" font-size="6.5" font-weight="bold" fill="${i?'#3a3a3e':'#c0272d'}" text-anchor="middle">${t}</text><rect x="${x}" y="463" width="47" height="42" rx="3" fill="url(#rck)" stroke="#0a0a0b" stroke-width="1"/><rect x="${x+1}" y="464" width="45" height="2" fill="#fff" opacity=".2"/><text x="${x+23.5}" y="490" font-size="15" fill="#cfcfd2" text-anchor="middle">${sym}</text><rect class="pk81" data-act="${acts[i]}" x="${x}" y="459" width="47" height="48"/>`;}).join('')}
+ </g></g></svg>`;}
 function rack(w,h){return `<svg viewBox="0 0 120 190" width="${w}" xmlns="http://www.w3.org/2000/svg" font-family="Arial"><rect x="2" y="2" width="116" height="186" rx="3" fill="#1d1d1f" stroke="#0c0c0c" stroke-width="2"/><text x="60" y="13" font-size="7" font-weight="bold" fill="#ddd" text-anchor="middle">MY TAPES</text>${Array.from({length:8},(_,i)=>`<rect x="8" y="${18+i*19}" width="104" height="16" fill="#0f0f10" stroke="#333"/>`).join('')}${['A','B','C','D'].map((t,i)=>`<rect x="${8+i*26.5}" y="172" width="24" height="12" fill="${i?'#3a3a3c':'#e8b80c'}"/><text x="${20+i*26.5}" y="181" font-size="7" fill="${i?'#ccc':'#111'}" text-anchor="middle">${t}</text>`).join('')}</svg>`;}
 
 // ZX80 seen from above, drawn on the proportions of a straight-down photo (units: that photo's pixels, case about 1320 x 1670).

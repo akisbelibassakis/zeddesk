@@ -74,7 +74,7 @@ const Desk48 = (() => {
   EL.glass = glass; SZ.glass = w => { glass.style.width = glass.style.height = w + 'px'; };
   const ratioOf = (k, w) => k === 'glass' ? 1 : ratio(k, w);
 
-  const MM = { tv: 380, spec: 233, rack: 110, man: 150, rec: 157, mf: 98, joy: 129, prn: 184, rem: 62 }; // joy: its box; prn: the drawing (the case is 160)
+  const MM = { tv: 380, spec: 233, rack: 110, man: 150, rec: 120, mf: 98, joy: 129, prn: 184, rem: 62 }; // joy: its box; prn: the drawing (the case is 160)
   const PRN_CASE_L = 12, PRN_CASE_W = 160, PRN_FOOT = 18 / 234;   // the case in the printer's drawing (mm), and the drawing's part below the case
   let zoomed = false, animT = 0, curModel = '48';
 
@@ -82,6 +82,7 @@ const Desk48 = (() => {
   // Datacorder at the top right with the Multiface One under it, and beside the 48K the ZX Printer then the joystick
   function pc(W, H, T) {
     const R = {}; for (const k of Object.keys(MM)) R[k] = ratio(k);
+    if (shown('rec') && shown('prn') && !p2 && !p3 && !if1) return pcL(W, H, T, R);
     const G = 8, GL = 16, GR = 16, COLL = 150, h = H - T;
     const tvh = MM.tv * R.tv, sh = MM.spec * R.spec, left = COLL + GL + Math.max(MM.tv, MM.spec) / 2, right = Math.max(MM.tv / 2 + GR + (shown('rec') ? MM.rec : MM.mf), MM.spec / 2 + G + (shown('prn') ? PRN_CASE_W + G : 0) + MM.joy - 6);
     const s = Math.min((W - 24) / (left + right), (h - 16) / (tvh + G + sh), (h - 16) / ((MM.rack * R.rack) + 10 + (MM.man * R.man)), 3.1);
@@ -110,6 +111,31 @@ const Desk48 = (() => {
       if (gx + g3 <= W - 8) { SZ.glass(g3); put(glass, gx, mfY + (mf.offsetHeight - g3) / 2); }
       else { const y0 = top + rack.offsetHeight + 10, y1 = sb - man.offsetHeight - 10, g4 = Math.max(44, Math.min(120, 40 * s, y1 - y0)); SZ.glass(g4); put(glass, x0 + (COLL * s - g4) / 2, y0 + (y1 - y0 - g4) / 2); }
     } else { const g2 = Math.min(170, 58 * s); SZ.glass(g2); put(glass, rx + 12, top + mf.offsetHeight + 24 * s); }   // no Datacorder: under the Multiface
+  }
+
+  // The roomier PC arrangement (48K, Spectrum+, 128K): only the Datacorder and the rack may turn; the Multiface, printer, joystick, manual stay flat.
+  // Left of the television: the Datacorder (upright) over the Multiface over the printer, which stands against the computer's left side.
+  // Right: the manual beside the television, the magnifying glass under it, the joystick on the computer's right, the rack beyond the joystick.
+  function pcL(W, H, T, R) {
+    const G = 10, h = H - T, K = MM.spec, tvh = MM.tv * R.tv, sh = K * R.spec;
+    const left = Math.max(MM.tv / 2 + G + MM.rec, K / 2 + G + PRN_CASE_W) + 4, right = Math.max(MM.tv / 2 + G + MM.man, K / 2 + G + MM.joy + G + MM.rack) + 4;
+    const s = Math.min((W - 24) / (left + right), (h - 16) / (tvh + 8 + sh), 3.6);
+    const cx = (W - (left + right) * s) / 2 + left * s;
+    const top = T + Math.max(8, (h - (tvh + 8 + sh) * s) / 2), by = top + (tvh + 8) * s, sb = by + sh * s;
+    for (const k of Object.keys(MM)) SZ[k](MM[k] * s);
+    put(tv, cx - MM.tv * s / 2, top);
+    putGroup(cx - K * s / 2, by);
+    put(rec, cx - (MM.tv / 2 + G + MM.rec) * s, top);
+    const px = cx - (K / 2 + G + PRN_CASE_W) * s;
+    put(prn, px - PRN_CASE_L * s, sb - prn.offsetHeight * (1 - PRN_FOOT));
+    const mfTop = top + rec.offsetHeight + G * s, mfBot = sb - prn.offsetHeight * (1 - PRN_FOOT) + (PRN_CASE_L ? 0 : 0) - 87 * s - G * s;
+    put(mf, cx - (MM.tv / 2 + G + MM.mf) * s, Math.max(mfTop, Math.min(mfBot - mf.offsetHeight, (mfTop + mfBot - mf.offsetHeight) / 2)));
+    put(man, cx + (MM.tv / 2 + G) * s, top);
+    put(joy, cx + (K / 2 + G) * s, sb - joy.offsetHeight);
+    put(rack, cx + (K / 2 + G + MM.joy + G) * s, sb - rack.offsetHeight);
+    // the magnifying glass under the manual, never nearer to the joystick than the gap
+    const gy = top + man.offsetHeight + 8 * s, gs = Math.max(40, Math.min(56 * s, 170, sb - joy.offsetHeight - 10 * s - gy));
+    SZ.glass(gs); put(glass, cx + (MM.tv / 2 + G) * s, gy);
   }
   // rows of things of one height: each is as wide as its own drawing makes it at that height
   const ROWS1 = ['man', 'rack', 'rec'], ROWS2 = ['prn', 'mf', 'joy', 'rem', 'glass'], GAP = 6;
@@ -181,20 +207,27 @@ const Desk48 = (() => {
     const gx = tw + 10, gw = W - 4 - gx, mh = mw * R.spec, tvh = tw * R.tv, x0 = W - mw - 4, room0 = h - 8 - mh - GAP;
     const lw = x0 - gx - GAP, strip = all.includes('rack') && lw >= 30 && room0 < 110;
     const items = strip ? all.filter(k => k !== 'rack') : all;
-    let room = room0;
-    let part = bestRows(items, R, gw, room);
-    for (let i = 0; i < 2; i++) { for (const k of items) R[k] = ratioOf(k, part.h / R[k]); part = bestRows(items, R, gw, room); }   // paddings in pixels: measure again at the width each gets
+    // the Datacorder stands upright and as tall as both rows of gadgets together, at the left of the column; the rest are in rows beside it
+    const hasRec = items.includes('rec'), rest = items.filter(k => k !== 'rec');
+    let room = room0, gwE = gw, recW = 0, part;
+    for (let it = 0; it < (hasRec ? 3 : 1); it++) {
+      part = bestRows(rest, R, gwE, room);
+      for (let i = 0; i < 2; i++) { for (const k of rest) R[k] = ratioOf(k, part.h / R[k]); part = bestRows(rest, R, gwE, room); }   // paddings in pixels: measure again at the width each gets
+      if (hasRec) { const rh = part.b.length ? 2 * part.h + GAP : part.h; R.rec = ratioOf('rec', rh / R.rec); recW = rh / R.rec; gwE = gw - recW - GAP; }
+    }
     // the Multiface's red button stands 12 units above its case: room is kept free for it, above its row (top row) or in the gap
     // between the two rows (bottom row), so it never goes under the shelf or a neighbour and can be tapped
     const btnRoom = pt => pt.a.includes('mf') || pt.b.includes('mf') ? 12 * (pt.h / R.mf) / 124 + 3 : 0;
     let btn = btnRoom(part);
-    if (btn) { part = bestRows(items, R, gw, room - btn); for (const k of items) R[k] = ratioOf(k, part.h / R[k]); btn = btnRoom(part); }
+    if (btn) { part = bestRows(rest, R, gwE, room - btn); for (const k of rest) R[k] = ratioOf(k, part.h / R[k]); btn = btnRoom(part); }
     put(tv, 4, T + 4 + (h - 8 - tvh) / 2);
     putGroup(x0, T + h - 4 - mh);
     const two = part.b.length > 0, rowsH = two ? 2 * part.h + GAP : part.h;
     const y0 = T + 4 + (room - btn - rowsH) / 2 + (part.a.includes('mf') ? btn : 0);
-    placeRow(part.a, R, gx, y0, part.h, gw);
-    if (two) placeRow(part.b, R, gx, y0 + part.h + GAP + (part.b.includes('mf') ? btn : 0), part.h, gw);
+    const gxE = hasRec ? gx + recW + GAP : gx;
+    if (hasRec) { const wr = fitItem('rec', rowsH, R); put(rec, gx + (recW - wr) / 2, y0 + (rowsH - rec.offsetHeight) / 2); }
+    placeRow(part.a, R, gxE, y0, part.h, gwE);
+    if (two) placeRow(part.b, R, gxE, y0 + part.h + GAP + (part.b.includes('mf') ? btn : 0), part.h, gwE);
     if (strip) {
       const hr = Math.min(mh, lw * R.rack), wr = fitItem('rack', hr, R);
       put(rack, gx + (lw - wr) / 2, T + h - 4 - mh + (mh - rack.offsetHeight) / 2);
