@@ -30,13 +30,17 @@ function channels(m, a) {
         <p>Each computer waits, just as you left it, while you watch another one. F8 starts the one you are watching again.</p></div>`;
 }
 function block(m, forModel) {
-  const rows = ITEMS[m], boxes = LAYOUTS[m], items = [];
-  rows.forEach((row, i) => { if (boxes[i]) items.push({ type: row[1], ...boxes[i], ...row[2], n: items.length + 1, row }); });
-  const svg = deskSvg(items, 'The desk of the ' + NAMES[m]);
+  const rows = ITEMS[m], items = [];
+  rows.forEach((row, i) => { if (LAYOUTS[m].pc[i]) items.push({ row, i, n: items.length + 1 }); }); // the numbers come from the PC desk; every desk shows the same ones
+  const SIZE = { pc: 460, port: 250, land: 460 }, LABEL = { pc: '', port: ' (phone held upright)', land: ' (phone held sideways)' };
+  const figs = ['pc', 'port', 'land'].map(v => {
+    const its = items.filter(it => LAYOUTS[m][v][it.i]).map(it => ({ type: it.row[1], ...LAYOUTS[m][v][it.i], ...it.row[2], n: it.n }));
+    return `<div class="deskfig" data-v="${v}"${forModel ? ` data-for="${m}"` : ''}>${deskSvg(its, 'The desk of the ' + NAMES[m] + LABEL[v], SIZE[v])}</div>`;
+  }).join('\n        ');
   // <strong> inside the text: the booklet's style puts a gap before a second <b> in a list item (the one after the number)
   const list = items.map(it => `<li><b>${it.n}</b><b>${it.row[3]}</b> ${it.row[4].replace(/<(\/?)b>/g, '<$1strong>')}</li>`).join('\n          ');
   const a = forModel ? ` data-for="${m}"` : '';
-  return `<div class="deskfig"${a}>${svg}</div>\n        <p class="figcap"${a}>Figure 1</p>\n        <ol class="parts"${a}>\n          ${list}\n        </ol>\n        ${channels(m, a)}`;
+  return `${figs}\n        <p class="figcap"${a}>Figure 1</p>\n        <ol class="parts"${a}>\n          ${list}\n        </ol>\n        ${channels(m, a)}`;
 }
 function fill(m) { // between the markers
   const a = html.indexOf(open(m)) + open(m).length, b = html.indexOf(close(m));

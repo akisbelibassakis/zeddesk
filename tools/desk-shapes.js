@@ -51,10 +51,10 @@ const SHAPES = {
 };
 
 // items: [{ type, x, y, w, h, n, panel?, band?, at?: 'c'|'tl'|'tr'|'bl'|'br' }] in page pixels; returns an <svg> string
-function deskSvg(items, label) {
+function deskSvg(items, label, W = 460) {
   const x0 = Math.min(...items.map(i => i.x)), y0 = Math.min(...items.map(i => i.y));
   const x1 = Math.max(...items.map(i => i.x + i.w)), y1 = Math.max(...items.map(i => i.y + i.h));
-  const W = 460, M = 22, k = (W - 2 * M) / (x1 - x0), H = Math.round((y1 - y0) * k + 2 * M);
+  const M = 22, k = (W - 2 * M) / (x1 - x0), H = Math.round((y1 - y0) * k + 2 * M);
   let shapes = '', discs = '';
   for (const it of items) {
     const x = M + (it.x - x0) * k, y = M + (it.y - y0) * k, w = it.w * k, h = it.h * k;

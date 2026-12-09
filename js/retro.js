@@ -410,11 +410,13 @@ function layoutBook() {
   manual.style.setProperty('--ph', ph + 'px');
   manual.style.setProperty('--z', z);
   manual.style.setProperty('--bw', k * pw + 'px');
+  const desk = H <= 520 && W > H ? 'land' : W <= 700 ? 'port' : 'pc'; // as phoneKind() in desk48.js: which desk diagram (Chapter 2) shows
+  manual.dataset.desk = desk;
   manual.classList.toggle('tabtop', tabtop);
   manual.classList.toggle('tabslim', tabslim);
   manual.classList.toggle('compact', pw / z < 480);
   manual.classList.toggle('single', k === 1); // one page at a time: the binding down its left edge
-  return k + ':' + pw + 'x' + ph + ':' + (manual.dataset.book || '');
+  return k + ':' + pw + 'x' + ph + ':' + desk + ':' + (manual.dataset.book || '');
 }
 // The manual on the desk is the computer's own: each machine has its booklet (the cover on the desk, the look of the
 // pages: room.css, [data-book]) and its text: a passage marked data-for="48 plus ..." is only in those machines'
