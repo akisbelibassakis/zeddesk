@@ -807,3 +807,7 @@ body.d48 .recorder:not(.builtin) .pk.rec small { color: #c0272d; }
 body.d48 .recorder:not(.builtin) .pk.on { color: #7dff8a; }
 body.d48 .recorder:not(.builtin) .pk.rec.on { color: #ff8c7e; }
 
+
+/* the Datacorder on its side (a quarter turn to the left, as on the ZX80/ZX81 desks) in a very low band on a phone sideways: desk48.js land() */
+body.d48 .recwrap.turned { width: 509em; height: 330em; }
+body.d48 .recwrap.turned .recorder:not(.builtin) { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: translateY(330em) rotate(-90deg); }

@@ -50,7 +50,7 @@ const Desk48 = (() => {
     spec: w => SZ.specCase(w / gf),
     rack: w => rack.style.setProperty('--P', w / 2.6 + 'px'),
     man: w => man.style.setProperty('--mh', w / .706 + 'px'),
-    rec: w => { rec.style.fontSize = w / 330 + 'px'; },
+    rec: w => { rec.style.fontSize = w / (rec.classList.contains('turned') ? 509 : 330) + 'px'; },
     mf: w => { mf.style.fontSize = w / 124 + 'px'; },
     joy: w => { joy.style.fontSize = w / 130 + 'px'; },
     prn: w => { prn.style.width = w + 'px'; },
@@ -206,14 +206,18 @@ const Desk48 = (() => {
     // stands by itself in the free strip left of the computer, as tall as the computer, where a finger can reach it
     const gx = tw + 10, gw = W - 4 - gx, mh = mw * R.spec, tvh = tw * R.tv, x0 = W - mw - 4, room0 = h - 8 - mh - GAP;
     const lw = x0 - gx - GAP, strip = all.includes('rack') && lw >= 30 && room0 < 110;
+    // in a very low band the Datacorder lies on its side (long and flat) instead of standing: it comes out bigger
+    if (all.includes('rec') && room0 < 90) { rec.classList.add('turned'); R.rec = ratioOf('rec'); }
     const items = strip ? all.filter(k => k !== 'rack') : all;
     // the Datacorder stands upright and as tall as both rows of gadgets together, at the left of the column; the rest are in rows beside it
     const hasRec = items.includes('rec'), rest = items.filter(k => k !== 'rec');
     let room = room0, gwE = gw, recW = 0, part;
+    // as tall as both rows; when the rest is one row, as tall as the whole free height (the recorder is the biggest thing up there)
+    const recH = pt => pt.b.length ? 2 * pt.h + GAP : Math.max(pt.h, Math.min(room - 2, W * .2));
     for (let it = 0; it < (hasRec ? 3 : 1); it++) {
       part = bestRows(rest, R, gwE, room);
       for (let i = 0; i < 2; i++) { for (const k of rest) R[k] = ratioOf(k, part.h / R[k]); part = bestRows(rest, R, gwE, room); }   // paddings in pixels: measure again at the width each gets
-      if (hasRec) { const rh = part.b.length ? 2 * part.h + GAP : part.h; R.rec = ratioOf('rec', rh / R.rec); recW = rh / R.rec; gwE = gw - recW - GAP; }
+      if (hasRec) { const rh = recH(part); R.rec = ratioOf('rec', rh / R.rec); recW = rh / R.rec; gwE = gw - recW - GAP; }
     }
     // the Multiface's red button stands 12 units above its case: room is kept free for it, above its row (top row) or in the gap
     // between the two rows (bottom row), so it never goes under the shelf or a neighbour and can be tapped
@@ -225,7 +229,7 @@ const Desk48 = (() => {
     const two = part.b.length > 0, rowsH = two ? 2 * part.h + GAP : part.h;
     const y0 = T + 4 + (room - btn - rowsH) / 2 + (part.a.includes('mf') ? btn : 0);
     const gxE = hasRec ? gx + recW + GAP : gx;
-    if (hasRec) { const wr = fitItem('rec', rowsH, R); put(rec, gx + (recW - wr) / 2, y0 + (rowsH - rec.offsetHeight) / 2); }
+    if (hasRec) { const rh = Math.min(recH(part), room - 2), wr = fitItem('rec', rh, R); put(rec, gx + (recW - wr) / 2, T + 4 + (room - rec.offsetHeight) / 2); }
     placeRow(part.a, R, gxE, y0, part.h, gwE);
     if (two) placeRow(part.b, R, gxE, y0 + part.h + GAP + (part.b.includes('mf') ? btn : 0), part.h, gwE);
     if (strip) {
@@ -318,6 +322,7 @@ const Desk48 = (() => {
   const shelfPx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shelf')) || 0;
   function layout() {
     if (!on || drag.dragging) return;
+    rec.classList.remove('turned');   // land() turns the Datacorder a quarter turn when the free band is low
     // the Microdrive machine: the computer, the Interface 1's Microdrive and its cable are one group, so many computer widths wide
     gf = 1; MM.spec = p3 ? 440 : p2 ? 439 : is128 ? 344 : plus ? 319 : 233;   // mm: the +3 (440 x 174), the +2 (439 x 174), the 128K (344 x 151), the Spectrum+ (319 x 149), the 48K (233 x 144)
     MM.tv = p3 ? 365 : p2 ? 440 : 380;       // mm: the +3's 14-inch monitor (365), the +2's 21-inch set (440: a squarer cabinet than before, the same screen), the 14-inch set (380)
