@@ -38,14 +38,14 @@ const ITEMS = {
     ['.printer81', 'printer', { at: 'tr' }, 'ZX Printer.', 'Prints on its roll of silver paper: <b>LPRINT</b>, <b>LLIST</b> and <b>COPY</b>. Click the paper to tear it off; it is saved as a picture.'],
     ['.manual81', 'manual', { at: 'tl' }, 'This booklet.', 'Click it, or press F1.'],
     ['.rackwrap81', 'rack', { at: 'tl' }, 'Tape rack.', 'Your ZX81 tapes: 32 places in four banks, <b>A</b> to <b>D</b>. Click a tape to load it, an empty place to look for one, the label for the list.'],
-    ['.rec81', 'recorder', { at: 'tl' }, 'Recorder.', '<b>STOP/EJ</b> opens a program from your computer, <b>REW</b> winds the tape back.'],
+    ['.rec81', 'recorder', { at: 'tl' }, 'Recorder.', '<b>STOP/EJ</b> opens a program from your computer, <b>REW</b> winds the tape back, <b>PAUSE</b> holds the tape: a LOAD waits until you press it again.'],
     ['.zoom81', 'glass', { at: 'tr' }, 'Magnifying glass.', 'Brings the television and the computer up close.']],
   'zx80': [SHELF,
     ['.tv81', 'tv', { panel: false }, 'Television.', 'The <b>Monovision 12</b>, a black-and-white portable. Double-click the picture to fill the screen. Its CHANNEL knob chooses the computer (see Channels, below).'],
     ['.zx80m.mach', 'zx80', {}, 'ZX80.', 'Click its keys, or type on your own keyboard (chapter 3). <b>F8</b> starts it again.'],
     ['.manual80', 'manual', { at: 'tl' }, 'The manual.', 'The <i>ZX80 Operating Manual</i>\'s cover: click it, or press F1, for this booklet.'],
     ['.rackwrap81', 'rack', { at: 'tl' }, 'Tape rack.', 'Your ZX80 tapes: 32 places in four banks, <b>A</b> to <b>D</b>. Click a tape to load it, the label for the list.'],
-    ['.rec81', 'recorder', { at: 'tl' }, 'Recorder.', '<b>STOP/EJ</b> opens a program from your computer, <b>REW</b> winds the tape back.'],
+    ['.rec81', 'recorder', { at: 'tl' }, 'Recorder.', '<b>STOP/EJ</b> opens a program from your computer, <b>REW</b> winds the tape back, <b>PAUSE</b> holds the tape: a LOAD waits until you press it again.'],
     ['.zoom81', 'glass', { at: 'tr' }, 'Magnifying glass.', 'Brings the television and the computer up close.']],
 };
 module.exports = { ITEMS };

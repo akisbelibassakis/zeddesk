@@ -45,6 +45,19 @@ zx.insertTape(ZX81Tape.fromP(saved.data, 'DEMO'));
 type(zx, 'J""\n');
 type(zx, 'R\n');
 check(screenText(zx).startsWith('HELLO WORLD'), 'LOAD "" brings it back and it runs');
+// the recorder's PAUSE: a LOAD waits while the tape is held, and goes on when it is released
+zx.reset();
+for (let i = 0; i < 150; i++) zx.runFrame();
+zx.insertTape(ZX81Tape.fromP(saved.data, 'DEMO'));
+zx.tapePaused = true;
+type(zx, 'J""\n');
+for (let i = 0; i < 100; i++) zx.runFrame();
+check(zx.tape.pos === 0, 'PAUSE: LOAD "" waits, the tape is not read');
+zx.tapePaused = false;
+for (let i = 0; i < 100; i++) zx.runFrame();
+check(zx.tape.pos === 1, 'PAUSE released: the LOAD goes on and reads the tape');
+type(zx, 'R\n');
+check(screenText(zx).startsWith('HELLO WORLD'), 'the program loaded after the pause runs');
 // the ZX Printer: LPRINT prints a line of 8 rows of dots; COPY prints the whole screen (22 lines)
 const rows = [];
 zx.onPrint = r => rows.push(r);

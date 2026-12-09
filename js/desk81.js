@@ -153,6 +153,13 @@ const Desk81 = (() => {
       case 'ff': if (t && t.pos < t.progs.length) { t.pos++; status('Wound on'); } break;
       case 'play': status(t ? 'LOAD "" loads the tape (J, then SHIFT+P twice, NEWLINE)' : 'No tape: STOP/EJECT opens one'); break;
       case 'rec': status('SAVE "NAME" records onto the rack'); break;
+      case 'pause': {   // holds the tape: a LOAD waits until PAUSE is pressed again
+        if (!t) { status('No tape: STOP/EJECT opens one'); break; }
+        const z = Z(); z.tapePaused = !z.tapePaused;
+        status(z.tapePaused ? 'Tape paused: a LOAD waits. PAUSE again goes on' : 'Tape running');
+        sync81Pause();
+        break;
+      }
       default: break;
     }
   });
@@ -487,8 +494,10 @@ const Desk81 = (() => {
   const KEYPOS = { zx81: {}, zx80: {} };
   for (const r of q('.zx81').querySelectorAll('.k81')) KEYPOS.zx81[r.dataset.k] = r;
   for (const r of q('.zx80m').querySelectorAll('.k81')) KEYPOS.zx80[r.dataset.k] = r;
+  const sync81Pause = () => { const k = q('.rec81 .pk81[data-act="pause"]'); if (k) k.classList.toggle('on', !!Z().tapePaused && !!Z().tape); };
   function sync(keys) {
     if (el.hidden) return;
+    sync81Pause();
     for (const [name, rect] of Object.entries(KEYPOS[is80() ? 'zx80' : 'zx81'])) {
       const [row, bit] = K[name];
       rect.classList.toggle('down', !(keys[row] & (1 << bit)));

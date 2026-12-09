@@ -31,6 +31,7 @@ class ZX81 {
     this.machine = 'zx81';
     this.frames = 0;
     this.tape = null;
+    this.tapePaused = false;        // the recorder's PAUSE: a LOAD waits (the CPU idles at the trap) until it is released
     this.onSave = null;             // (bytes) => void: a SAVE from BASIC (instant, through the ROM trap)
     this.printer = true;            // the ZX Printer is plugged in
     this.onPrint = null;            // (row) => void: a line of 256 dots (32 bytes, bit 7 first) printed
@@ -188,9 +189,10 @@ class ZX81 {
   // A tape here is a list of programs, each the bytes from 0x4009 (VERSN) to the end of the variables, as in a .P file.
   // LOAD (0x0340) has read the name when it reaches 0x0347: the next program on the tape goes in and the ROM carries on at
   // SLOW/FAST (0x0207), as its own loader does at the end. SAVE reaches 0x02FC with HL on the name.
-  insertTape(tape) { this.tape = tape; }
+  insertTape(tape) { this.tape = tape; this.tapePaused = false; }
   trapHandler(cpu) {
     if (cpu.pc === 0x0347 && this.tape && this.fastLoad !== false) {
+      if (this.tapePaused) { cpu.tstates += 4; return true; }   // tape held: wait here, as a real LOAD waits for the tape to run
       const prog = this.tape.next();
       if (!prog) return false;              // nothing left on the tape: the ROM waits, as a real one would
       for (let i = 0; i < prog.data.length && 0x4009 + i < 0x8000; i++) this.write(0x4009 + i, prog.data[i]);
@@ -258,6 +260,7 @@ class ZX80 extends ZX81 {
   // LOAD (0x0206) and SAVE (0x01B6) both drop their return address and go back to the ROM's main loop at 0x0283
   trapHandler(cpu) {
     if (cpu.pc === 0x0206 && this.tape && this.fastLoad !== false) {
+      if (this.tapePaused) { cpu.tstates += 4; return true; }
       const prog = this.tape.next();
       if (!prog) return false;
       for (let i = 0; i < prog.data.length && 0x4000 + i < 0x8000; i++) this.write(0x4000 + i, prog.data[i]);
