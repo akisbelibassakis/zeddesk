@@ -26,7 +26,7 @@ const SHAPES = {
     let s = `<rect width="${f(w)}" height="${f(h)}" rx="4"/><rect width="${f(w)}" height="${f(h * (o.band || .3))}"/>`;
     const y0 = h * (o.band || .3) + h * .06, step = (h - y0 - h * .06) / 4;
     for (let i = 0; i < 4; i++) s += `<path d="M${f(w * .04)} ${f(y0 + step * (i + .5))} h${f(w * (o.keysEnd || .92) - w * .04)}" stroke-dasharray="${f(w * .035)} ${f(w * .012)}"/>`;
-    s += [R, '#e8b31c', '#3f9b3a', '#2a9fc4'].map((c, i) => `<path d="M${f(w * .91 - i * w * .036)} ${f(h * .94)} l${f(w * .03)} ${f(-h * .3)}" stroke="${c}" stroke-width="${f(Math.max(2.4, w * .02))}"/>`).join('');
+    s += [R, '#e8b31c', '#3f9b3a', '#2a9fc4'].map((c, i) => `<path d="M${f(w * .91 - (3 - i) * w * .036)} ${f(h * .94)} l${f(w * .03)} ${f(-h * .3)}" stroke="${c}" stroke-width="${f(Math.max(2.4, w * .02))}"/>`).join('');
     return s;
   },
   zx81(w, h) { // the black wedge with its flat keyboard
