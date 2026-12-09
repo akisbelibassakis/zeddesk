@@ -1,5 +1,5 @@
 // The ZX Spectrum 48K's desk: the room (index.html) laid out in pixels by this script, everything to the real scale of
-// life on a PC (TV 380 mm, the 48K 233 mm, rack 110, manual 150, Datacorder 201, ZX Printer 160, Multiface One 98, joystick
+// life on a PC (TV 380 mm, the 48K 233 mm, rack 110, manual 150, Datacorder 157, ZX Printer 160, Multiface One 98, joystick
 // about 108), with the 48K under the television. The other Spectrums keep the room's own CSS grid (css/room.css).
 // Phones: the gadgets are in rows, bigger than life (upright: the television over the gadgets over the keyboard; sideways:
 // the television at the left, the 48K at the right with the gadgets above it).
@@ -74,7 +74,7 @@ const Desk48 = (() => {
   EL.glass = glass; SZ.glass = w => { glass.style.width = glass.style.height = w + 'px'; };
   const ratioOf = (k, w) => k === 'glass' ? 1 : ratio(k, w);
 
-  const MM = { tv: 380, spec: 233, rack: 110, man: 150, rec: 201, mf: 98, joy: 129, prn: 184, rem: 62 }; // joy: its box; prn: the drawing (the case is 160)
+  const MM = { tv: 380, spec: 233, rack: 110, man: 150, rec: 157, mf: 98, joy: 129, prn: 184, rem: 62 }; // joy: its box; prn: the drawing (the case is 160)
   const PRN_CASE_L = 12, PRN_CASE_W = 160, PRN_FOOT = 18 / 234;   // the case in the printer's drawing (mm), and the drawing's part below the case
   let zoomed = false, animT = 0, curModel = '48';
 
