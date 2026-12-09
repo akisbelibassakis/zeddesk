@@ -128,7 +128,7 @@ const Desk48 = (() => {
     put(rec, cx - (MM.tv / 2 + G + MM.rec) * s, top);
     const px = cx - (K / 2 + G + PRN_CASE_W) * s;
     put(prn, px - PRN_CASE_L * s, sb - prn.offsetHeight * (1 - PRN_FOOT));
-    const mfTop = top + rec.offsetHeight + G * s, mfBot = sb - prn.offsetHeight * (1 - PRN_FOOT) + (PRN_CASE_L ? 0 : 0) - 87 * s - G * s;
+    const mfTop = top + rec.offsetHeight + (G + 12) * s, mfBot = sb - prn.offsetHeight * (1 - PRN_FOOT) + (PRN_CASE_L ? 0 : 0) - 87 * s - G * s;
     put(mf, cx - (MM.tv / 2 + G + MM.mf) * s, Math.max(mfTop, Math.min(mfBot - mf.offsetHeight, (mfTop + mfBot - mf.offsetHeight) / 2)));
     put(man, cx + (MM.tv / 2 + G) * s, top);
     put(joy, cx + (K / 2 + G) * s, sb - joy.offsetHeight);
