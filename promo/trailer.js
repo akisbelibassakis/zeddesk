@@ -62,7 +62,7 @@ const scenes={
     o.style.cssText='position:fixed;inset:0;background:#000;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:#fff;font:600 44px Inter,system-ui,sans-serif';
     h.style.margin='0 0 10px';h.firstChild.style.color='#fff';
     o.appendChild(h);o.insertAdjacentHTML('beforeend','<svg viewBox="0 0 200 22" width="760"><g transform="skewX(-45)"><rect x="40" width="30" height="22" fill="#d9281d"/><rect x="72" width="30" height="22" fill="#f5cf12"/><rect x="104" width="30" height="22" fill="#4dae3e"/><rect x="136" width="30" height="22" fill="#28a7b8"/></g></svg>');
-    o.insertAdjacentHTML('beforeend','<div>Free in your browser</div><div style="font-size:36px;color:#9fd">https://akisbelibassakis.github.io/zeddesk/</div><div style="font-size:26px;color:#aaa;margin-top:30px">A fan project. Not made or endorsed by Sky, Sinclair Research or Amstrad.</div>');
+    o.insertAdjacentHTML('beforeend','<div style="font-size:88px;font-weight:700;margin-top:-8px">Zeddesk</div><div>Free in your browser</div><div style="font-size:36px;color:#9fd">https://akisbelibassakis.github.io/zeddesk/</div><div style="font-size:26px;color:#aaa;margin-top:30px">A fan project. Not made or endorsed by Sky, Sinclair Research or Amstrad.</div>');
     document.body.appendChild(o);},);
    await p.waitForTimeout(9000);
   },{timeline:1,q:'?timeline'});}
