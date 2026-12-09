@@ -35,10 +35,10 @@ const scenes={
    await cap(p,'',300);});},
  async tools(){await run('to-tools',V,async p=>{
    await cap(p,'Pick things up and move them. Your desk, your way.');
-   const j=await p.locator('#joystick').boundingBox(), m=await p.locator('#mfButton').boundingBox();
-   await p.mouse.move(j.x+j.width*.8,j.y+j.height*.8);await p.mouse.down();
-   await p.mouse.move(j.x+j.width*.5-200,j.y-150,{steps:30});
-   await p.mouse.move(m.x+60,m.y+80,{steps:30});
+   const j=await p.locator('.recwrap').boundingBox(), m=await p.locator('.multiface').boundingBox();   // the Datacorder (by its speaker grille) onto the Multiface: they swap places
+   await p.mouse.move(j.x+j.width*.5,j.y+j.height*.1);await p.mouse.down();
+   await p.mouse.move(j.x+j.width*.5+150,j.y+j.height*.1+120,{steps:30});
+   await p.mouse.move(m.x+m.width*.5,m.y+m.height*.6,{steps:30});
    await p.waitForTimeout(300);await p.mouse.up();await p.waitForTimeout(2500);
    await cap(p,'The magnifying glass brings the screen close.',200);
    await p.click('.glass48');await p.waitForTimeout(5000);
