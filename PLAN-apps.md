@@ -140,6 +140,46 @@ or a ~100-line local plugin), keep-awake while a tape plays.
 4.3 **iOS (Capacitor).** Same project, `ios/`, minimum iOS 15 (verify market share then), Xcode on macOS only (GitHub macOS runner). iPad
 supported from day one (universal). Needs a physical-device test before submission.
 
+## 4b. Android TV (added on request, relayed from another session)
+
+**Ship it as a separate build flavour of the same Android project, not a separate app and not a separate codebase.** Reasons: one
+Capacitor project and one web bundle; Play lets one listing hold phone/tablet and TV APKs/AABs (the TV build is the same package
+name with the TV form factor declared, delivered to TV devices only); the TV needs a different manifest, banner, default layout
+and input mode, which a Gradle flavour (`tv`) handles cleanly. Fallback if Play's TV review is slow: ship the TV build only as
+an APK on GitHub (sideload) first.
+
+- **Launcher and manifest.** `<uses-feature android:name="android.software.leanback" android:required="false"/>` plus
+  `android.hardware.touchscreen required="false"` (TVs have none), a `LEANBACK_LAUNCHER` intent filter on the main activity, a
+  320x180 px **banner** (`android:banner`, the Zeddesk title panel with the rainbow; no Sinclair mark), a TV-sized app icon.
+- **Input: D-pad and gamepad instead of touch.** One focus model for the whole UI: arrow keys move a visible focus ring between the
+  things on the desk (TV, computer, rack, manual, recorder, printer, glass; the opening screen already has an arrow-key highlight to reuse);
+  OK/Enter = click, Back = close overlay then exit, long OK = pick up for dragging (arrows then move the item, OK drops, Back
+  cancels; same swap/NO ROOM rules as drag.js). Gamepad API: stick/D-pad = move focus or joystick, A/B/X/Y = OK/Back/menu/catalogue; in
+  play mode the pad is the Kempston/Sinclair/Cursor joystick (so the joystick work from M7 moves up to this milestone for the TV build).
+  Menu/Start = pause + reset/catalogue/timeline buttons (TV remotes have no F-keys).
+- **Keyboard.** Bluetooth/USB keyboards work like on a PC (best experience, said in the TV store text). Without one: the on-screen Spectrum/ZX81
+  keyboard navigated by D-pad (the keys are the focus targets; latched SHIFT/SYMBOL SHIFT as now), plus the Android TV system keyboard
+  for the catalogue search box. A BASIC-typing session with a remote is slow; so the TV version leads with "load a game" and the catalogue.
+- **10-foot UI.** Always the up-close layout as the default view (TV + computer big; the magnifying glass state), with the full desk one
+  Back/OK away; text at least 24 px equivalent at 1080p; focus rings 4 px; the manual and catalogue fonts enlarged (the catalogue
+  already draws in the computer's ROM font on the TV picture, good for the distance). Phone/tablet touch hints are hidden.
+- **Overscan-safe layout.** Treat the screen as 1920x1080 CSS px logical (the TV scales the WebView; device pixel ratio is 1-2) with a
+  5% safe margin (96 x 54 px) on all sides for anything interactive or readable; backgrounds (the wood desk) bleed to the edge. Test at
+  1280x720, 1920x1080 and 3840x2160 (scaled), and with the TV's own overscan on. A `body.tv` class sets the margins, the focus ring and larger sizes.
+- **Performance.** TV SoCs are weaker than phones (often 1-2 GB RAM, Mali-450 class on cheap boxes, Chromecast with Google TV / Shield
+  much better): the simple-unboxing fallback is the default on TV, shadows and filters off, test on a low-end box and on a Chromecast with Google TV.
+- **File access.** There is no good file picker on many TVs: the TV build leans on the catalogue (network), a USB stick through the
+  system picker where present, and "send to TV" from the phone app is out of scope for now. Library zips can be put on the TV's storage by ADB or USB.
+- **Google Play TV requirements (verify current text).** Not touchscreen-dependent; all functions reachable by D-pad; banner and
+  icon; TV screenshots 1920x1080 (min 2 and a 1280x720 banner on the listing); no phone-only features; correct focus behaviour and Back
+  handling in the TV quality checklist; ad-free is fine; the app passes the **TV app quality** review (focus never lost or trapped, no
+  dead ends, text readable at 10 feet). Declare the TV form factor in Play Console; the TV listing uses the same package.
+- **Sideloading via ADB.** `adb connect <tv-ip>:5555` (Developer options -> USB/Network debugging on the TV), `adb install -r zeddesk-tv.apk`;
+  also copy games with `adb push game.tap /sdcard/Download/`. The README gets a short "Android TV, sideloading" section and the
+  GitHub Release carries `zeddesk-tv.apk` next to the phone APK. Debug builds only; release is signed with the same upload key.
+- **Not in the TV build for now:** drag with a finger, multi-window, phone sensors, the install-as-PWA hints; the printer paper "Save PNG"
+  goes to the TV's Downloads folder.
+
 ## 5. Packaging, signing, store requirements and costs
 
 | Item | Windows | Android | iOS |
@@ -212,12 +252,13 @@ the owner's reviews and store waiting time (store reviews and Play's 14-day clos
 | M1 | Windows beta | Tauri shell, file associations, single instance, window state, native open/save, ZXDB fetch spike; NSIS/MSI; unsigned or self-signed; GitHub Release | 4-6 days | a clean Windows 10 and 11 VM: install, play a tape, drop a `.z80`, race ZX81, uninstall; import of `.zxtapes` |
 | M2 | Windows release | Signing (Azure signing or certificate), MSIX, Store listing assets, privacy page, updater, `windows.yml`, retire IExpress installer | 3-4 days + 1-3 days review | Store certification passed; SmartScreen clean |
 | M3 | Android beta | Capacitor project, bundle, SAF file picker, intents, back button, immersive, audio resume, keep-awake, perf fixes (simple unboxing fallback), tablet review; `android.yml`; optional TWA for an early listing (1-2 days, same Play account) | 7-10 days | pass on Pixel 6a-class phone, a 7-8" tablet and a low-end phone; internal test track |
-| M4 | Android release | Store listing, screenshots, data-safety, closed test 14 days with 12+ testers, production | 2-3 days work + 14 days wait + review | live on Play |
+| M3b | Android TV build (flavour `tv` of the Android project) | `body.tv` layout: overscan-safe, up-close default, focus ring and D-pad/gamepad focus model, drag by keyboard, joystick from gamepad, on-screen keyboard by D-pad, banner + leanback manifest, TV screenshots, ADB sideload doc, `android.yml` builds `zeddesk-tv.apk` | 6-8 days | passes the Play TV quality checklist on a Chromecast with Google TV, a Shield and a low-end box; fully usable with a remote only |
+| M4 | Android release (phone, tablet and TV listings) | Store listing, screenshots, data-safety, closed test 14 days with 12+ testers, production | 2-3 days work + 14 days wait + review | live on Play |
 | M5 | iOS beta | iOS target, audio session, silent-switch workaround, document picker/types, safe areas, WKWebView storage guard + back-up, iPad layouts, perf fixes; `ios.yml`, TestFlight | 7-10 days (macOS runner or Mac needed) | TestFlight build runs on an old iPhone and an iPad |
 | M6 | iOS release | App Store listing, review notes + demo video, review rounds | 3-4 days + 2-10 days review | live on the App Store (or documented refusal; fallback = PWA) |
 | M7 | Polish after launch | Gamepad support, AudioWorklet, tablet tuning, user feedback, README and manuals ("Keep it on your desk" gets app downloads), 2.1 QL in all shells | ongoing | - |
 
-Total to Windows Store + Android + iOS live: about 7-9 weeks of calendar time, 30-40 working days of build effort, much of the
+Total to Windows Store + Android (incl. TV) + iOS live: about 8-10 weeks of calendar time, 36-48 working days of build effort, much of the
 calendar being review and testing waits. Windows alone (M0-M2): about 2 weeks.
 
 ## 9. Costs
@@ -228,7 +269,7 @@ calendar being review and testing waits. Windows alone (M0-M2): about 2 weeks.
 | Google Play Console | USD 25 once | |
 | Microsoft Partner Center | about USD 19 once (individual; company about USD 99) | verify |
 | Windows signing (direct installer) | about USD 120-400 / year, or about USD 10/month with Azure Trusted/Artifact Signing | Store/MSIX needs none |
-| Test devices | optional: a used Android phone + a used iPhone/iPad ~ USD 150-300 | or a cloud device farm (Firebase Test Lab free tier, BrowserStack ~USD 30/month) |
+| Test devices | optional: a Chromecast with Google TV (~USD 50) or Shield, plus a used Android phone + a used iPhone/iPad ~ USD 150-300 | or a cloud device farm (Firebase Test Lab free tier, BrowserStack ~USD 30/month) |
 | Mac | none if GitHub macOS runners do the build; a Mac helps for iOS debugging and App Store screenshots | |
 | GitHub Actions | free for public repos | |
 | Domain (optional) | ~USD 12-20 / year | zeddesk.com/.app if free (owner checks) |
@@ -258,6 +299,9 @@ Minimum recurring cost: about USD 99 / year (Apple) + signing if the direct inst
 17. **Accessibility and languages?** English first (the manuals are English); store listings can be added in Greek later. Check the store form's accessibility questions honestly (the on-screen keyboard is fully tappable, screen-reader support for the desk is limited).
 18. **Age rating?** 4+/Everyone/PEGI 3 for the app itself; downloaded titles may be rated differently: answer the questionnaires with "user-supplied content: no" and the catalogue's "makers allow distribution" text; reconfirm at each store.
 19. **What if a store refuses?** Keep the Windows installer, the APK on GitHub and the PWA; do not remove features to appease one reviewer without asking the owner.
+20. **Android TV: separate app or part of the Android app?** One Android project with a `tv` flavour, one Play listing/package, a TV-specific build (section 4b). Ship the sideload APK first, the Play TV listing right after M3b.
+21. **TV without a keyboard?** Yes: D-pad/gamepad + on-screen keyboard; say plainly in the store text that a Bluetooth keyboard is best for typing BASIC.
+22. **Fire TV / Apple TV / tvOS?** Fire TV comes almost free from the same APK (Amazon Appstore, optional, later); Apple TV is out of scope (no WebView on tvOS).
 
 ## 11. First steps once the owner says go
 
