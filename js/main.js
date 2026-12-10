@@ -1041,4 +1041,4 @@ for (const [id, key] of [['manualBook', 'F1'], ['rack', 'F2'], ['mfButton', 'F4'
 }
 
 // the installed app (and offline use): register the cache when served over http(s), not from disk
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/ZeddeskTV/.test(navigator.userAgent)) navigator.serviceWorker.register('sw.js').catch(() => {});
