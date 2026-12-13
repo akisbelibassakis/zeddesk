@@ -3,7 +3,7 @@
 Nothing here has been posted. Written 2026-12-13 for the owner to review.
 
 **Before you post, two things from me:**
-1. **YouTube links:** I do not have them. Replace `[VIDEO LINK]` in each draft. Suggestion: the trailer (44 s) for Reddit and Facebook, the tour (2:35, has chapters) for the forums. Tell me the links and which is which and I will fill them in.
+1. **YouTube links (filled in):** the tour (2:35, with chapters) is `https://youtu.be/VUCxNyhSaog`, used in the two forum drafts (2.1 and 2.2). The trailer (44 s) is `https://youtu.be/JYSX82eMZbE`, used for Reddit and Facebook (2.3 to 2.5). The `?is=` tracking part was removed. I could not open YouTube to check the videos; please click each link once to confirm.
 2. **"Open source":** the repo has no LICENSE file. The drafts say "the source code is public on GitHub", which is true. Add a licence (your choice) before you write "open source" anywhere.
 
 ## 1. Where to post
@@ -39,7 +39,7 @@ Each computer sits on its own desk, to real scale, with its own TV and its own m
 
 The ROMs are shipped with permission (Nine Tiles and Amstrad). No games are included. The catalogue only offers titles that ZXDB marks "Available".
 
-Video: [VIDEO LINK]
+Video: https://youtu.be/VUCxNyhSaog
 Try it: https://akisbelibassakis.github.io/zeddesk/
 
 I would be glad to hear about bugs, missing features, and especially tape-loading problems (a game that will not load, or loads in the wrong mode). A QL is planned for a later version.
@@ -58,7 +58,7 @@ I would like to share a free browser emulator I made, called Zeddesk (a fan proj
 
 The same program also has the Spectrum family, so you can switch channel between them. No programs are bundled. [Check before posting: the ZX81 catalogue lists titles that ZXDB marks "Available" and that are on the archive.org mirror; the ZX80 catalogue shows none for now, so ZX80 programs must be loaded from your own files.]
 
-Video: [VIDEO LINK]
+Video: https://youtu.be/VUCxNyhSaog
 Try it: https://akisbelibassakis.github.io/zeddesk/
 
 Please tell me what is wrong or missing, for example a ZX81 program that behaves differently from a real machine.
@@ -71,7 +71,7 @@ Thank you,
 **Title:** I made a free browser emulator that puts each Sinclair machine on its own 80s desk (ZX80 to +3)
 
 **Body:**
-It is called Zeddesk, a fan project. Open the box in 3D, switch on the TV, load a tape, plug in a joystick, read the manual. ROMs are included with permission; no games are bundled. Works on phones too. Video: [VIDEO LINK]. Link: https://akisbelibassakis.github.io/zeddesk/
+It is called Zeddesk, a fan project. Open the box in 3D, switch on the TV, load a tape, plug in a joystick, read the manual. ROMs are included with permission; no games are bundled. Works on phones too. Video: https://youtu.be/JYSX82eMZbE. Link: https://akisbelibassakis.github.io/zeddesk/
 Bug reports and tape-loading problems are very welcome.
 
 (If the sub wants more than a link, add one line about what you would like help with, and answer comments yourself. Do not cross-post the same video to other subs on the same day.)
@@ -81,7 +81,7 @@ Bug reports and tape-loading problems are very welcome.
 **Title:** A browser emulator where each Sinclair computer has its own to-scale desk and manual
 
 **Body:**
-Zeddesk is a free fan project. It covers the ZX80, ZX81 and the Spectrum family, each with its own TV, recorder, printer and manual written in the style of the original. A timeline lets you unbox each machine in 3D. It runs on phones and can be installed as an app. ROMs are shipped with permission; no games are bundled. Video: [VIDEO LINK]. Link: https://akisbelibassakis.github.io/zeddesk/
+Zeddesk is a free fan project. It covers the ZX80, ZX81 and the Spectrum family, each with its own TV, recorder, printer and manual written in the style of the original. A timeline lets you unbox each machine in 3D. It runs on phones and can be installed as an app. ROMs are shipped with permission; no games are bundled. Video: https://youtu.be/JYSX82eMZbE. Link: https://akisbelibassakis.github.io/zeddesk/
 I would like to know what feels wrong compared with the real machines.
 
 ### 2.5 Facebook groups (ZX Spectrum / ZX81 groups)
@@ -89,7 +89,7 @@ I would like to know what feels wrong compared with the real machines.
 **Post:**
 Hello! I made a free emulator that runs in the browser, called Zeddesk (a fan project). Each Sinclair computer, from the ZX80 to the Spectrum +3, sits on its own 80s desk with its own TV and manual. You can unbox it in 3D, load from tape, plug in a joystick or gamepad, and print on the ZX Printer. It works on phones. ROMs are included with permission; no games are bundled.
 
-Video: [VIDEO LINK]
+Video: https://youtu.be/JYSX82eMZbE
 Try it: https://akisbelibassakis.github.io/zeddesk/
 
 If something does not load or look right, please tell me. Thank you!
