@@ -96,6 +96,39 @@ If something does not load or look right, please tell me. Thank you!
 
 (Check each group's pinned rules; many require admin approval for links.)
 
+### 2.6 Greek Facebook group (Greek)
+
+Group name: [add the group's name]. Check the group's pinned rules first; if admins must approve links, send them this text in a private message before posting. Uses the trailer. If the YouTube preview looks wrong, put the app link in the first comment.
+
+**Ανάρτηση:**
+Γεια σας! Έφτιαξα έναν δωρεάν εξομοιωτή που τρέχει στον browser και τον λένε Zeddesk (fan project). Κάθε υπολογιστής, από το ZX80 ως το Spectrum +3, κάθεται στο δικό του γραφείο του '80, με τηλεόραση και εγχειρίδιο γραμμένο στο ύφος του πρωτότυπου. Ανοίγεις το κουτί σε 3D, φορτώνεις από κασέτα, βάζεις joystick ή gamepad και τυπώνεις στον ZX Printer. Δουλεύει και σε κινητό.
+
+Τα ROM περιλαμβάνονται με άδεια και δεν υπάρχουν παιχνίδια μέσα στο πρόγραμμα.
+
+Βίντεο: https://youtu.be/JYSX82eMZbE
+Δοκιμάστε το: https://akisbelibassakis.github.io/zeddesk/
+
+Αν κάτι δεν φορτώνει ή δεν μοιάζει σωστό, πείτε μου, θα χαρώ να το διορθώσω. Ευχαριστώ!
+
+**Longer Greek version (for a Greek forum, with the tour video):**
+Title: Zeddesk: δωρεάν εξομοιωτής στον browser, από το ZX80 ως το Spectrum +3, σε ένα γραφείο του '80
+
+Γεια σας,
+
+Θα ήθελα να σας δείξω ένα δωρεάν πρόγραμμα που έφτιαξα. Λέγεται Zeddesk, τρέχει μέσα στον browser χωρίς εγκατάσταση και είναι fan project.
+
+Κάθε υπολογιστής έχει το δικό του γραφείο, σε πραγματική κλίμακα, με τηλεόραση και εγχειρίδιο γραμμένο στο ύφος του πρωτότυπου: ZX80, ZX81, 48K, Spectrum+, 128K, +2, +3 και το 48K με Interface 1 και Microdrive. Ανοίγεις το κουτί σε 3D, φορτώνεις από κασέτα, βάζεις joystick (ή gamepad) και τυπώνεις στον ZX Printer. Υπάρχει κατάλογος προγραμμάτων (F2) που ψάχνει στο ZXDB. Δουλεύει και σε κινητό και μπορεί να εγκατασταθεί σαν εφαρμογή. Ο κώδικας είναι δημόσιος στο GitHub, με άδεια MIT.
+
+Τα ROM περιλαμβάνονται με άδεια (Nine Tiles / Amstrad). Δεν υπάρχουν παιχνίδια μέσα στο πρόγραμμα· ο κατάλογος προσφέρει μόνο τίτλους που το ZXDB σημειώνει ως «Available».
+
+Βίντεο: https://youtu.be/VUCxNyhSaog
+Δοκιμάστε το: https://akisbelibassakis.github.io/zeddesk/
+
+Θα χαρώ πολύ να ακούσω τη γνώμη σας: σφάλματα, ό,τι λείπει, και ιδίως προβλήματα στη φόρτωση κασέτας. Το QL είναι στα σχέδια για μελλοντική έκδοση.
+
+Ευχαριστώ,
+[το όνομά σου]
+
 ## 3. Posting plan
 
 **Order and timing** (one new place every 3 to 4 days; this lets you fix what people report before the next audience sees it):
