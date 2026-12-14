@@ -158,6 +158,10 @@ Zeddesk needs the computers' own ROMs, so they are in the repository (`roms/`, a
 
 The files are the ones that come with the Fuse emulator (the Interface 1 ROM through the Debian `spectrum-roms` package). If a rights holder wants a ROM removed, open an issue and it goes at once; Zeddesk then asks the visitor to load the file by hand (F3). The QL's Minerva ROM (version 2.1) will be added with its own GPL notice and its author's credit.
 
+## Licence
+
+The Zeddesk code is released under the MIT licence (see `LICENSE`). The licence covers the Zeddesk code only: the ROMs, the "Spec" font and anything else credited in this README keep their own terms.
+
 ## Disclaimer
 
 The title lettering is adapted from the font "Spec" by Blue91233 (https://fontstruct.com/fontstructions/show/1448628), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): the letters were drawn as shapes. The font and its licence are in `fonts/spec/`.

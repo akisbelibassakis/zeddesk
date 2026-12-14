@@ -4,7 +4,7 @@ Nothing here has been posted. Written 2026-12-13 for the owner to review.
 
 **Before you post, two things from me:**
 1. **YouTube links (filled in):** the tour (2:35, with chapters) is `https://youtu.be/VUCxNyhSaog`, used in the two forum drafts (2.1 and 2.2). The trailer (44 s) is `https://youtu.be/JYSX82eMZbE`, used for Reddit and Facebook (2.3 to 2.5). The `?is=` tracking part was removed. I could not open YouTube to check the videos; please click each link once to confirm.
-2. **"Open source":** the repo has no LICENSE file. The drafts say "the source code is public on GitHub", which is true. Add a licence (your choice) before you write "open source" anywhere.
+2. **"Open source":** an MIT `LICENSE` is now in the repo (covers the Zeddesk code only; ROMs and the font keep their own terms). Check that it is on the branch GitHub shows as default before you post. The drafts say "the source code is public on GitHub, under the MIT licence".
 
 ## 1. Where to post
 
@@ -35,7 +35,7 @@ Hello everyone,
 
 I have made a free emulator that runs in the browser, and I would like to show it to people who know these machines well. It is called Zeddesk, and it is a fan project.
 
-Each computer sits on its own desk, to real scale, with its own TV and its own manual: ZX80, ZX81, 48K, Spectrum+, 128K, +2, +3 and the 48K with Interface 1 and Microdrive. A timeline of boxes opens first, and you unbox the computer in 3D. The manuals are written in the style of the originals. There are tape racks, a Datacorder, the ZX Printer, joystick and gamepad support, and a catalogue (F2) that searches ZXDB. It works on phones and can be installed as an app. The source code is public on GitHub.
+Each computer sits on its own desk, to real scale, with its own TV and its own manual: ZX80, ZX81, 48K, Spectrum+, 128K, +2, +3 and the 48K with Interface 1 and Microdrive. A timeline of boxes opens first, and you unbox the computer in 3D. The manuals are written in the style of the originals. There are tape racks, a Datacorder, the ZX Printer, joystick and gamepad support, and a catalogue (F2) that searches ZXDB. It works on phones and can be installed as an app. The source code is public on GitHub, under the MIT licence.
 
 The ROMs are shipped with permission (Nine Tiles and Amstrad). No games are included. The catalogue only offers titles that ZXDB marks "Available".
 
@@ -110,14 +110,14 @@ Stay near the thread for the first two days and answer every reply. Do not post 
 - *"Is this legal? ROMs?"* The ROMs ship with permission: Amstrad allows the Spectrum ROMs to be distributed with emulators, and Nine Tiles / Amstrad for the ZX80/ZX81 ROMs (credit is in the manual's small print and the README). No games are bundled. The catalogue lists only titles ZXDB marks "Available" (distribution allowed), and your own files stay on your own computer.
 - *"Why not Fuse / ZEsarUX / EightyOne?"* Good emulators, and Zeddesk does not claim to replace them. It is for a different feeling: the whole desk, the manuals, the unboxing, and it needs nothing installed, so it works on a phone or any browser. For exact timing, say honestly: memory and I/O contention is not done yet, so some timing-critical demos and multicolour effects are off (README "Not yet").
 - *"Does it work on my phone?"* Yes, upright and sideways, with a touch joystick and an on-screen keyboard; it can be installed as an app. Tell me the phone model if something is wrong. (I could not test on every phone.)
-- *"Is it open source? Licence?"* The source is public on GitHub. [Decide the licence before answering more than that.]
+- *"Is it open source? Licence?"* The source is public on GitHub under the MIT licence (the ROMs and the font keep their own terms).
 - *"Is the QL there?"* Planned for version 2.1, no date.
 - *"Android TV / other platforms?"* Say nothing about it. (In progress; do not announce.)
 - *"The name / Sinclair trademark?"* It is a fan project, not made or endorsed by Sky, Sinclair Research or Amstrad.
 
 **Do NOT say**
 - "Sinclair" or "ZX Spectrum" as the product's name; the product is **Zeddesk**. Plain description of the machines is fine.
-- "Open source" (until there is a licence), "best", "perfect", "most accurate", "faster than" any other emulator.
+- "Best", "perfect", "most accurate", "faster than" any other emulator.
 - Any date or promise for the QL, or anything about an Android TV app.
 - That games or tapes are included, or "play any game". The catalogue offers only titles marked "Available".
 - That it replaces other emulators, or that it is cycle-exact (contention is not done).
