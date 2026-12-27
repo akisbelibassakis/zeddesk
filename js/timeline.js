@@ -273,7 +273,7 @@ const Timeline = (() => {
     setSeen();
     if (m !== model) setModel(m); else showMachine(); // the desk is ready behind the timeline
     const target = machineEl(m);
-    if (reduceMotion.matches || !target || !target.offsetWidth) { el.hidden = true; return; }
+    if (reduceMotion.matches || Tv.on || !target || !target.offsetWidth) { el.hidden = true; return; }
     el.classList.add('opening');
     const isIF = m === 'if1', md = isIF ? document.getElementById('microdrive') : null, cab = isIF ? document.querySelector('.mdcable') : null, rs = reset();
     const hideDesk = on => { for (const e of [target, md, cab, rs]) if (e) e.style.visibility = on ? 'hidden' : ''; };

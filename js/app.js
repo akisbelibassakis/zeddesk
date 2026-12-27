@@ -2,6 +2,7 @@
 'use strict';
 // The shell's Back button: closes what is open, one thing at a time. true = handled; false = the app may exit.
 window.zdBack = () => {
+  if (Tv.on) return Tv.back(); // the television version has more to close (js/tv.js)
   const m = document.getElementById('manual');
   if (m && m.open) { m.close(); return true; }
   if (typeof screenMenu !== 'undefined' && screenMenu) { if (screenMenu === catalogue) closeCatalogue(); else closeScreenMenu(); return true; }

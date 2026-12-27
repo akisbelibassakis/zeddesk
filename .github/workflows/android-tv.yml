@@ -3,6 +3,8 @@ on:
   push:
     branches: [claude/android-tv]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -16,7 +18,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - run: gradle -p apps/tv assembleDebug --no-daemon
+      - name: What is in the APK
+        run: |
+          apk=apps/tv/app/build/outputs/apk/debug/app-debug.apk
+          aapt2=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
+          for f in index.html js/tv.js css/tv.css js/main.js; do unzip -l $apk | grep -q "assets/www/$f" || { echo "::error::$f is not in the APK"; exit 1; }; done
+          echo "::notice title=APK::$($aapt2 dump badging $apk | grep -E "^package|leanback|sdkVersion|banner" | tr '\n' ' ') $(stat -c %s $apk) bytes, $(unzip -l $apk | grep -c assets/www/) web files"
       - uses: actions/upload-artifact@v4
         with:
           name: zeddesk-tv-apk
           path: apps/tv/app/build/outputs/apk/debug/app-debug.apk
+  # starts the app in a Google TV emulator and presses the remote's keys
+  television:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: zeddesk-tv-apk }
+      - run: bash apps/tv/smoke.sh app-debug.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: television-pictures, path: tv-*.png, if-no-files-found: ignore }
