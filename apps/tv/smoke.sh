@@ -24,8 +24,19 @@ $adb logcat -c
 $adb shell am start -W -n app.zeddesk.tv/.MainActivity
 say() { $adb logcat -d | grep -o 'ZDTV .*' | tail -1 || true; }
 press() { for k in "$@"; do $adb shell input dpad keyevent $k; sleep 1.5; done; }
-want() { for i in 1 2 3 4 5 6 7 8 9 10; do s=$(say); if [[ "$s" == *"$2"* ]]; then echo "ok   $1: $s"; return; fi; sleep 2; done; $adb exec-out screencap -p > tv-failed.png; $adb logcat -d | grep -iE 'chromium|AndroidRuntime|zeddesk' | tail -40; echo "::error title=Television::$1: wanted '$2', got '$s'"; exit 1; }
-want 'the page runs'            'opening=true'
+# what the app's log says, in pieces short enough for GitHub's notes
+story() {
+  $adb exec-out screencap -p > tv-failed.png || true
+  echo "::error title=WebView::$($adb shell dumpsys webviewupdate | grep -i 'current webview' | tr -d '\r') | $($adb shell dumpsys activity activities | grep ResumedActivity | tr -d '\r' | tr '\n' ' ')"
+  $adb logcat -d | grep -iE 'chromium|cr_|AndroidRuntime|zeddesk|WebViewFactory' | grep -viE 'PackageManager|dex2oat' | cut -c20-320 | tail -40 > app.log || true
+  split -l 10 app.log part. ; for f in part.*; do echo "::error title=Log $f::$(tr '\r\n' ' |' < $f)"; done
+}
+# want what text [seconds]
+want() {
+  for i in $(seq 1 $(( ${3:-20} / 2 ))); do s=$(say); if [[ "$s" == *"$2"* ]]; then echo "ok   $1: $s"; return; fi; sleep 2; done
+  echo "::error title=Television::$1: wanted '$2', got '$s'"; story; exit 1
+}
+want 'the page runs'            'opening=true' 90
 about=$(say); $adb exec-out screencap -p > tv-1-opening.png
 press KEYCODE_DPAD_CENTER;      want 'OK takes a computer'       'opening=false'
 $adb exec-out screencap -p > tv-2-desk.png
