@@ -2,6 +2,7 @@
 # Starts the APK in an Android TV emulator and presses the remote's keys (used by .github/workflows/android-tv.yml).
 # The page reports what happened through the console, which Android writes to its log.
 set -eu
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME" # avdmanager and the emulator look in different places otherwise
 apk=$1
 sdk=$ANDROID_HOME; tools=$(ls -d $sdk/cmdline-tools/*/bin | tail -1); image='system-images;android-31;android-tv;x86'
 sudo chmod 666 /dev/kvm
