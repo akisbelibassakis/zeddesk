@@ -7,10 +7,17 @@ sdk=$ANDROID_HOME; tools=$(ls -d $sdk/cmdline-tools/*/bin | tail -1); image='sys
 sudo chmod 666 /dev/kvm
 (yes || true) | $tools/sdkmanager --install emulator platform-tools "$image" > /dev/null
 echo no | $tools/avdmanager create avd -n tv -k "$image" -d tv_1080p --force > /dev/null
-$sdk/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
+$sdk/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 3072 -partition-size 2048 > emulator.log 2>&1 &
+emu=$!
 adb=$sdk/platform-tools/adb
-timeout 400 $adb wait-for-device
-timeout 400 $adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+# a problem before the app is even started: say so, with the end of the emulator's own log
+broken() { echo "::error title=Emulator::$1 | $($adb devices | tr '\n' ' ') | $(tail -25 emulator.log | cut -c1-300 | tr '\n' '|')"; exit 1; }
+for i in $(seq 1 90); do
+  kill -0 $emu 2>/dev/null || broken 'it stopped'
+  [ "$(timeout 5 $adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+  [ $i = 90 ] && broken 'it did not start in time'
+  sleep 3
+done
 $adb install -r $apk
 $adb logcat -c
 $adb shell am start -W -n app.zeddesk.tv/.MainActivity
