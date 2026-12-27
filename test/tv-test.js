@@ -77,7 +77,7 @@ const check = (name, ok, got) => { if (!ok) fails++; console.log((ok ? 'ok   ' :
   await p.keyboard.press('Escape'); check('keyboard: Esc gives the arrows back', !(await p.at()).active);
   // the app itself
   p = await open('?machine=48', true, 'Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 Chrome/120.0 Safari/537.36 ZeddeskTV');
-  check('app: on, page 1280 wide', await p.evaluate(() => Tv.on && document.querySelector('meta[name=viewport]').content === 'width=1280'));
+  check('app: on, page 1280 wide', await p.evaluate(() => Tv.on && document.querySelector('meta[name=viewport]').content.startsWith('width=1280,')));
   await p.hit('MENU'); await p.evaluate(() => [...document.querySelectorAll('.tvlist button')].find(x => /^About/.test(x.textContent)).click()); await p.waitForTimeout(1300);
   check('app: about this television', await p.evaluate(() => /Page 1280 x 720/.test(document.querySelector('.tvhelp').textContent)), await p.evaluate(() => document.querySelector('.tvhelp').textContent)); await p.shot('8-about');
   check('no errors on the page', !errors.length, errors);

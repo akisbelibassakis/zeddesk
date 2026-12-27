@@ -16,7 +16,8 @@ const Tv = (() => {
   // Google TV gives an app a page only 960 x 540 (at two or four dots to the pixel): too small for the desk. The app always gets
   // a page this wide, scaled to the whole screen, whatever the television says.
   const PAGE_WIDTH = 1280;
-  if (app) document.querySelector('meta[name="viewport"]').content = 'width=' + PAGE_WIDTH;
+  // The scale is given too: without it Android shrinks the page until things that wait outside its edges fit in as well.
+  if (app) { const k = screen.width / PAGE_WIDTH; document.querySelector('meta[name="viewport"]').content = `width=${PAGE_WIDTH}, initial-scale=${k}, minimum-scale=${k}, maximum-scale=${k}`; }
   document.documentElement.classList.add('tv');
   try { for (const k of ['zxFullHint', 'zxFullHint48']) localStorage.setItem(k, '1'); } catch (e) { /* no storage */ } // "double click for full screen": not with a remote
 

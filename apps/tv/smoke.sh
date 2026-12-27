@@ -39,6 +39,7 @@ want() {
   echo "::error title=Television::$1: wanted '$2', got '$s'"; story; exit 1
 }
 want 'the page runs'            'opening=true' 90
+want 'the page is 1280 wide'     'page=1280x720'
 about=$(say); $adb exec-out screencap -p > tv-1-opening.png
 press KEYCODE_DPAD_CENTER;      want 'OK takes a computer'       'opening=false'
 $adb exec-out screencap -p > tv-2-desk.png
