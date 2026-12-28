@@ -41,3 +41,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: television-pictures, path: tv-*.png, if-no-files-found: ignore }
+  # the tested APK on a public page, always at the same address (the owner asked for this): releases/download/tv/zeddesk.apk
+  publish:
+    needs: television
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: zeddesk-tv-apk }
+      - run: |
+          mv app-debug.apk zeddesk.apk
+          printf '%s\n' "Zeddesk for Android TV and Google TV: a test version of a fan project. On the TV, open \`zeddesk.apk\` below with the Downloader app or an APK installer." "" "Works with the remote control or a Bluetooth keyboard. If the TV refuses an update, remove the old Zeddesk first (this deletes the tapes saved in it)." "" "Built from commit $GITHUB_SHA." > notes.md
+          gh release view tv > /dev/null 2>&1 || gh release create tv --prerelease --target "$GITHUB_SHA" --title 'Zeddesk for TV (test version)' --notes-file notes.md
+          gh release edit tv --prerelease --notes-file notes.md
+          gh release upload tv zeddesk.apk --clobber
+          echo "::notice title=Public page::$(gh release view tv --json url,isPrerelease,assets --jq '.url + " prerelease=" + (.isPrerelease|tostring) + " " + (.assets[]|.url + " " + (.size|tostring))')"
